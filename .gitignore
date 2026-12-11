@@ -1,0 +1,7 @@
+.env
+*.pyc
+__pycache__/
+__init__.py
+pa/data/
+site/data/*
+!site/data/themes/

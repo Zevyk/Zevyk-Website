@@ -1,0 +1,20 @@
+{% extends "bare.html" %}
+{% block title %}{{ t('core.rescue.title') }}{% endblock %}
+{% block bodyattrs %}data-rescue="1" data-sid="{{ sid }}" data-service="{{ svc_id }}" data-csrf="{{ csrf }}" data-t-restarting="{{ t('core.rescue.restarting') }}" data-t-failed="{{ t('core.rescue.failed') }}"{% endblock %}
+{% block content %}
+<h1>{{ t('core.rescue.title') }}</h1>
+<p>{{ t('core.rescue.' ~ ('crashed' if status == 'crashed' else 'stopped'), name=svc_name) }}</p>
+{% if can_restart %}
+<p><button type="button" class="btn" id="rescue-restart">{{ t('core.rescue.restart') }}</button></p>
+<p id="rescue-msg" class="muted" role="status" hidden></p>
+{% else %}
+<p class="muted">{{ t('core.rescue.no_right') }}</p>
+{% endif %}
+<nav class="rescue-nav" aria-label="{{ t('core.menu') }}">
+  {% if not home_down %}<a class="btn ghost" href="{{ home_url }}" id="rescue-home">{{ t('core.rescue.home') }}</a>{% endif %}
+  {% for s in nav if not s.active and s.id != home_id %}
+    <a class="nav-item{% if s.state != 'running' %} down{% endif %}" href="{{ s.url }}"><span class="ico" aria-hidden="true">{{ s.icon }}</span><span>{{ s.name }}</span>{% if s.state != 'running' %}<span class="nav-state">{{ t('core.state.' ~ s.state) }}</span>{% endif %}</a>
+  {% endfor %}
+</nav>
+<script src="{{ core_asset('rescue.js') }}"></script>
+{% endblock %}

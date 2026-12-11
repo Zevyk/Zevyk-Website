@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, terms_box with context %}
+{% block title %}{{ t('terms.accept_title') }} · {{ site_name }}{% endblock %}
+{% block navbtns %}{% endblock %}
+{% block content %}
+<h1>{{ t('terms.accept_title') }}</h1>
+<p class="mut">{{ t('terms.accept_text') }}</p>
+<form method="post">
+  {{ csrf() }}
+  {% if go %}<input type="hidden" name="go" value="{{ go }}">{% endif %}
+  {{ terms_box() }}
+  <button type="submit" class="p w">{{ t('terms.accept_submit') }}</button>
+</form>
+{% if me and me['role'] != 'guest' %}
+<form method="post" action="{{ url_for('web.logout') }}" class="note">{{ csrf() }}<button type="submit">{{ t('nav.logout') }}</button></form>
+{% endif %}
+{% endblock %}

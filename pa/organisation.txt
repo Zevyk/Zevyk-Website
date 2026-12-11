@@ -1,0 +1,8 @@
+dans le dossier pa de la clef usb soit tout les fichier et dossier ici présent constitue l'intégralité de mes fichier sur pythonanywhere. voici comment c'est organisé : 
+tout les fichier se trouve dans pythonanywhere à /home/zevyk/pa/ 
+que zevyk_pythonanywhere_com_wsgi.py qui est dans /var/www/ 
+
+quand on va faire le script de mise à jour de pa, on va créé une api qui reçoie un zip avec tout le nouveau code. on fait une écriture atomique pour conserver l'ancienne version au cas où le zip a planté. 
+faudra aussi pour voir se relancer après la maj (je sais pas si pythonanywhere accepte via les compte gratuit mais on va essayer) 
+
+coté server, le script qui verifie déjà la mise à jour doit etre mis à jour pour pouvoir faire le zip de pa et l'envoyer complet à l'api 

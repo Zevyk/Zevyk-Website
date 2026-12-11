@@ -1,0 +1,12 @@
+{
+  "id": "games",
+  "port": 5520,
+  "ws_port": 5521,
+  "access": "guest",
+  "order": 40,
+  "icon": "🎮",
+  "color": "#a855f7",
+  "name": {"en": "Games", "fr": "Jeux"},
+  "description": {"en": "Games coded at home: solo and multiplayer.", "fr": "Jeux codés à la maison : solo et multijoueur."},
+  "perms": {"games.manage": "admin", "rooms.moderate": "moderator", "scores.moderate": "moderator", "rooms.create": "guest"}
+}

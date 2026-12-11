@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% block title %}{{ game.name(lang) }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('games.css') }}">{% endblock %}
+{% block content %}
+<div id="gh-page" data-page="{{ 'lobby' if game.type == 'multi' else 'solo' }}">
+<p><a href="{{ url_for('index') }}">← {{ t('games.back') }}</a></p>
+<div class="gh-head">
+  <div>
+    <h1>{{ game.icon }} {{ game.name(lang) }}</h1>
+    <p class="muted">{{ game.description(lang) }}</p>
+  </div>
+  {% if game.type == 'solo' %}<button type="button" class="btn" id="g-play">{{ t('games.play') }}</button>{% endif %}
+</div>
+
+{% if game.type == 'multi' %}
+<div class="gh-card">
+  {% if can_create %}
+  <div class="gh-row">
+    <input type="text" id="g-name" maxlength="30" placeholder="{{ t('games.room_name') }}" aria-label="{{ t('games.room_name') }}">
+    <button type="button" class="btn" id="g-create">{{ t('games.create_room') }}</button>
+  </div>
+  <label class="muted"><input type="checkbox" id="g-private"> {{ t('games.private_room') }}</label>
+  {% endif %}
+  <div class="gh-row">
+    <label class="muted" for="g-code">{{ t('games.join_code') }}</label>
+    <span class="gh-row">
+      <input type="text" id="g-code" maxlength="4" placeholder="CODE" class="gh-codein">
+      <button type="button" class="btn ghost" id="g-join">{{ t('games.join') }}</button>
+    </span>
+  </div>
+</div>
+<div class="gh-card">
+  <h2>{{ t('games.rooms') }}</h2>
+  <p class="muted" id="g-resume" hidden></p>
+  <div id="g-rooms"></div>
+</div>
+{% endif %}
+
+{% if game.scores %}
+<div class="gh-card">
+  <h2>{{ t('games.leaderboard') }}</h2>
+  {% for row in board %}
+  <div class="gh-row">
+    <span>{{ loop.index }}. {{ row.pseudo }}{% if row.guest %} <span class="badge">{{ t('roles.guest') }}</span>{% endif %}</span>
+    <span><strong>{{ row.score }}</strong>
+    {% if can_mod %}<button type="button" class="btn ghost g-del" data-uid="{{ row.uid }}" aria-label="{{ t('games.del_score') }}">✕</button>{% endif %}</span>
+  </div>
+  {% else %}<p class="muted">{{ t('games.no_scores') }}</p>{% endfor %}
+</div>
+{% endif %}
+<script type="application/json" id="gh-cfg">{{ cfg|tojson }}</script>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('hub.js') }}"></script>{% endblock %}

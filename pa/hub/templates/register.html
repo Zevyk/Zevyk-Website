@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, field, terms_check, tabs with context %}
+{% block title %}{{ t('register.title') }} · {{ site_name }}{% endblock %}
+{% block navbtns %}<a class="btn p" href="{{ url_for('web.shell') }}">{{ t('nav.home_short') }}</a>{% endblock %}
+{% block content %}
+<h1>{{ t('register.convert_title') if guest else t('register.title') }}</h1>
+<p class="mut">{{ t('register.convert_text') if guest else t('register.subtitle') }}</p>
+{{ tabs('register') }}
+<form method="post" autocomplete="on">
+  {{ csrf() }}
+  {% if sent %}
+    {{ field('pseudo', t('register.pseudo'), 'text', sent.pseudo, 'nickname', readonly=True) }}
+    {{ field('email', t('register.email'), 'email', sent.email, 'username', readonly=True) }}
+    {{ field('password', t('register.password'), 'password', disabled=True, placeholder='••••••••') }}
+    <div class="f">
+      <label>{{ t('register.code') }}
+        <input class="in" type="text" name="code" inputmode="numeric" pattern="[0-9 ]*" maxlength="8" autocomplete="one-time-code" placeholder="123456" required autofocus>
+      </label>
+      <span class="hint">{{ t('verify.text', email=sent.email) }} <a href="{{ url_for('web.register', restart=1) }}">{{ t('register.change_email') }}</a></span>
+    </div>
+    {{ terms_check() }}
+    <button type="submit" name="action" value="create" class="p w">{{ t('register.create') }}</button>
+    <p class="note"><button type="submit" name="action" value="resend" formnovalidate>{{ t('verify.resend') }}</button></p>
+  {% else %}
+    {{ field('pseudo', t('register.pseudo'), 'text', form.get('pseudo', ''), 'nickname', True, hint=t('register.pseudo_hint')) }}
+    {{ field('email', t('register.email'), 'email', form.get('email', ''), 'username') }}
+    {{ field('password', t('register.password'), 'password', autocomplete='new-password', hint=t('register.password_hint')) }}
+    <div class="f">
+      <label>{{ t('register.code') }}</label>
+      <div class="inline">
+        <input class="in" type="text" inputmode="numeric" placeholder="123456" disabled aria-label="{{ t('register.code') }}">
+        <button type="submit" name="action" value="send">{{ t('register.send_code') }}</button>
+      </div>
+    </div>
+    {{ terms_check() }}
+    <button type="button" class="p w" disabled>{{ t('register.create') }}</button>
+  {% endif %}
+</form>
+{% endblock %}

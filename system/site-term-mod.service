@@ -1,0 +1,24 @@
+[Unit]
+Description=Terminal web du moniteur : shell du compte « moderateur » (term_bridge.py)
+After=network.target
+
+[Service]
+Type=simple
+User=moderateur
+Group=moderateur
+ExecStart=/usr/bin/python3 /usr/local/lib/site/term_bridge.py --role moderator --port 5031
+Restart=always
+RestartSec=3
+
+# Un shell sans droits particuliers ne doit pas pouvoir saturer la machine.
+MemoryMax=300M
+TasksMax=128
+CPUQuota=60%
+PrivateTmp=yes
+# Pas de NoNewPrivileges : sudo (seulement les exceptions de /etc/sudoers.d/20-site-moderateur) en a besoin.
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

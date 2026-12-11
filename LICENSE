@@ -1,0 +1,18 @@
+Copyright (c) 2026 Zevyk. All rights reserved.
+
+This repository is published for one purpose only: to let people read the source code.
+
+No licence of any kind is granted. Without the prior written permission of the copyright holder, you may not use, run,
+host, copy, modify, merge, translate, publish, distribute, sublicense or sell this code or any part of it, and you may not
+create derivative works from it. Reading the code is the only permitted use.
+
+Nothing in this notice limits the rights that the GitHub Terms of Service give to GitHub users with regard to public
+repositories (viewing and forking a repository on the GitHub platform).
+
+Third-party components are not covered by this notice. They remain under their own licences, which are kept next to them
+(for example xterm.js and its add-ons in site/services/monitor/static/vendor/, see the LICENSE-*.txt files there).
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER
+BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
+OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

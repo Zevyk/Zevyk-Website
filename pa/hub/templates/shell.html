@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}{{ site_name }}{% endblock %}
+{% block bodyclass %}shell{% endblock %}
+{% block bodyattrs %}data-origin="{{ origin }}" data-csrf="{{ csrf_token() }}" data-go="{{ go }}"{% endblock %}
+{% block navbtns %}{% endblock %}
+{% block body %}
+<main class="ctr">
+  <section class="card box mid" aria-live="polite">
+    <h1>{{ t('shell.check_title') }}</h1>
+    <p class="mut">{{ t('shell.check_text') }}</p>
+    <ol class="steps" id="steps">
+      <li class="st run" data-step="reach"><span class="dot"></span><span class="t">{{ t('shell.step.reach') }}</span><span class="sec"></span></li>
+      <li class="st" data-step="identity"><span class="dot"></span><span class="t">{{ t('shell.step.identity') }}</span><span class="sec"></span></li>
+      <li class="st" data-step="session"><span class="dot"></span><span class="t">{{ t('shell.step.session') }}</span><span class="sec"></span></li>
+      <li class="st" data-step="load"><span class="dot"></span><span class="t">{{ t('shell.step.load') }}</span><span class="sec"></span></li>
+    </ol>
+    <p class="mut small">{{ t('shell.check_fail_note') }}</p>
+    <p class="mut small">{{ t('shell.terms_note') }} <a href="{{ url_for('web.terms') }}">{{ t('terms.accept_link') }}</a>.</p>
+    <noscript><div class="flash error">{{ t('shell.noscript') }}</div></noscript>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='shell.js') }}"></script>{% endblock %}

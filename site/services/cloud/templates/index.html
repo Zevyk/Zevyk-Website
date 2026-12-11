@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+{% block head %}<link rel="stylesheet" href="{{ asset('cloud.css') }}">{% endblock %}
+{% block content %}
+<div id="cloud" data-strings="{{ strings }}" data-csrf="{{ csrf_token() }}" data-chunk="{{ chunk }}" data-quota-edit="{{ 1 if quota_edit else 0 }}">
+  <div class="cl-head"><h1>{{ svc.name(lang) }}</h1><span id="msg" class="cl-msg" role="status" hidden></span></div>
+
+  <div class="card">
+    <div class="cl-row"><strong>{{ t('cloud.space') }}</strong><span id="q-text" class="muted"></span></div>
+    <div class="cl-bar" id="q-bar"><i></i></div>
+    <div id="q-hint" class="small muted"></div>
+  </div>
+
+  <div class="cl-tabs" role="tablist">
+    <button type="button" class="cl-tab" data-tab="files">{{ t('cloud.tab.files') }}</button>
+    <button type="button" class="cl-tab" data-tab="shares">{{ t('cloud.tab.shares') }}</button>
+    <button type="button" class="cl-tab" data-tab="trash">{{ t('cloud.tab.trash') }}</button>
+    {% if quota_edit %}<button type="button" class="cl-tab" data-tab="quotas">{{ t('cloud.tab.quotas') }}</button>{% endif %}
+  </div>
+
+  <section class="card" data-panel="files" hidden>
+    <div class="cl-bar-row">
+      <button type="button" class="btn ghost small" id="up">{{ t('cloud.parent') }}</button>
+      <nav class="cl-path" id="path" aria-label="{{ t('cloud.path') }}"></nav>
+    </div>
+    <div class="cl-bar-row">
+      <input class="cl-inp grow" id="search" type="search" placeholder="{{ t('cloud.search') }}">
+      <span class="cl-seg"><button type="button" class="btn ghost small" data-view="list">{{ t('cloud.list') }}</button><button type="button" class="btn ghost small" data-view="grid">{{ t('cloud.grid') }}</button></span>
+      <button type="button" class="btn ghost small" id="mkdir">{{ t('cloud.new_folder') }}</button>
+      <button type="button" class="btn small" id="pick">{{ t('cloud.upload') }}</button>
+      <input type="file" id="file" multiple hidden>
+    </div>
+    <div class="cl-drop" id="drop">{{ t('cloud.drop') }}</div>
+    <div id="uploads"></div>
+    <div class="cl-scroll" id="listv"><table class="cl-tbl"><thead><tr><th>{{ t('cloud.col.name') }}</th><th>{{ t('cloud.col.size') }}</th><th>{{ t('cloud.col.modified') }}</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+    <div class="cl-grid" id="gridv" hidden></div>
+    <p class="muted" id="empty" hidden></p>
+  </section>
+
+  <section class="card" data-panel="shares" hidden>
+    <strong>{{ t('cloud.open_share') }}</strong>
+    <div class="cl-bar-row"><input class="cl-inp grow" id="code" placeholder="{{ t('cloud.open_share_hint') }}"><button type="button" class="btn small" id="open-code">{{ t('cloud.open') }}</button></div>
+    <div id="open-result"></div>
+    <hr>
+    <strong>{{ t('cloud.my_shares') }}</strong>
+    <div class="cl-scroll"><table class="cl-tbl"><thead><tr><th>{{ t('cloud.col.file') }}</th><th>{{ t('cloud.col.expires') }}</th><th>{{ t('cloud.col.pw') }}</th><th></th></tr></thead><tbody id="shares"></tbody></table></div>
+    <p class="muted" id="shares-empty" hidden></p>
+  </section>
+
+  <section class="card" data-panel="trash" hidden>
+    <div class="cl-row"><span class="small muted">{{ t('cloud.trash_hint') }}</span><button type="button" class="btn danger small" id="empty-trash">{{ t('cloud.empty_trash_btn') }}</button></div>
+    <div class="cl-scroll"><table class="cl-tbl"><thead><tr><th>{{ t('cloud.col.name') }}</th><th>{{ t('cloud.col.size') }}</th><th>{{ t('cloud.col.deleted') }}</th><th></th></tr></thead><tbody id="trash"></tbody></table></div>
+    <p class="muted" id="trash-empty" hidden></p>
+  </section>
+
+  {% if quota_edit %}
+  <section class="card" data-panel="quotas" hidden>
+    <div class="cl-bar-row"><strong class="grow">{{ t('cloud.quotas_title') }}</strong><input class="cl-inp" id="q-search" type="search" placeholder="{{ t('cloud.search_user') }}"></div>
+    <div class="cl-scroll"><table class="cl-tbl"><thead><tr><th>{{ t('cloud.col.account') }}</th><th>{{ t('cloud.col.role') }}</th><th>{{ t('cloud.col.used') }}</th><th>{{ t('cloud.col.quota') }}</th><th></th></tr></thead><tbody id="quotas"></tbody></table></div>
+    <p class="small muted">{{ t('cloud.quotas_hint') }}</p>
+  </section>
+  {% endif %}
+
+  <div class="cl-overlay" id="modal" hidden><div class="cl-modal" role="dialog" aria-modal="true"><div class="cl-row"><strong id="m-title"></strong><button type="button" class="btn ghost small" id="m-close"></button></div><div id="m-body"></div><div class="cl-actions" id="m-foot"></div></div></div>
+  <div class="cl-menu" id="menu" hidden></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('cloud.js') }}"></script>{% endblock %}

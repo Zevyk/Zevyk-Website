@@ -1,0 +1,4 @@
+{"id": "_template", "type": "solo", "access": "user", "icon": "🎲", "scores": true, "max_score": 1000,
+ "window": {"w": 700, "h": 600},
+ "name": {"fr": "Mon jeu", "en": "My game"},
+ "description": {"fr": "Ce que fait ce jeu.", "en": "What this game does."}}

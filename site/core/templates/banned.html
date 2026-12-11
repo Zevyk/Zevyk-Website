@@ -1,0 +1,18 @@
+{% extends "bare.html" %}
+{% block title %}{{ t('core.banned.title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('core.banned.title') }}</h1>
+<p>{{ t('core.banned.text') }}</p>
+{% if user.ban_reason %}<p><strong>{{ t('core.banned.reason') }}</strong> {% if user.ban_reason in ['spam', 'abuse', 'cheating', 'content', 'fraud', 'other'] %}{{ t('core.banned.reasons.' ~ user.ban_reason) }}{% else %}{{ user.ban_reason }}{% endif %}</p>{% endif %}
+<p><strong>{{ t('core.banned.until') }}</strong> {% if user.ban_until %}{{ fmt_dt(user.ban_until) }}{% else %}{{ t('core.banned.permanent') }}{% endif %}</p>
+<p>
+  <form method="post" action="{{ url_for('core.logout') }}" class="js-logout" data-csrf="{{ csrf_token() }}" style="display:inline">
+    <button type="submit" class="btn ghost">{{ t('core.logout') }}</button>
+  </form>
+  {% if support %}
+    <a class="btn" href="/s/{{ g.sid }}/{{ support.id }}/">{{ t('core.banned.contact') }}</a>
+  {% else %}
+    <a class="btn" href="{{ pa_url }}/banned" target="_top">{{ t('core.banned.contact') }}</a>
+  {% endif %}
+</p>
+{% endblock %}

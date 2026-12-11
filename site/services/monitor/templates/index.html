@@ -1,0 +1,230 @@
+{% extends "layout.html" %}
+{% block title %}{{ svc.name(lang) }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('monitor.css') }}">{% if f.terminal and xterm %}<link rel="stylesheet" href="{{ asset('vendor/xterm.css') }}">{% endif %}{% endblock %}
+{% block content %}
+<div id="mon" data-strings="{{ strings }}" data-flags="{{ flags }}" data-csrf="{{ csrf_token() }}" data-me="{{ user.id }}" data-self="{{ svc.id }}">
+  <div class="mon-head">
+    <h1>{{ svc.name(lang) }}</h1>
+    <span id="live" class="live" role="status">● {{ t('monitor.live') }}</span>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab" role="tab" data-tab="overview">{{ t('monitor.tab.overview') }}</button>
+    {% if f.logs %}<button type="button" class="tab" role="tab" data-tab="logs">{{ t('monitor.tab.logs') }}</button>{% endif %}
+    {% if f.terminal %}<button type="button" class="tab" role="tab" data-tab="terminal">{{ t('monitor.tab.terminal') }}</button>{% endif %}
+    {% if f.accounts %}<button type="button" class="tab" role="tab" data-tab="accounts">{{ t('monitor.tab.accounts') }}</button>{% endif %}
+    {% if f.services %}<button type="button" class="tab" role="tab" data-tab="services">{{ t('monitor.tab.services') }}</button>{% endif %}
+    {% if f.files %}<button type="button" class="tab" role="tab" data-tab="files">{{ t('monitor.tab.files') }}</button>{% endif %}
+  </div>
+
+  <section data-panel="overview" hidden>
+    <p id="no-psutil" class="notice-box" hidden>{{ t('monitor.no_psutil') }}</p>
+    <div class="cards">
+      {% for id, label in (('cpu', t('monitor.cpu')), ('ram', t('monitor.ram')), ('temp', t('monitor.temp')), ('ping', t('monitor.ping'))) %}
+      <div class="card stat" id="st-{{ id }}">
+        <div class="muted">{{ label }}</div>
+        <div class="v">—</div>
+        <div class="bar"><i></i></div>
+        <div class="muted small sub"></div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="card row">
+      <div>
+        <strong>{{ t('monitor.ping_test') }}</strong>
+        <div id="ping-result" class="muted small">{{ t('monitor.ping_hint') }}</div>
+      </div>
+      <button type="button" class="btn" id="ping-run">{{ t('monitor.ping_run') }}</button>
+    </div>
+    <div class="card">
+      <strong>{{ t('monitor.tab.services') }}</strong>
+      <div class="scroll">
+        <table class="tbl">
+          <thead><tr><th>{{ t('monitor.col.service') }}</th><th>{{ t('monitor.col.state') }}</th></tr></thead>
+          <tbody id="ov-units"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {% if f.logs %}
+  <section data-panel="logs" hidden>
+    <div class="card">
+      <div class="toolbar">
+        <div class="seg">
+          <button type="button" class="btn ghost" data-logsrc="server">{{ t('monitor.logs.server') }}</button>
+          {% if f.cmdlogs %}<button type="button" class="btn ghost" data-logsrc="cmd">{{ t('monitor.logs.cmd_all') if f.services else t('monitor.logs.cmd_own') }}</button>{% endif %}
+        </div>
+        <select id="log-source" class="inp" aria-label="{{ t('monitor.logs.all_services') }}"><option value="">{{ t('monitor.logs.all_services') }}</option></select>
+        <input id="log-q" type="search" class="inp" placeholder="{{ t('monitor.search') }}" aria-label="{{ t('monitor.search') }}">
+      </div>
+      <p id="log-err" class="err" hidden></p>
+      <div id="logbox-server" class="logbox" data-empty="{{ t('monitor.logs.empty') }}" tabindex="0"></div>
+      {% if f.cmdlogs %}<div id="logbox-cmd" class="logbox" data-empty="{{ t('monitor.logs.empty') }}" tabindex="0" hidden></div>{% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if f.terminal %}
+  <section data-panel="terminal" hidden>
+    <div class="card">
+      <div class="toolbar between">
+        <div class="toolbar"><strong>{{ t('monitor.term.title') }}</strong><span id="term-who" class="pill mono"></span><span id="term-state" class="pill"></span></div>
+        <div class="toolbar">
+          <button type="button" class="btn ghost small" id="term-clear">{{ t('monitor.term.clear') }}</button>
+          <button type="button" class="btn ghost small" id="term-reconnect">{{ t('monitor.term.reconnect') }}</button>
+        </div>
+      </div>
+      <p id="term-msg" class="notice-box" hidden role="status"></p>
+      <div id="term-box" class="termbox"></div>
+      <div class="muted small">{{ t('monitor.term.hint_admin') if f.services else t('monitor.term.hint_mod') }}</div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if f.accounts %}
+  <section data-panel="accounts" hidden>
+    <div class="card">
+      <div class="toolbar between">
+        <div><strong>{{ t('monitor.tab.accounts') }}</strong> <span class="muted small">{{ t('monitor.acc.hint_edit') if f.accounts_edit else t('monitor.acc.hint_ro') }}</span></div>
+        <div class="toolbar">
+          <input id="acc-q" type="search" class="inp" placeholder="{{ t('monitor.search') }}" aria-label="{{ t('monitor.search') }}">
+          <button type="button" class="btn ghost" id="acc-refresh">{{ t('monitor.refresh') }}</button>
+        </div>
+      </div>
+      <div class="toolbar" id="guest-bar">
+        <span id="guest-count" class="muted small"></span>
+        {% if f.guests_purge %}<button type="button" class="btn ghost small" id="guest-purge" disabled>{{ t('monitor.acc.purge') }}</button>{% endif %}
+      </div>
+      <p id="acc-msg" class="err" hidden></p>
+      <div class="scroll">
+        <table class="tbl">
+          <thead><tr><th>{{ t('monitor.acc.pseudo') }}</th><th>{{ t('monitor.acc.email') }}</th><th>{{ t('monitor.acc.created') }}</th><th>{{ t('monitor.acc.seen') }}</th><th>{{ t('monitor.acc.role') }}</th>{% if f.accounts_ban %}<th>{{ t('monitor.ban.actions') }}</th>{% endif %}</tr></thead>
+          <tbody id="acc-body"></tbody>
+        </table>
+      </div>
+    </div>
+    {% if f.accounts_ban %}
+    <details class="card" id="ban-hist">
+      <summary><strong>{{ t('monitor.ban.hist_title') }}</strong> <span class="muted small" id="ban-hist-count"></span></summary>
+      <div class="toolbar ban-filters">
+        <label class="small">{{ t('monitor.ban.f_user') }}<br><input id="bf-q" type="search" class="inp" maxlength="40" autocomplete="off"></label>
+        <label class="small">{{ t('monitor.ban.f_reason') }}<br><select id="bf-reason" class="inp"><option value="">{{ t('monitor.ban.all') }}</option><option value="spam">{{ t('monitor.ban.reason.spam') }}</option><option value="abuse">{{ t('monitor.ban.reason.abuse') }}</option><option value="cheating">{{ t('monitor.ban.reason.cheating') }}</option><option value="content">{{ t('monitor.ban.reason.content') }}</option><option value="fraud">{{ t('monitor.ban.reason.fraud') }}</option><option value="other">{{ t('monitor.ban.reason.other') }}</option></select></label>
+        <label class="small">{{ t('monitor.ban.f_kind') }}<br><select id="bf-kind" class="inp"><option value="">{{ t('monitor.ban.all') }}</option><option value="temporary">{{ t('monitor.ban.kind_temporary') }}</option><option value="permanent">{{ t('monitor.ban.kind_permanent') }}</option></select></label>
+        <label class="small">{{ t('monitor.ban.f_status') }}<br><select id="bf-status" class="inp"><option value="">{{ t('monitor.ban.all') }}</option><option value="active">{{ t('monitor.ban.status.active') }}</option><option value="lifted">{{ t('monitor.ban.status.lifted') }}</option><option value="expired">{{ t('monitor.ban.status.expired') }}</option><option value="deleted">{{ t('monitor.ban.status.deleted') }}</option></select></label>
+        <label class="small">{{ t('monitor.ban.f_by') }}<br><select id="bf-by" class="inp"><option value="">{{ t('monitor.ban.all') }}</option></select></label>
+        <label class="small">{{ t('monitor.ban.f_since') }}<br><input id="bf-since" type="date" class="inp"></label>
+        <label class="small">{{ t('monitor.ban.f_until') }}<br><input id="bf-until" type="date" class="inp"></label>
+        <button type="button" class="btn ghost small" id="bf-reset">{{ t('monitor.ban.reset') }}</button>
+      </div>
+      <p id="ban-hist-msg" class="err" hidden></p>
+      <div class="scroll">
+        <table class="tbl">
+          <thead><tr><th>{{ t('monitor.ban.c_date') }}</th><th>{{ t('monitor.ban.c_user') }}</th><th>{{ t('monitor.ban.c_reason') }}</th><th>{{ t('monitor.ban.c_comment') }}</th><th>{{ t('monitor.ban.c_duration') }}</th><th>{{ t('monitor.ban.c_by') }}</th><th>{{ t('monitor.ban.c_status') }}</th></tr></thead>
+          <tbody id="ban-hist-body"></tbody>
+        </table>
+      </div>
+    </details>
+    <dialog id="ban-dlg" class="dlg" aria-labelledby="ban-dlg-title">
+      <form method="dialog" id="ban-form">
+        <h2 id="ban-dlg-title"></h2>
+        <p class="muted small" id="ban-dlg-sub"></p>
+        <label class="small">{{ t('monitor.ban.reason_label') }}<br><select id="ban-reason" class="inp block" required><option value="spam">{{ t('monitor.ban.reason.spam') }}</option><option value="abuse">{{ t('monitor.ban.reason.abuse') }}</option><option value="cheating">{{ t('monitor.ban.reason.cheating') }}</option><option value="content">{{ t('monitor.ban.reason.content') }}</option><option value="fraud">{{ t('monitor.ban.reason.fraud') }}</option><option value="other">{{ t('monitor.ban.reason.other') }}</option></select></label>
+        <fieldset class="ban-days"><legend class="small">{{ t('monitor.ban.duration') }}</legend>
+          <label><input type="radio" name="ban-days" value="1"> {{ t('monitor.ban.d1') }}</label>
+          <label><input type="radio" name="ban-days" value="7"> {{ t('monitor.ban.d7') }}</label>
+          <label><input type="radio" name="ban-days" value="30" checked> {{ t('monitor.ban.d30') }}</label>
+          <label><input type="radio" name="ban-days" value="0"> {{ t('monitor.ban.d0') }}</label>
+        </fieldset>
+        <label class="small">{{ t('monitor.ban.comment_label') }}<br><textarea id="ban-comment" class="inp block" rows="3" maxlength="500"></textarea></label>
+        <p class="muted small">{{ t('monitor.ban.note') }}</p>
+        <p id="ban-dlg-msg" class="err" hidden></p>
+        <div class="toolbar end">
+          <button type="button" class="btn ghost" id="ban-cancel">{{ t('monitor.ban.cancel') }}</button>
+          <button type="submit" class="btn danger" id="ban-confirm">{{ t('monitor.ban.confirm') }}</button>
+        </div>
+      </form>
+    </dialog>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if f.services %}
+  <section data-panel="services" hidden>
+    <div class="card">
+      <strong>{{ t('monitor.tab.services') }}</strong>
+      <p id="svc-msg" class="notice-box" hidden role="status"></p>
+      <div class="scroll">
+        <table class="tbl">
+          <thead><tr><th>{{ t('monitor.col.service') }}</th><th>{{ t('monitor.col.port') }}</th><th>{{ t('monitor.col.state') }}</th><th>{{ t('monitor.col.actions') }}</th></tr></thead>
+          <tbody id="svc-units"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card row">
+      <div><strong>{{ t('monitor.srv.title') }}</strong><div class="muted small">{{ t('monitor.srv.hint') }}</div></div>
+      <div class="toolbar">
+        <button type="button" class="btn" id="srv-restart">{{ t('monitor.srv.restart') }}</button>
+        <button type="button" class="btn danger" id="srv-stop">{{ t('monitor.srv.stop') }}</button>
+      </div>
+    </div>
+    <div class="card row">
+      <div>
+        <strong>{{ t('monitor.srv.pa_title') }}</strong>
+        <div class="muted small">{{ t('monitor.srv.pa_hint') }}</div>
+        <div class="muted small" id="pa-status" role="status"></div>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn" id="srv-pa">{{ t('monitor.srv.pa') }}</button>
+      </div>
+    </div>
+    {% if f.git %}
+    <div class="card row">
+      <div>
+        <strong>{{ t('monitor.srv.git_title') }}</strong>
+        <div class="muted small">{{ t('monitor.srv.git_hint') }}</div>
+        <div class="muted small" role="status"><span id="git-status"></span> <a id="git-link" class="mono" href="#" target="_blank" rel="noopener noreferrer" hidden></a></div>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn" id="srv-git">{{ t('monitor.srv.git') }}</button>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if f.files %}
+  <section data-panel="files" hidden>
+    <div class="card">
+      <div class="toolbar between">
+        <div><strong>{{ t('monitor.files.title') }}</strong><div id="crumbs" class="crumbs mono"></div></div>
+        <div class="toolbar">
+          <a class="btn ghost" id="dl-all" href="api/archive">{{ t('monitor.files.download_all') }}</a>
+          <button type="button" class="btn ghost" id="zip-btn">{{ t('monitor.files.upload_zip') }}</button>
+          <button type="button" class="btn ghost" id="file-btn">{{ t('monitor.files.upload_file') }}</button>
+          <button type="button" class="btn ghost" id="new-btn">{{ t('monitor.files.new') }}</button>
+          <input type="file" id="zip-in" accept=".zip,application/zip" hidden>
+          <input type="file" id="file-in" multiple hidden>
+        </div>
+      </div>
+      <p id="files-msg" class="notice-box" hidden role="status"></p>
+      <div id="drop" class="drop">{{ t('monitor.files.drop') }}</div>
+      <div class="scroll">
+        <table class="tbl">
+          <thead><tr><th>{{ t('monitor.files.name') }}</th><th>{{ t('monitor.files.size') }}</th><th>{{ t('monitor.files.modified') }}</th><th></th></tr></thead>
+          <tbody id="files-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" id="editor" hidden>
+      <div class="toolbar between">
+        <strong id="ed-title" class="mono"></strong>
+        <span><button type="button" class="btn" id="ed-save">{{ t('monitor.files.save') }}</button> <button type="button" class="btn ghost" id="ed-close">{{ t('monitor.files.close') }}</button></span>
+      </div>
+      <textarea id="ed-text" class="editor mono" spellcheck="false" aria-label="{{ t('monitor.files.edit') }}"></textarea>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% if f.terminal and xterm %}<script src="{{ asset('vendor/xterm.js') }}"></script><script src="{{ asset('vendor/addon-fit.js') }}"></script>{% endif %}<script src="{{ asset('monitor.js') }}"></script>{% endblock %}

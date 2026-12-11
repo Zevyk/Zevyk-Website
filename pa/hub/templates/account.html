@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, field with context %}
+{% block title %}{{ t('account.title') }} · {{ site_name }}{% endblock %}
+{% block cardclass %}wide{% endblock %}
+{% block navbtns %}<a class="btn p" href="{{ url_for('web.shell') }}">{{ t('account.back_to_site') }}</a>{% endblock %}
+{% block content %}
+<h1>{{ t('account.title') }}</h1>
+<p>
+  <strong>{{ user.pseudo }}</strong> <span class="badge">{{ role_name }}</span><br>
+  <span class="mut">{{ user.email or t('account.no_email') }}</span>
+</p>
+
+{% if user.role == 'guest' %}
+  <div class="flash">{{ t('account.guest_banner') }}</div>
+  <p><a class="btn p" href="{{ url_for('web.register') }}">{{ t('account.guest_convert') }}</a></p>
+{% endif %}
+
+<div class="opts">
+  <details class="opt" {% if opened == 'lang' %}open{% endif %}>
+    <summary>{{ t('account.section_lang') }}<span class="val">{% for code, name in languages %}{% if code == lang %}{{ name }}{% endif %}{% endfor %}</span></summary>
+    <div class="inner">
+      <form method="post" class="inline">
+        {{ csrf() }}<input type="hidden" name="action" value="lang">
+        <select name="lang" aria-label="{{ t('nav.language') }}">
+          {% for code, name in languages %}<option value="{{ code }}" {% if code == lang %}selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+        <button type="submit">{{ t('account.save') }}</button>
+      </form>
+    </div>
+  </details>
+
+  <details class="opt" {% if opened == 'pseudo' %}open{% endif %}>
+    <summary>{{ t('account.section_pseudo') }}<span class="val">{{ user.pseudo }}</span></summary>
+    <div class="inner">
+      <form method="post">
+        {{ csrf() }}<input type="hidden" name="action" value="pseudo">
+        {{ field('pseudo', t('register.pseudo'), 'text', user.pseudo, 'nickname') }}
+        <button type="submit">{{ t('account.save') }}</button>
+      </form>
+    </div>
+  </details>
+
+  {% if user.role != 'guest' %}
+  <details class="opt" {% if opened == 'password' %}open{% endif %}>
+    <summary>{{ t('account.section_password') }}</summary>
+    <div class="inner">
+      <form method="post" autocomplete="on">
+        {{ csrf() }}<input type="hidden" name="action" value="password">
+        <input type="hidden" name="username" value="{{ user.email }}" autocomplete="username">
+        {{ field('current', t('account.current_password'), 'password', autocomplete='current-password') }}
+        {{ field('new', t('account.new_password'), 'password', autocomplete='new-password', hint=t('register.password_hint')) }}
+        <button type="submit">{{ t('account.save') }}</button>
+      </form>
+    </div>
+  </details>
+
+  <details class="opt" {% if opened == 'email' %}open{% endif %}>
+    <summary>{{ t('account.section_email') }}<span class="val">{{ user.email }}</span></summary>
+    <div class="inner">
+      {% if pending_email %}
+        <p class="mut">{{ t('verify.text', email=pending_email) }}</p>
+        <form method="post">
+          {{ csrf() }}<input type="hidden" name="action" value="email_code">
+          <div class="f">
+            <label>{{ t('register.code') }}
+              <input class="in" type="text" name="code" inputmode="numeric" pattern="[0-9 ]*" maxlength="8" autocomplete="one-time-code" required>
+            </label>
+          </div>
+          <button type="submit" class="p">{{ t('verify.submit') }}</button>
+        </form>
+        <form method="post">{{ csrf() }}<input type="hidden" name="action" value="email_cancel"><button type="submit">{{ t('account.cancel') }}</button></form>
+      {% else %}
+        <form method="post">
+          {{ csrf() }}<input type="hidden" name="action" value="email">
+          {{ field('email', t('account.new_email'), 'email', autocomplete='email') }}
+          {{ field('password', t('account.current_password'), 'password', autocomplete='current-password') }}
+          <button type="submit">{{ t('account.change_email') }}</button>
+        </form>
+      {% endif %}
+    </div>
+  </details>
+
+  <details class="opt" {% if opened == 'sessions' %}open{% endif %}>
+    <summary>{{ t('account.section_sessions') }}</summary>
+    <div class="inner">
+      <p class="mut">{{ t('account.sessions_text') }}</p>
+      <form method="post">
+        {{ csrf() }}<input type="hidden" name="action" value="logout_all">
+        <button type="submit">{{ t('account.logout_all') }}</button>
+      </form>
+    </div>
+  </details>
+  {% endif %}
+
+  <details class="opt danger" {% if opened == 'danger' %}open{% endif %}>
+    <summary>{{ t('account.section_danger') }}</summary>
+    <div class="inner">
+      <p class="mut">{{ t('account.delete_text') }}</p>
+      <form method="post">
+        {{ csrf() }}<input type="hidden" name="action" value="delete">
+        {% if user.role != 'guest' %}
+          {{ field('password', t('account.current_password'), 'password', autocomplete='current-password') }}
+        {% endif %}
+        <button type="submit" class="danger">{{ t('account.delete_submit') }}</button>
+      </form>
+    </div>
+  </details>
+</div>
+
+{% if user.role != 'guest' %}
+<form method="post" action="{{ url_for('web.logout') }}">{{ csrf() }}<button type="submit" class="w">{{ t('nav.logout') }}</button></form>
+{% endif %}
+{% endblock %}

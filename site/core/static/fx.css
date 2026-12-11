@@ -1,0 +1,69 @@
+/* Fonds animés légers des thèmes saisonniers : "background": "snow" | "embers" dans data/themes/*.json.
+   Calques fixes derrière le contenu, sans interaction, en CSS pur. Seul `transform` est animé (très léger).
+   Avec « réduire les animations » activé, les calques restent figés : le fond devient une image fixe. */
+.fx { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.fx > i { position: absolute; left: 0; width: 100%; height: calc(100% + var(--t)); background-size: var(--t) var(--t); }
+.fx-snow > i { top: calc(var(--t) * -1); --dy: var(--t); }
+.fx-embers > i { top: 0; --dy: calc(var(--t) * -1); }
+.fx:not(.fx-ready) > i { visibility: hidden; }          /* fx.js les montre une fois le réglage de l'appareil connu : pas de flash */
+
+@keyframes fx-move { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, var(--dy), 0); } }
+@keyframes fx-flicker { from { opacity: var(--o1); } to { opacity: var(--o2); } }
+@media (prefers-reduced-motion: no-preference) {
+  .fx > i { will-change: transform; animation: fx-move var(--d) linear infinite; }
+  .fx-embers > i { animation: fx-move var(--d) linear infinite, fx-flicker 3.5s ease-in-out infinite alternate; }
+}
+
+/* ── Image de fond (--fx-image, posée par le thème) : toujours fixe, elle ne bouge jamais ── */
+.fx > b { position: absolute; inset: 0; background: var(--fx-image) center / cover no-repeat; opacity: var(--fx-image-opacity, .35); }
+
+/* ── Neige : trois couches (loin → près), flocons plus gros et plus rapides au premier plan ── */
+.fx-snow > i { --o1: 1; --o2: 1; }
+.fx-snow > i:nth-of-type(1) { --t: 300px; --d: 26s; opacity: .55; background-image:
+  radial-gradient(circle at 10% 14%, #fff 0, #fff 1px, transparent 2px), radial-gradient(circle at 36% 62%, #fff 0, #fff 1px, transparent 2px),
+  radial-gradient(circle at 58% 28%, #fff 0, #fff 1px, transparent 2px), radial-gradient(circle at 80% 80%, #fff 0, #fff 1px, transparent 2px),
+  radial-gradient(circle at 90% 40%, #fff 0, #fff 1px, transparent 2px), radial-gradient(circle at 22% 90%, #fff 0, #fff 1px, transparent 2px); }
+.fx-snow > i:nth-of-type(2) { --t: 420px; --d: 20s; opacity: .75; background-image:
+  radial-gradient(circle at 14% 30%, #fff 0, #fff 1.6px, transparent 3px), radial-gradient(circle at 42% 8%, #fff 0, #fff 1.6px, transparent 3px),
+  radial-gradient(circle at 68% 54%, #fff 0, #fff 1.6px, transparent 3px), radial-gradient(circle at 88% 22%, #fff 0, #fff 1.6px, transparent 3px),
+  radial-gradient(circle at 30% 76%, #fff 0, #fff 1.6px, transparent 3px), radial-gradient(circle at 76% 90%, #fff 0, #fff 1.6px, transparent 3px); }
+.fx-snow > i:nth-of-type(3) { --t: 560px; --d: 18s; opacity: .9; background-image:
+  radial-gradient(circle at 20% 20%, rgba(255,255,255,.95) 0, rgba(255,255,255,.8) 2.4px, transparent 4.5px),
+  radial-gradient(circle at 64% 12%, rgba(255,255,255,.95) 0, rgba(255,255,255,.8) 2.4px, transparent 4.5px),
+  radial-gradient(circle at 84% 62%, rgba(255,255,255,.95) 0, rgba(255,255,255,.8) 2.4px, transparent 4.5px),
+  radial-gradient(circle at 38% 70%, rgba(255,255,255,.95) 0, rgba(255,255,255,.8) 2.4px, transparent 4.5px),
+  radial-gradient(circle at 10% 92%, rgba(255,255,255,.95) 0, rgba(255,255,255,.8) 2.4px, transparent 4.5px); }
+
+/* ── Braises : montent lentement et scintillent (orange vif au cœur, halo doux) ── */
+.fx-embers > i:nth-of-type(1) { --t: 340px; --d: 34s; --o1: .35; --o2: .7; background-image:
+  radial-gradient(circle at 12% 20%, #ffa347 0, #ff6a00 1px, rgba(255,106,0,.25) 2.5px, transparent 4px),
+  radial-gradient(circle at 44% 66%, #ffa347 0, #ff6a00 1px, rgba(255,106,0,.25) 2.5px, transparent 4px),
+  radial-gradient(circle at 70% 34%, #ffa347 0, #ff6a00 1px, rgba(255,106,0,.25) 2.5px, transparent 4px),
+  radial-gradient(circle at 88% 82%, #ffa347 0, #ff6a00 1px, rgba(255,106,0,.25) 2.5px, transparent 4px),
+  radial-gradient(circle at 28% 92%, #ffa347 0, #ff6a00 1px, rgba(255,106,0,.25) 2.5px, transparent 4px); }
+.fx-embers > i:nth-of-type(2) { --t: 460px; --d: 26s; --o1: .5; --o2: .95; background-image:
+  radial-gradient(circle at 18% 36%, #ffb766 0, #ff7a1a 1.4px, rgba(255,106,0,.3) 3.4px, transparent 6px),
+  radial-gradient(circle at 52% 10%, #ffb766 0, #ff7a1a 1.4px, rgba(255,106,0,.3) 3.4px, transparent 6px),
+  radial-gradient(circle at 78% 58%, #ffb766 0, #ff7a1a 1.4px, rgba(255,106,0,.3) 3.4px, transparent 6px),
+  radial-gradient(circle at 34% 80%, #ffb766 0, #ff7a1a 1.4px, rgba(255,106,0,.3) 3.4px, transparent 6px); }
+.fx-embers > i:nth-of-type(3) { --t: 620px; --d: 22s; --o1: .6; --o2: 1; background-image:
+  radial-gradient(circle at 24% 24%, #ffd09a 0, #ff8a2b 2px, rgba(255,106,0,.35) 4.5px, transparent 8px),
+  radial-gradient(circle at 70% 18%, #ffd09a 0, #ff8a2b 2px, rgba(255,106,0,.35) 4.5px, transparent 8px),
+  radial-gradient(circle at 86% 72%, #ffd09a 0, #ff8a2b 2px, rgba(255,106,0,.35) 4.5px, transparent 8px),
+  radial-gradient(circle at 40% 88%, #ffd09a 0, #ff8a2b 2px, rgba(255,106,0,.35) 4.5px, transparent 8px); }
+
+/* ── Animation coupée (réglage « désactivées » ou appareil trop lent) : l'image reste ; les particules disparaissent ── */
+.fx-still > i { display: none; }
+
+/* ── Pop-up « animation désactivée » (créée par fx.js, disparaît seule) ── */
+.fx-toast { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 1000; max-width: 92vw;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .6rem .8rem; font-size: .9rem;
+  background: var(--bg-card); color: var(--text); border: 1px solid var(--border-bright, var(--border)); border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45); animation: fx-toast-in .2s ease-out; }
+.fx-toast .btn { padding: .15rem .6rem; font-size: .85rem; }
+@keyframes fx-toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .fx-toast { animation: none; } }
+
+/* Petits écrans : deux couches suffisent ; impression : pas de fond */
+@media (max-width: 700px) { .fx > i:nth-of-type(3) { display: none; } }
+@media print { .fx { display: none; } }

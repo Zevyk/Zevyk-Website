@@ -1,0 +1,10 @@
+[Unit]
+Description=Demande de mise à jour de PythonAnywhere (déposée par le moniteur)
+
+[Path]
+# le moniteur (compte « site ») crée ce fichier vide ; pa_push.py le supprime dès qu'il démarre
+PathExists=/run/site-pa/request
+Unit=site-pa-push.service
+
+[Install]
+WantedBy=multi-user.target

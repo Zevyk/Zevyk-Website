@@ -1,0 +1,11 @@
+{
+  "id": "monservice",
+  "port": 5102,
+  "access": "user",
+  "order": 50,
+  "icon": "🧩",
+  "color": "#8b5cf6",
+  "name": {"en": "My service", "fr": "Mon service"},
+  "description": {"en": "What this service does.", "fr": "Ce que fait ce service."},
+  "perms": {}
+}

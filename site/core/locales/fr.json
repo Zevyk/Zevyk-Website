@@ -1,0 +1,87 @@
+{
+  "_meta": {
+    "name": "Français"
+  },
+  "core": {
+    "menu": "Menu",
+    "theme": "Thème",
+    "language": "Langue",
+    "fx": "Animations de fond",
+    "fx_auto": "Auto",
+    "fx_on": "Forcées",
+    "fx_off": "Désactivées",
+    "fx_slow": "Animation désactivée : cet appareil semble peiner.",
+    "fx_force": "Forcer l'animation",
+    "fx_keep": "Garder désactivée",
+    "fx_device": "Sur cet appareil",
+    "fx_device_enable": "Activer",
+    "fx_device_disable": "Désactiver",
+    "settings": "Réglages",
+    "account": "Mon compte",
+    "terms": "Conditions d'utilisation",
+    "login": "Se connecter",
+    "logout": "Se déconnecter",
+    "home": "Retour à l'accueil",
+    "guest_cta": "Crée ton compte pour garder tes données",
+    "terms_changed": "Les conditions d'utilisation ont changé. Rechargement du site pour que tu puisses les relire.",
+    "expired": {
+      "title": "Session expirée",
+      "text": "Ta session est terminée. Rechargement du site…",
+      "open_site": "Ouvrir le site"
+    },
+    "banned": {
+      "title": "Compte suspendu",
+      "text": "Ton compte a été suspendu : tu ne peux pas utiliser cette partie du site.",
+      "reason": "Motif :",
+      "contact": "Contacter l'assistance",
+      "until": "Fin du bannissement :",
+      "permanent": "Définitif, sauf décision de l'équipe",
+      "reasons": {
+        "spam": "Spam",
+        "abuse": "Insultes ou harcèlement",
+        "cheating": "Triche",
+        "content": "Contenu interdit",
+        "fraud": "Compte frauduleux",
+        "other": "Autre"
+      }
+    },
+    "enter_failed": {
+      "title": "Connexion impossible",
+      "text": "Le lien a expiré ou a déjà été utilisé. Rouvre le site pour en obtenir un nouveau.",
+      "unavailable": "Le service de comptes est injoignable pour le moment. Réessaie dans un instant.",
+      "retry": "Ouvrir le site"
+    },
+    "http": {
+      "400": "Requête invalide",
+      "403": "Accès refusé",
+      "404": "Page introuvable",
+      "405": "Méthode non autorisée",
+      "413": "Requête trop volumineuse",
+      "500": "Erreur du serveur"
+    },
+    "rescue": {
+      "title": "Service indisponible",
+      "stopped": "« {name} » est arrêté.",
+      "crashed": "« {name} » ne répond plus (il a probablement planté).",
+      "restart": "Redémarrer",
+      "restarting": "Redémarrage en cours…",
+      "failed": "Le redémarrage a échoué. Regarde les logs du serveur.",
+      "no_right": "Seuls les modérateurs et les administrateurs peuvent le redémarrer.",
+      "home": "Retour à l'accueil"
+    },
+    "state": {
+      "stopped": "arrêté",
+      "crashed": "planté"
+    },
+    "service_down": "Ce service est arrêté pour le moment."
+  },
+  "roles": {
+    "guest": "Invité",
+    "user": "Utilisateur",
+    "vip": "VIP",
+    "moderator": "Modérateur",
+    "admin": "Admin",
+    "banned": "Banni",
+    "owner": "Propriétaire"
+  }
+}

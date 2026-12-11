@@ -1,0 +1,35 @@
+{
+  "id": "monitor",
+  "port": 5110,
+  "access": "guest",
+  "order": 20,
+  "icon": "📊",
+  "color": "#4f6df5",
+  "rescue": "moderator",
+  "max_body_mb": 100,
+  "name": {
+    "en": "Monitor",
+    "fr": "Moniteur"
+  },
+  "description": {
+    "en": "Live server status, journal logs, terminal, accounts and files.",
+    "fr": "État du serveur en direct, logs du journal, terminal, comptes et fichiers."
+  },
+  "perms": {
+    "logs.server": "vip",
+    "commands.logs": "moderator",
+    "terminal.open": "moderator",
+    "accounts.view": "moderator",
+    "accounts.edit": "owner",
+    "accounts.ban": "admin",
+    "services.manage": "admin",
+    "git.push": "admin",
+    "files.manage": "admin",
+    "guests.purge": "admin"
+  },
+  "ws_routes": {
+    "term-admin": 5030,
+    "term-mod": 5031
+  },
+  "style_inline": true
+}

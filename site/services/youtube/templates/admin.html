@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+{% block head %}<link rel="stylesheet" href="{{ asset('youtube.css') }}">{% endblock %}
+{% block content %}
+<div id="yta" data-strings="{{ strings }}" data-csrf="{{ csrf_token() }}">
+  <div class="yt-head">
+    <h1>{{ svc.name(lang) }} · {{ t('youtube.js.a_title') }}</h1>
+    <a class="btn ghost small" href="./">{{ t('youtube.js.back') }}</a>
+  </div>
+  <p class="muted">{{ t('youtube.js.a_sub') }}</p>
+
+  <form id="yta-limits" class="yt-card">
+    <strong>{{ t('youtube.js.a_limits') }}</strong>
+    <div class="yt-row" style="margin-top:.75rem">
+      {% for r in ('user', 'vip', 'moderator', 'admin') %}
+      <div><label class="yt-lbl" for="yta-{{ r }}">{{ t('youtube.js.r_' ~ r) }}</label>
+        <input id="yta-{{ r }}" class="yt-inp yt-mono yt-num" type="number" min="0" max="10000" value="{{ limits[r] }}"></div>
+      {% endfor %}
+      <button type="submit" class="btn yt-push">{{ t('youtube.js.save') }}</button>
+    </div>
+    <p id="yta-lmsg" role="status" class="yt-note"></p>
+  </form>
+
+  <section class="yt-card">
+    <div class="yt-between">
+      <div><strong>{{ t('youtube.js.a_maint') }}</strong>
+        <div class="muted yt-mono yt-small">{{ t('youtube.js.a_version') }} <span id="yta-ver">…</span></div></div>
+      <button type="button" class="btn ghost" id="yta-upd">{{ t('youtube.js.a_update') }}</button>
+    </div>
+    <p id="yta-umsg" role="status" class="yt-note"></p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('youtube.js') }}"></script>{% endblock %}

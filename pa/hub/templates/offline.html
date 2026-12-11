@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ site_name }}{% endblock %}
+{% block bodyclass %}offline{% endblock %}
+{% block navbtns %}
+  {% if me and me['role'] != 'guest' %}
+    <a class="btn p" href="{{ url_for('web.account') }}">{{ t('account.title') }}</a>
+  {% else %}
+    <a class="btn" href="{{ url_for('web.login') }}">{{ t('login.tab') }}</a>
+    <a class="btn p hide-s" href="{{ url_for('web.register') }}">{{ t('register.title') }}</a>
+  {% endif %}
+{% endblock %}
+{% block body %}
+<main class="hero">
+  <span class="pill">● {{ t('shell.pill_check') if why == 'check' else t('shell.pill_offline') }}</span>
+  <h1>{{ t('shell.offline_title') }}</h1>
+  <p class="lead">{{ t('shell.intro', site=site_name) }}</p>
+  <div class="card why">
+    <strong>{{ t('shell.why') }}</strong>
+    {% if notice and not why %}
+      <div>{{ notice.text }}{% if notice.eta %} · {{ t('shell.eta', eta=notice.eta) }}{% endif %}</div>
+    {% else %}
+      {% if why %}<div>{{ t('shell.reason_' ~ why) }}</div>{% endif %}
+      {% if why in ('', 'check', 'offline') %}<div class="mut small">{{ t('shell.causes') }}</div>{% endif %}
+    {% endif %}
+  </div>
+  {% if why in ('', 'check', 'offline') %}<p class="lead">{{ t('shell.come_back') }}</p>{% endif %}
+  {% if not me or me['role'] == 'guest' %}<a class="btn p w show-s" href="{{ url_for('web.register') }}">{{ t('register.title') }}</a>{% endif %}
+  <section class="brief">
+    <h2>{{ t('shell.brief_title') }}</h2>
+    <div class="grid">
+      <div class="card tile"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><div><b>{{ t('shell.brief.1.t') }}</b><span class="mut small">{{ t('shell.brief.1.d') }}</span></div></div>
+      <div class="card tile"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg></span><div><b>{{ t('shell.brief.2.t') }}</b><span class="mut small">{{ t('shell.brief.2.d') }}</span></div></div>
+      <div class="card tile"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><div><b>{{ t('shell.brief.3.t') }}</b><span class="mut small">{{ t('shell.brief.3.d') }}</span></div></div>
+    </div>
+  </section>
+</main>
+{% endblock %}

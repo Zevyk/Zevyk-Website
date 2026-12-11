@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, field with context %}
+{% block title %}{{ t('forgot.title') }} · {{ site_name }}{% endblock %}
+{% block navbtns %}<a class="btn p" href="{{ url_for('web.shell') }}">{{ t('nav.home_short') }}</a>{% endblock %}
+{% block content %}
+<h1>{{ t('forgot.title') }}</h1>
+<p class="mut">{{ t('forgot.text') }}</p>
+<form method="post">
+  {{ csrf() }}
+  {{ field('email', t('login.email'), 'email', autocomplete='username', autofocus=True) }}
+  <button type="submit" class="p w">{{ t('forgot.submit') }}</button>
+</form>
+<div class="links"><a href="{{ url_for('web.login') }}">{{ t('nav.back') }}</a></div>
+{% endblock %}

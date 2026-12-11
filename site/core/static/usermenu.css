@@ -1,0 +1,17 @@
+/* Menu du pseudo (sidebar) : un clic sur le pseudo déroule les réglages (thème, animations, langue). */
+.usermenu > summary.me { cursor: pointer; list-style: none; flex-wrap: nowrap; padding: .45rem .5rem; border-radius: 8px; user-select: none; }
+.usermenu > summary.me::-webkit-details-marker { display: none; }
+.usermenu > summary.me::marker { content: ""; }
+.usermenu > summary.me:hover { background: var(--bg-hover); }
+.usermenu > summary.me:focus-visible { outline: 2px solid var(--focus-ring, var(--primary)); outline-offset: 1px; }
+.usermenu > summary.me strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.usermenu .badge { flex: none; }
+/* flèche : vers le bas quand c'est fermé, vers le haut quand c'est ouvert */
+.usermenu .chev { flex: none; margin-left: auto; width: .5rem; height: .5rem; border-right: 2px solid var(--text-muted); border-bottom: 2px solid var(--text-muted);
+  transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+.usermenu[open] .chev { transform: translateY(2px) rotate(-135deg); }
+.usermenu > summary.me:hover .chev { border-color: var(--text); }
+.usermenu-body { display: flex; flex-direction: column; gap: .6rem; padding: .6rem .25rem .2rem; }
+.device-fx { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .75rem; color: var(--text-muted); }
+.device-fx .btn { padding: .25rem .7rem; font-size: .8rem; }
+@media (prefers-reduced-motion: reduce) { .usermenu .chev { transition: none; } }

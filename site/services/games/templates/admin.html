@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+{% block head %}<link rel="stylesheet" href="{{ asset('games.css') }}">{% endblock %}
+{% block content %}
+<div id="gh-page" data-page="admin">
+<p><a href="{{ url_for('index') }}">← {{ t('games.back') }}</a></p>
+<div class="gh-head">
+  <div><h1>{{ t('games.admin_title') }}</h1><p class="muted">{{ t('games.admin_sub') }}</p></div>
+  <button type="button" class="btn ghost" id="a-rescan">{{ t('games.rescan') }}</button>
+</div>
+<div class="gh-card">
+  <div class="gh-table gh-th"><span>{{ t('games.col_game') }}</span><span>{{ t('games.col_type') }}</span><span>{{ t('games.col_access') }}</span><span>{{ t('games.col_status') }}</span><span>{{ t('games.col_rooms') }}</span></div>
+  {% for game in games %}
+  <div class="gh-table" data-gid="{{ game.id }}">
+    <span>{{ game.icon }} {{ game.name(lang) }}</span>
+    <span>{{ t('games.type_' ~ game.type) }}</span>
+    <select class="a-access" aria-label="{{ t('games.col_access') }} : {{ game.name(lang) }}">
+      {% for r in roles %}<option value="{{ r }}"{% if r == game.access %} selected{% endif %}>{{ t('roles.' ~ r) }}</option>{% endfor %}
+    </select>
+    <label><input type="checkbox" class="a-pub"{% if game.published %} checked{% endif %}> {{ t('games.published') }}</label>
+    <span>{{ rooms.count(game.id, true) if game.type == 'multi' else '–' }}</span>
+  </div>
+  {% endfor %}
+  <p class="muted" id="a-saved" hidden>{{ t('games.js.saved') }}</p>
+</div>
+{% if broken %}
+<div class="gh-card"><h2>{{ t('games.broken') }}</h2>
+  {% for name, err in broken.items() %}<p><code>{{ name }}</code> — {{ err }}</p>{% endfor %}
+</div>
+{% endif %}
+<div class="gh-card"><h2>{{ t('games.rights') }}</h2>
+  {% for perm, role in perms %}<div class="gh-row"><span>{{ t('games.perm_' ~ perm.replace('.', '_')) }}</span><span class="badge">{{ t('roles.' ~ role) }}</span></div>{% endfor %}
+</div>
+<script type="application/json" id="gh-cfg">{{ cfg|tojson }}</script>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('hub.js') }}"></script>{% endblock %}

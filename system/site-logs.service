@@ -1,0 +1,26 @@
+[Unit]
+Description=Lecteur du journal pour le moniteur (log_bridge.py)
+After=systemd-journald.service
+
+[Service]
+Type=simple
+User=site-logs
+Group=site-logs
+# systemd-journal : droit de lire le journal (réservé à ce compte, pas au site) ; site : pour que le site se connecte au socket
+SupplementaryGroups=systemd-journal site
+RuntimeDirectory=site-logs
+RuntimeDirectoryMode=0755
+ExecStart=/usr/bin/python3 /usr/local/lib/site/log_bridge.py
+Restart=always
+RestartSec=3
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

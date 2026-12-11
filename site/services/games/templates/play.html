@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>{{ game.name(lang) }} · {{ site_name }}</title>
+  <link rel="stylesheet" href="{{ core_asset('core.css') }}">
+  <link rel="stylesheet" href="{{ asset('games.css') }}">
+  {% if game.has_css %}<link rel="stylesheet" href="{{ url_for('game_file', gid=game.id, name='client.css') }}">{% endif %}
+  <style nonce="{{ nonce }}">{{ theme_css|safe }}</style>
+</head>
+<body class="gh-play">
+  <header class="gh-bar">
+    <strong>{{ game.icon }} {{ game.name(lang) }}</strong>
+    <span id="gh-status" class="muted"></span>
+    <button type="button" class="btn" id="gh-rematch" hidden></button>
+    <button type="button" class="btn ghost" id="gh-quit">{{ t('games.quit') }}</button>
+  </header>
+  <div id="game"></div>
+  <script type="application/json" id="gh-cfg">{{ cfg|tojson }}</script>
+  <script src="{{ asset('sdk.js') }}"></script>
+  <script src="{{ url_for('game_file', gid=game.id, name='client.js') }}"></script>
+</body>
+</html>

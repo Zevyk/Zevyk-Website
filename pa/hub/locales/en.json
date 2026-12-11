@@ -1,0 +1,227 @@
+{
+  "_meta": {
+    "name": "English"
+  },
+  "nav": {
+    "language": "Language",
+    "back": "Back",
+    "logout": "Log out",
+    "home": "Back to the site",
+    "home_short": "Home"
+  },
+  "login": {
+    "title": "Log in",
+    "email": "Email address",
+    "password": "Password",
+    "submit": "Log in",
+    "forgot": "Forgot your password?",
+    "heading": "Welcome back",
+    "subtitle": "Log in to reach your services.",
+    "tab": "Log in",
+    "or": "or",
+    "guest_back": "Back to the site as a guest",
+    "guest_note": "Without an account, a guest session opens automatically: you never have to come back here."
+  },
+  "register": {
+    "title": "Create an account",
+    "convert_title": "Turn your guest account into a real account",
+    "convert_text": "Your data stays attached to your account.",
+    "email": "Email address",
+    "pseudo": "Username",
+    "pseudo_hint": "3 to 20 characters: letters, digits, dot, dash or underscore.",
+    "password": "Password",
+    "password_hint": "At least 10 characters.",
+    "tab": "Sign up",
+    "subtitle": "Free, with a verification code sent by email.",
+    "code": "Verification code",
+    "send_code": "Send the code",
+    "create": "Create my account",
+    "change_email": "Change email"
+  },
+  "verify": {
+    "title": "Check your mailbox",
+    "text": "We sent a 6-digit code to {email}. It is valid for 10 minutes.",
+    "submit": "Confirm",
+    "resend": "Send a new code"
+  },
+  "forgot": {
+    "title": "Forgot your password?",
+    "text": "Enter your email address. If an account exists, we will send you a code.",
+    "submit": "Send me a code"
+  },
+  "reset": {
+    "title": "Choose a new password",
+    "text": "Enter the code you received and your new password.",
+    "new_password": "New password",
+    "submit": "Change my password"
+  },
+  "account": {
+    "title": "My account",
+    "no_email": "No email address (guest)",
+    "save": "Save",
+    "cancel": "Cancel",
+    "guest_banner": "You are using a guest account. It will be deleted after 30 days without activity.",
+    "guest_convert": "Create my account",
+    "section_lang": "Language",
+    "section_pseudo": "Username",
+    "section_password": "Password",
+    "current_password": "Current password",
+    "new_password": "New password",
+    "section_email": "Email address",
+    "new_email": "New email address",
+    "change_email": "Send a confirmation code",
+    "section_sessions": "Sessions",
+    "sessions_text": "Log out of every device, including the site itself.",
+    "logout_all": "Log out everywhere",
+    "section_danger": "Delete my account",
+    "delete_text": "This is permanent: your account and its data will be erased.",
+    "delete_submit": "Delete my account",
+    "back_to_site": "Back to the site"
+  },
+  "terms": {
+    "link": "Terms of use",
+    "page_title": "Terms of use",
+    "version": "Version {version}",
+    "accept": "I have read and accept the terms of use",
+    "full": "read the full text",
+    "accept_title": "Our terms have changed",
+    "accept_text": "Please review and accept the current terms of use to keep using the site.",
+    "accept_submit": "Accept and continue",
+    "short": {
+      "title": "In short:",
+      "1": "This is a personal project, provided as is, without any guarantee.",
+      "2": "Be respectful: no illegal content, no abuse, no attempts to break the site.",
+      "3": "We store your email, username and a hashed password, only to run your account.",
+      "4": "Moderators can limit or ban an account that breaks these rules.",
+      "5": "You can delete your account at any time."
+    },
+    "accept_pre": "I accept the",
+    "accept_link": "terms of use"
+  },
+  "banned": {
+    "title": "Account suspended",
+    "text": "Your account has been suspended and you cannot use the site for now.",
+    "reason": "Reason:",
+    "contact": "Contact support",
+    "contact_email": "To contact support, write to",
+    "until": "Ban ends:",
+    "permanent": "The ban is permanent unless the team decides otherwise.",
+    "reasons": {
+      "spam": "Spam",
+      "abuse": "Insults or harassment",
+      "cheating": "Cheating",
+      "content": "Forbidden content",
+      "fraud": "Fraudulent account",
+      "other": "Other"
+    }
+  },
+  "shell": {
+    "offline_title": "The server is temporarily unreachable",
+    "pill_offline": "Server offline",
+    "pill_check": "Connection failed",
+    "intro": "{site} brings several services together. They will be back as soon as the server is online again. Your account remains available here.",
+    "why": "Why?",
+    "reason_default": "The server is not responding right now.",
+    "reason_check": "The server is reported online, but the connection could not be verified.",
+    "reason_limit": "Too many guest sessions were opened from your address. Log in, or try again a little later.",
+    "reason_cookies": "Your browser refuses cookies, which are needed to open your session. Allow them and try again.",
+    "reason_offline": "The server has just stopped.",
+    "causes": "Possible causes: update, maintenance or failure.",
+    "eta": "estimated return: {eta}",
+    "brief_title": "The site in brief",
+    "brief": {
+      "1": {
+        "t": "One site, several services",
+        "d": "Everything in one place, with a single account."
+      },
+      "2": {
+        "t": "No sign-up required",
+        "d": "A guest session opens automatically. Create an account whenever you like."
+      },
+      "3": {
+        "t": "As soon as the server is on",
+        "d": "If you see this page, the site will be back. Come back later or write to us."
+      }
+    },
+    "check_title": "Connecting to the server…",
+    "check_text": "The interface only appears when everything checks out.",
+    "step": {
+      "reach": "Server reachable",
+      "identity": "Checking the site's identity",
+      "session": "Opening your session (automatic guest if you are not logged in)",
+      "load": "Loading the interface"
+    },
+    "check_fail_note": "If a step fails, you are redirected to the presentation page.",
+    "terms_note": "By continuing, you accept the",
+    "noscript": "JavaScript is required to open the site.",
+    "come_back": "Please come back a little later: the site will be available again as soon as the server is online."
+  },
+  "roles": {
+    "guest": "Guest",
+    "user": "User",
+    "vip": "VIP",
+    "moderator": "Moderator",
+    "admin": "Admin",
+    "owner": "Owner",
+    "banned": "Banned"
+  },
+  "msg": {
+    "code_sent": "A new code has been sent.",
+    "reset_ok": "Password changed. You can log in.",
+    "pseudo_changed": "Username updated.",
+    "password_changed": "Password changed.",
+    "email_changed": "Email address updated.",
+    "sessions_closed": "All other sessions have been closed."
+  },
+  "err": {
+    "generic": "Something went wrong. Please try again.",
+    "invalid_email": "This email address is not valid.",
+    "invalid_pseudo": "The username must be 3 to 20 characters: letters, digits, dot, dash or underscore.",
+    "pseudo_reserved": "This username is reserved.",
+    "pseudo_taken": "This username is already taken.",
+    "password_short": "The password must be at least 10 characters long.",
+    "password_long": "The password is too long (128 characters maximum).",
+    "credentials": "Incorrect email address or password.",
+    "wrong_password": "Incorrect password.",
+    "too_many": "Too many attempts. Please try again later.",
+    "code_bad": "Incorrect code.",
+    "code_expired": "This code has expired. Ask for a new one.",
+    "code_locked": "Too many wrong codes. Ask for a new one.",
+    "code_none": "No code pending. Start again.",
+    "code_wait": "A code was just sent. Please wait {seconds} s.",
+    "email_taken": "This email address cannot be used.",
+    "terms_required": "You must accept the terms of use.",
+    "forbidden": "You are not allowed to do this.",
+    "not_found": "Not found.",
+    "http": {
+      "400": "Invalid request",
+      "403": "Forbidden",
+      "404": "Page not found",
+      "405": "Method not allowed",
+      "413": "Request too large",
+      "429": "Too many requests",
+      "500": "Server error"
+    }
+  },
+  "mail": {
+    "signup": {
+      "subject": "{site}: your confirmation code",
+      "body": "Your confirmation code for {site} is: {code}\n\nIt is valid for {minutes} minutes. If you did not ask for it, ignore this message."
+    },
+    "reset": {
+      "subject": "{site}: reset your password",
+      "body": "Your password reset code for {site} is: {code}\n\nIt is valid for {minutes} minutes. If you did not ask for it, ignore this message and your password stays unchanged."
+    },
+    "email": {
+      "subject": "{site}: confirm your new email address",
+      "body": "Your code to confirm this email address on {site} is: {code}\n\nIt is valid for {minutes} minutes."
+    },
+    "already": {
+      "subject": "{site}: sign-up attempt",
+      "body": "Someone tried to create an account on {site} with this email address, but an account already exists. If it was you, log in or use the password reset. Otherwise, ignore this message."
+    }
+  },
+  "foot": {
+    "contact": "A question or a report? Write to"
+  }
+}

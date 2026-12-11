@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, field with context %}
+{% block title %}{{ t('verify.title') }} · {{ site_name }}{% endblock %}
+{% block content %}
+<h1>{{ t('verify.title') }}</h1>
+<p>{{ t('verify.text', email=email) }}</p>
+<form method="post" action="{{ action }}">
+  {{ csrf() }}
+  <label>{{ t('verify.code') }}
+    <input type="text" name="code" inputmode="numeric" pattern="[0-9 ]*" maxlength="8"
+           autocomplete="one-time-code" required autofocus>
+  </label>
+  <div class="row">
+    <button type="submit">{{ t('verify.submit') }}</button>
+    <button type="submit" name="resend" value="1" class="secondary" formnovalidate>{{ t('verify.resend') }}</button>
+  </div>
+</form>
+<div class="links"><a href="{{ cancel }}">{{ t('nav.back') }}</a></div>
+{% endblock %}

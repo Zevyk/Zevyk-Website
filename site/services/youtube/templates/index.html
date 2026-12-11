@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block head %}<link rel="stylesheet" href="{{ asset('youtube.css') }}">{% endblock %}
+{% block content %}
+<div id="yt" data-strings="{{ strings }}" data-cfg="{{ cfg }}" data-csrf="{{ csrf_token() }}">
+  <div class="yt-head">
+    <h1>{{ svc.name(lang) }}</h1>
+    <span class="muted">{{ t('youtube.js.sub') }}</span>
+    {% if admin %}<a class="btn ghost small" href="admin">{{ t('youtube.js.admin_btn') }}</a>{% endif %}
+  </div>
+
+  <section class="yt-card yt-quota" aria-label="{{ t('youtube.js.quota_title') }}">
+    <div class="yt-grow">
+      <strong>{{ t('youtube.js.quota_title') }}</strong>
+      <div class="yt-bar"><div id="yt-qbar" style="width:0"></div></div>
+      <small class="muted">{{ t('youtube.js.quota_reset') }}</small>
+    </div>
+    <div class="yt-big" id="yt-qtext">– / –</div>
+  </section>
+
+  <form id="yt-form" class="yt-card yt-form" autocomplete="off">
+    <label class="yt-lbl" for="yt-url">{{ t('youtube.js.link') }}</label>
+    <input id="yt-url" class="yt-inp yt-mono" type="url" required maxlength="300" placeholder="{{ t('youtube.js.link_ph') }}">
+    <div class="yt-row">
+      <div>
+        <span class="yt-lbl">{{ t('youtube.js.format') }}</span>
+        <div class="yt-chips" role="group" aria-label="{{ t('youtube.js.format') }}">
+          <button type="button" class="yt-seg on" data-fmt="mp4" aria-pressed="true">{{ t('youtube.js.mp4') }}</button>
+          <button type="button" class="yt-seg" data-fmt="mp3" aria-pressed="false">{{ t('youtube.js.mp3') }}</button>
+        </div>
+      </div>
+      <div><label class="yt-lbl" for="yt-q" id="yt-qlbl">{{ t('youtube.js.q_video') }}</label><select id="yt-q" class="yt-inp"></select></div>
+      <button type="submit" class="btn yt-push" id="yt-go">{{ t('youtube.js.download') }}</button>
+    </div>
+    <p id="yt-msg" class="yt-err" role="alert" hidden></p>
+    <details class="yt-adv">
+      <summary>{{ t('youtube.js.advanced') }}</summary>
+      <div class="yt-fields">
+        <div><label class="yt-lbl" for="yt-m-title">{{ t('youtube.js.m_title') }}</label><input id="yt-m-title" class="yt-inp" maxlength="200" placeholder="{{ t('youtube.js.m_title_ph') }}"></div>
+        <div><label class="yt-lbl" for="yt-m-artist">{{ t('youtube.js.m_artist') }}</label><input id="yt-m-artist" class="yt-inp" maxlength="200" placeholder="{{ t('youtube.js.m_artist_ph') }}"></div>
+        <div><label class="yt-lbl" for="yt-m-album">{{ t('youtube.js.m_album') }}</label><input id="yt-m-album" class="yt-inp" maxlength="200"></div>
+        <div><label class="yt-lbl" for="yt-m-year">{{ t('youtube.js.m_year') }}</label><input id="yt-m-year" class="yt-inp" maxlength="4" inputmode="numeric" pattern="[0-9]{4}"></div>
+        <div><label class="yt-lbl" for="yt-m-genre">{{ t('youtube.js.m_genre') }}</label><input id="yt-m-genre" class="yt-inp" maxlength="200"></div>
+      </div>
+      <label class="yt-check"><input type="checkbox" id="yt-m-cover" checked>{{ t('youtube.js.m_cover') }}</label>
+    </details>
+  </form>
+
+  <section id="yt-jobs" aria-live="polite"></section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('youtube.js') }}"></script>{% endblock %}

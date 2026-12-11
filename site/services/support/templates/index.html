@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+{% block head %}<link rel="stylesheet" href="{{ asset('support.css') }}">{% endblock %}
+{% block content %}
+<div id="sp" data-strings="{{ strings }}" data-csrf="{{ csrf_token() }}" data-staff="{{ 1 if staff else 0 }}" data-admin="{{ 1 if admin else 0 }}" data-banned="{{ 1 if banned else 0 }}" data-owner="{{ 1 if owner else 0 }}">
+  <div class="sp-head">
+    <h1>{{ svc.name(lang) }}</h1>
+    {% if banned %}<span class="badge sp-role-banned">{{ role_name }}</span>{% endif %}
+    <span id="sp-msg" class="sp-msg" role="status" hidden></span>
+    {% if not staff %}<button type="button" class="btn sp-new" id="sp-new"></button>{% endif %}
+  </div>
+  {% if banned %}
+  <div class="card sp-ban">
+    <strong>{{ t('support.banned.title') }}</strong>
+    <p class="muted">{{ t('support.banned.text') }}</p>
+    {% if user.ban_reason %}<p>{{ t('support.banned.reason') }} {% if user.ban_reason in ['spam', 'abuse', 'cheating', 'content', 'fraud', 'other'] %}{{ t('core.banned.reasons.' ~ user.ban_reason) }}{% else %}{{ user.ban_reason }}{% endif %}</p>{% endif %}
+    <p>{{ t('core.banned.until') }} {% if user.ban_until %}{{ fmt_dt(user.ban_until) }}{% else %}{{ t('core.banned.permanent') }}{% endif %}</p>
+  </div>
+  {% endif %}
+  {% if staff %}
+  <div class="sp-bar">
+    <div class="sp-chips" id="sp-chips" role="group" aria-label="{{ t('support.js.filter.all') }}"></div>
+    <input type="search" class="sp-inp grow" id="sp-q" maxlength="60" autocomplete="off" aria-label="{{ t('support.js.search') }}" placeholder="{{ t('support.js.search') }}">
+  </div>
+  {% endif %}
+  {% if admin %}<div class="sp-bulk" id="sp-bulk"></div>{% endif %}
+  <div class="sp-grid" id="sp-grid">
+    <section class="card sp-list" id="sp-list" aria-label="{{ svc.name(lang) }}"></section>
+    <section class="card sp-pane" id="sp-pane"></section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('support.js') }}"></script>{% endblock %}

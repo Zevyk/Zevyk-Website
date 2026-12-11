@@ -1,0 +1,191 @@
+/* Pages du hub (HTML/CSS/JS classique) : liste des salons, salle d'attente, fiche d'un jeu, réglages admin.
+   Les noms de joueurs et de salons sont toujours insérés avec textContent (jamais innerHTML). */
+(function () {
+  "use strict";
+  var page = document.getElementById("gh-page");
+  if (!page) { return; }
+  var cfg = JSON.parse(document.getElementById("gh-cfg").textContent), T = cfg.t;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) { e.className = cls; }
+    if (text !== undefined) { e.textContent = text; }
+    return e;
+  }
+  function button(cls, text, fn) {
+    var b = el("button", cls, text);
+    b.type = "button";
+    b.addEventListener("click", fn);
+    return b;
+  }
+  function api(method, path, body) {
+    var opts = { method: method, credentials: "same-origin", headers: { "X-CSRF-Token": cfg.csrf, "X-Requested-With": "fetch" } };
+    if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+    return fetch(cfg.base + path, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        return r.ok ? j : Promise.reject(j && j.error ? j : { error: "http_" + r.status });
+      });
+    }, function () { return Promise.reject({ error: "generic" }); });
+  }
+  function fail(e) { alert((cfg.err && cfg.err[e && e.error]) || cfg.err.generic); }
+
+  // Le jeu s'ouvre dans sa propre fenêtre ; si le navigateur (ou la coque) la bloque, il s'ouvre dans cet onglet.
+  function features() { return "popup=yes,width=" + cfg.win.w + ",height=" + cfg.win.h; }
+  function openGame(url) {
+    var w = window.open(url, "game-" + cfg.game, features());
+    if (!w) { location.href = url; }
+  }
+
+  // ── Fiche d'un jeu solo ────────────────────────────────────────────
+  function solo() {
+    $("g-play").addEventListener("click", function () { openGame(cfg.base + "/play/" + cfg.game); });
+    scoreButtons();
+  }
+  function scoreButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll(".g-del"), function (b) {
+      b.addEventListener("click", function () {
+        if (!confirm(T.confirm_del)) { return; }
+        api("POST", "/api/scores/" + cfg.game + "/delete", { uid: parseInt(b.dataset.uid, 10) }).then(function () { location.reload(); }, fail);
+      });
+    });
+  }
+
+  // ── Liste des salons d'un jeu multijoueur ──────────────────────────
+  function lobby() {
+    var listEl = $("g-rooms");
+    function join(code) {
+      api("POST", "/api/rooms/" + code + "/join", {}).then(function () { location.href = cfg.base + "/room/" + code; }, fail);
+    }
+    function render(data) {
+      var resume = $("g-resume");
+      resume.textContent = "";
+      resume.hidden = !data.mine;
+      if (data.mine) {
+        var a = el("a", "", T.resume + " · " + data.mine);
+        a.href = cfg.base + "/room/" + data.mine;
+        resume.appendChild(a);
+      }
+      listEl.textContent = "";
+      if (!data.rooms.length) { listEl.appendChild(el("p", "muted", T.rooms_none)); return; }
+      data.rooms.forEach(function (r) {
+        var row = el("div", "gh-rooms"), host = el("span", "", r.host_pseudo + " "), act = el("span", "gh-row");
+        host.appendChild(el("span", "badge", cfg.roles[r.host_role] || r.host_role));
+        if (r.private) { host.appendChild(document.createTextNode(" ")); host.appendChild(el("span", "badge", "🔒 " + T.private)); }
+        row.appendChild(el("span", "", r.name));
+        row.appendChild(host);
+        row.appendChild(el("span", "", r.players.length + " / " + r.max));
+        row.appendChild(el("span", "", T[r.state]));
+        if (r.state === "waiting" && data.mine !== r.code) {
+          if (r.players.length < r.max) { act.appendChild(button("btn", T.join, function () { join(r.code); })); }
+          else { act.appendChild(el("span", "muted", T.full)); }
+        }
+        if (cfg.mod) {
+          var v = el("a", "", T.view);
+          v.href = cfg.base + "/room/" + r.code;
+          act.appendChild(v);
+        }
+        row.appendChild(act);
+        listEl.appendChild(row);
+      });
+    }
+    function refresh() { api("GET", "/api/rooms?game=" + encodeURIComponent(cfg.game)).then(render, function () {}); }
+    var create = $("g-create");
+    if (create) {
+      create.addEventListener("click", function () {
+        api("POST", "/api/rooms", { game: cfg.game, name: $("g-name").value, private: $("g-private").checked }).then(function (r) { location.href = r.url; }, fail);
+      });
+    }
+    $("g-join").addEventListener("click", function () {
+      var code = $("g-code").value.trim().toUpperCase();
+      if (code) { join(code); }
+    });
+    scoreButtons();
+    refresh();
+    setInterval(refresh, 3000);
+  }
+
+  // ── Salle d'attente ────────────────────────────────────────────────
+  function room() {
+    var code = cfg.code, me = cfg.me.id, last = null, timer = null;
+    function playUrl() { return cfg.base + "/play/" + cfg.game + "/" + code; }
+    function act(name, body) { return api("POST", "/api/rooms/" + code + "/" + name, body || {}); }
+    function closed() {
+      clearInterval(timer);
+      $("r-players").textContent = "";
+      $("r-players").appendChild(el("p", "muted", T.room_closed));
+      ["r-ready", "r-start", "r-open", "r-leave"].forEach(function (id) { $(id).hidden = true; });
+      $("r-mod").hidden = true;
+    }
+    function render(r) {
+      last = r;
+      var mine = null, host = r.host === me;
+      r.players.forEach(function (p) { if (p.id === me) { mine = p; } });
+      $("r-name").textContent = r.name;
+      $("r-state").textContent = T[r.state];
+      var list = $("r-players");
+      list.textContent = "";
+      r.players.forEach(function (p) {
+        var row = el("div", "gh-row"), left = el("span", "", p.pseudo + " "), right = el("span", "gh-row");
+        left.appendChild(el("span", "badge", cfg.roles[p.role] || p.role));
+        if (p.host) { left.appendChild(document.createTextNode(" ")); left.appendChild(el("span", "badge", T.host)); }
+        right.appendChild(el("span", "muted", p.ready ? T.ready : T.not_ready));
+        if ((host || cfg.mod) && p.id !== me) {
+          right.appendChild(button("btn ghost", T.kick, function () { act("kick", { uid: p.id }).then(poll, fail); }));
+        }
+        row.appendChild(left);
+        row.appendChild(right);
+        list.appendChild(row);
+      });
+      var waiting = r.state === "waiting", startable = r.players.length >= r.min && r.players.every(function (p) { return p.ready; });
+      $("r-ready").hidden = !(mine && !host && waiting);
+      $("r-ready").textContent = mine && mine.ready ? T.cancel_ready : T.im_ready;
+      $("r-start").hidden = !(host && waiting);
+      $("r-start").textContent = T.start;
+      $("r-start").disabled = !startable;
+      $("r-hint").textContent = host && waiting && !startable ? T.need_players.replace("{min}", r.min) : "";
+      $("r-open").hidden = !(mine && r.state === "playing");
+      $("r-open").textContent = T.open_game;
+      $("r-leave").hidden = !mine;
+      $("r-leave").textContent = T.leave;
+      $("r-mod").hidden = !(cfg.mod || host);
+      $("r-close").textContent = T.close_room;
+      $("r-privwrap").hidden = !(cfg.mod || host);
+      if (document.activeElement !== $("r-private")) { $("r-private").checked = !!r.private; }
+    }
+    function poll() { api("GET", "/api/rooms/" + code).then(render, function (e) { if (e && (e.error === "not_found" || e.error === "forbidden")) { closed(); } }); }
+    $("r-ready").addEventListener("click", function () { act("ready", { ready: !(last && last.players.some(function (p) { return p.id === me && p.ready; })) }).then(poll, fail); });
+    $("r-start").addEventListener("click", function () {
+      // La fenêtre est ouverte tout de suite (clic de l'utilisateur : jamais bloquée), puis dirigée vers le jeu.
+      var w = window.open("", "game-" + cfg.game, features());
+      act("start").then(function () { if (w) { w.location.href = playUrl(); } else { location.href = playUrl(); } poll(); },
+                        function (e) { if (w) { w.close(); } fail(e); });
+    });
+    $("r-open").addEventListener("click", function () { openGame(playUrl()); });
+    $("r-private").addEventListener("change", function (e) { act("visibility", { private: e.target.checked }).then(poll, fail); });
+    $("r-leave").addEventListener("click", function () { act("leave").then(function () { location.href = cfg.lobby; }, fail); });
+    $("r-close").addEventListener("click", function () {
+      if (confirm(T.confirm_close)) { act("close").then(function () { location.href = cfg.lobby; }, fail); }
+    });
+    poll();
+    timer = setInterval(poll, 2000);
+  }
+
+  // ── Réglages admin ─────────────────────────────────────────────────
+  function admin() {
+    var saved = $("a-saved");
+    function save(row, patch) {
+      api("POST", "/api/admin/games/" + row.dataset.gid, patch).then(function () {
+        saved.hidden = false;
+        setTimeout(function () { saved.hidden = true; }, 1500);
+      }, fail);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("[data-gid]"), function (row) {
+      row.querySelector(".a-access").addEventListener("change", function (e) { save(row, { access: e.target.value }); });
+      row.querySelector(".a-pub").addEventListener("change", function (e) { save(row, { published: e.target.checked }); });
+    });
+    $("a-rescan").addEventListener("click", function () { api("POST", "/api/admin/rescan", {}).then(function () { location.reload(); }, fail); });
+  }
+
+  ({ solo: solo, lobby: lobby, room: room, admin: admin })[page.dataset.page]();
+})();

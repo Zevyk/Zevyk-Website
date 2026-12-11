@@ -1,0 +1,46 @@
+{% from "_macros.html" import langs with context %}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='hub.css') }}">
+</head>
+<body class="{% block bodyclass %}{% endblock %}" {% block bodyattrs %}{% endblock %}>
+<div class="pg">
+  <header class="nav">
+    <a class="brand" href="{{ url_for('web.shell') }}"><img class="logo" src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="36" height="36">{{ site_name }}</a>
+    <div class="row">
+      {{ langs('hide-s') }}
+      {% block navbtns %}
+        {% if me and me['role'] != 'guest' %}
+          <a class="btn" href="{{ url_for('web.account') }}">{{ t('account.title') }}</a>
+          <a class="btn p" href="{{ url_for('web.shell') }}">{{ t('nav.home_short') }}</a>
+        {% else %}
+          <a class="btn" href="{{ url_for('web.login') }}">{{ t('login.tab') }}</a>
+          <a class="btn p hide-s" href="{{ url_for('web.register') }}">{{ t('register.title') }}</a>
+        {% endif %}
+      {% endblock %}
+    </div>
+  </header>
+  {% block body %}
+  <main class="ctr">
+    <section class="card box {% block cardclass %}{% endblock %}">
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="flash {{ category }}" role="alert">{{ message }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </section>
+  </main>
+  {% endblock %}
+  <footer class="foot">
+    <span>{% if support_email %}{{ t('foot.contact') }} <a href="mailto:{{ support_email }}">{{ support_email }}</a>{% endif %}</span>
+    <span class="row"><a href="{{ url_for('web.terms') }}">{{ t('terms.link') }}</a>{{ langs('show-s') }}</span>
+  </footer>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

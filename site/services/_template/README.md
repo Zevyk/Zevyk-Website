@@ -1,0 +1,18 @@
+# Créer un service
+
+1. Copie ce dossier : `cp -r services/_template services/monservice` (le nom du dossier = l'`id`).
+2. Dans `service.json`, mets le même `id`, un **port libre** (5102, 5103…), le rôle minimum (`access`),
+   un nom et une description par langue, une icône (emoji) et une couleur.
+3. Écris tes routes dans `app.py`, dans la fonction `register(app, svc)`.
+4. Relance `start_server.py` : la tuile apparaît toute seule dans l'accueil et dans la sidebar,
+   pour les rôles qui y ont accès.
+
+## Ce que tu reçois gratuitement
+- `g.user` : l'utilisateur (`pseudo`, `role`, `lang`, `is_guest`…) ; `g.user.at_least("vip")`.
+- Sidebar, thème, langue, protection CSRF, page « session expirée » et « banni » : rien à écrire.
+- Dans les templates : `{% extends "layout.html" %}`, `t('cle')`, `service_url('autre')`, `asset('fichier.css')`
+  (fichiers dans `static/`), `{{ csrf_input() }}` dans chaque formulaire POST, `can('droit')`.
+- Droits fins : déclare-les dans `perms` (`"logs.clear": "admin"`), puis `@require("logs.clear")` ou `can("logs.clear")`.
+- Traductions : `locales/en.json` et `locales/fr.json` ; tes clés sont préfixées par l'id (`t('monservice.titre')`).
+- Pour les `fetch` JavaScript : ajoute l'en-tête `X-CSRF-Token` (valeur de `csrf_token()`) sur les POST.
+- Évite les attributs `style=""` et les scripts inline : la CSP les bloque (utilise des classes et des fichiers `.js`).

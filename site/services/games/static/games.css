@@ -1,0 +1,28 @@
+/* Hub de jeux : tout vient des variables du thème (core.css). */
+.gh-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.gh-head h1, .gh-head p { margin-bottom: .25rem; }
+.gh-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; display: flex; flex-direction: column; gap: .6rem; }
+.gh-card h2 { margin: 0; font-size: 1.05rem; }
+.gh-banner { flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.gh-banner p { margin: 0; }
+.gh-row { display: flex; gap: .75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.gh-actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.gh-actions .btn[disabled], .btn[disabled] { opacity: .5; cursor: not-allowed; }
+.gh-lock { background: var(--bg); border-style: dashed; border-color: var(--primary); cursor: default; }
+.gh-lock:hover { transform: none; }
+.gh-lk { color: var(--text-muted); font-size: .9rem; min-height: 2.2rem; display: flex; align-items: center; }
+.gh-mod { border-style: dashed; }
+.gh-code, .gh-codein { font-family: ui-monospace, "JetBrains Mono", monospace; letter-spacing: .15em; }
+.gh-code { color: var(--primary); font-weight: 700; }
+.gh-codein { width: 6rem; text-transform: uppercase; }
+.gh-card input[type=text], .gh-card select { padding: .5rem .65rem; font: inherit; color: var(--text); background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; }
+.gh-table { display: grid; grid-template-columns: 2fr 1.2fr 1.4fr 1.2fr .8fr; gap: .75rem; align-items: center; padding: .5rem 0; border-top: 1px solid var(--border); }
+.gh-th { border-top: 0; color: var(--text-muted); font-size: .8rem; }
+.gh-rooms { display: grid; grid-template-columns: 2fr 1.6fr .8fr 1fr 1.2fr; gap: .75rem; align-items: center; padding: .5rem 0; border-top: 1px solid var(--border); }
+@media (max-width: 800px) { .gh-table, .gh-rooms { grid-template-columns: 1fr 1fr; } }
+
+/* Fenêtre de jeu */
+body.gh-play { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+.gh-bar { display: flex; align-items: center; gap: .75rem; padding: .5rem .9rem; background: var(--bg-nav); border-bottom: 1px solid var(--border); }
+.gh-bar span { flex: 1; font-size: .9rem; }
+#game { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 1rem; overflow: auto; }

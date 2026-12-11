@@ -1,0 +1,7 @@
+{% extends "bare.html" %}
+{% block title %}{{ t('core.enter_failed.title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('core.enter_failed.title') }}</h1>
+<p>{{ t('core.enter_failed.unavailable') if unavailable else t('core.enter_failed.text') }}</p>
+<p><a class="btn" href="{{ pa_url }}/" target="_top">{{ t('core.enter_failed.retry') }}</a></p>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, field with context %}
+{% block title %}{{ t('reset.title') }} · {{ site_name }}{% endblock %}
+{% block navbtns %}<a class="btn p" href="{{ url_for('web.shell') }}">{{ t('nav.home_short') }}</a>{% endblock %}
+{% block content %}
+<h1>{{ t('reset.title') }}</h1>
+<p class="mut">{{ t('reset.text') }}</p>
+<form method="post">
+  {{ csrf() }}
+  <div class="f">
+    <label>{{ t('register.code') }}
+      <input class="in" type="text" name="code" inputmode="numeric" pattern="[0-9 ]*" maxlength="8" autocomplete="one-time-code" required autofocus>
+    </label>
+  </div>
+  {{ field('password', t('reset.new_password'), 'password', autocomplete='new-password', hint=t('register.password_hint')) }}
+  <button type="submit" class="p w">{{ t('reset.submit') }}</button>
+  <p class="note"><button type="submit" name="resend" value="1" formnovalidate>{{ t('verify.resend') }}</button></p>
+</form>
+<div class="links"><a href="{{ url_for('web.login') }}">{{ t('nav.back') }}</a></div>
+{% endblock %}

@@ -1,0 +1,28 @@
+[Unit]
+Description=Serveur du site (start_server.py)
+After=site-mount.service network-online.target
+BindsTo=site-mount.service
+ConditionPathIsMountPoint=/srv/site
+
+[Service]
+Type=simple
+User=site
+Group=site
+WorkingDirectory=/srv/site/site
+Environment=PYTHONUNBUFFERED=1
+# Dossiers en RAM (tmpfs monté sur /srv/site-ram par install.sh) :
+Environment=SITE_TMP_DIR=/srv/site-ram/tmp
+Environment=SITE_LOG_DIR=/srv/site-ram/logs
+ExecStartPre=/usr/bin/mkdir -p /srv/site-ram/tmp /srv/site-ram/logs
+ExecStart=/opt/site-venv/bin/python /srv/site/site/start_server.py
+Restart=on-failure
+RestartSec=5
+
+# Durcissement (pas de sudo/setuid, /usr et /etc en lecture seule, pas de /home)
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes
+
+StandardOutput=journal
+StandardError=journal

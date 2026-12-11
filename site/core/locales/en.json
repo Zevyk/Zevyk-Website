@@ -1,0 +1,87 @@
+{
+  "_meta": {
+    "name": "English"
+  },
+  "core": {
+    "menu": "Menu",
+    "theme": "Theme",
+    "language": "Language",
+    "fx": "Background animations",
+    "fx_auto": "Auto",
+    "fx_on": "Forced",
+    "fx_off": "Off",
+    "fx_slow": "Animation turned off: this device seems to struggle.",
+    "fx_force": "Force animation",
+    "fx_keep": "Keep it off",
+    "fx_device": "On this device",
+    "fx_device_enable": "Enable",
+    "fx_device_disable": "Disable",
+    "settings": "Settings",
+    "account": "My account",
+    "terms": "Terms of use",
+    "login": "Log in",
+    "logout": "Log out",
+    "home": "Back to home",
+    "guest_cta": "Create your account to keep your data",
+    "terms_changed": "The terms of use have changed. Reloading the site so you can review them.",
+    "expired": {
+      "title": "Session expired",
+      "text": "Your session has ended. Reloading the site…",
+      "open_site": "Open the site"
+    },
+    "banned": {
+      "title": "Account suspended",
+      "text": "Your account has been suspended: you cannot use this part of the site.",
+      "reason": "Reason:",
+      "contact": "Contact support",
+      "until": "Ban ends:",
+      "permanent": "Permanent, unless the team decides otherwise",
+      "reasons": {
+        "spam": "Spam",
+        "abuse": "Insults or harassment",
+        "cheating": "Cheating",
+        "content": "Forbidden content",
+        "fraud": "Fraudulent account",
+        "other": "Other"
+      }
+    },
+    "enter_failed": {
+      "title": "Could not sign you in",
+      "text": "The link has expired or was already used. Open the site again to get a new one.",
+      "unavailable": "The account service is not reachable right now. Please try again in a moment.",
+      "retry": "Open the site"
+    },
+    "http": {
+      "400": "Invalid request",
+      "403": "Access denied",
+      "404": "Page not found",
+      "405": "Method not allowed",
+      "413": "Request too large",
+      "500": "Server error"
+    },
+    "rescue": {
+      "title": "Service unavailable",
+      "stopped": "“{name}” is stopped.",
+      "crashed": "“{name}” is not responding (it probably crashed).",
+      "restart": "Restart",
+      "restarting": "Restarting…",
+      "failed": "Restart failed. Check the server logs.",
+      "no_right": "Only moderators and administrators can restart it.",
+      "home": "Back to home"
+    },
+    "state": {
+      "stopped": "stopped",
+      "crashed": "crashed"
+    },
+    "service_down": "This service is stopped for now."
+  },
+  "roles": {
+    "guest": "Guest",
+    "user": "User",
+    "vip": "VIP",
+    "moderator": "Moderator",
+    "admin": "Admin",
+    "banned": "Banned",
+    "owner": "Owner"
+  }
+}

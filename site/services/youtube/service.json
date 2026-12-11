@@ -1,0 +1,12 @@
+{
+  "id": "youtube",
+  "port": 5510,
+  "access": "guest",
+  "order": 60,
+  "icon": "▶️",
+  "color": "#3b82f6",
+  "name": {"en": "YouTube", "fr": "YouTube"},
+  "description": {"en": "Download a video or just its audio.", "fr": "Télécharge une vidéo ou seulement son audio."},
+  "perms": {},
+  "max_body_mb": 1
+}

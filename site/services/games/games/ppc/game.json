@@ -1,0 +1,4 @@
+{"id": "ppc", "type": "multi", "access": "user", "icon": "✂️", "order": 30, "players": {"min": 2, "max": 2},
+ "window": {"w": 480, "h": 520},
+ "name": {"fr": "Pierre-papier-ciseaux", "en": "Rock-paper-scissors"},
+ "description": {"fr": "Premier à deux manches. Réservé aux comptes.", "en": "First to win two rounds. Accounts only."}}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, field, tabs with context %}
+{% block title %}{{ t('login.title') }} · {{ site_name }}{% endblock %}
+{% block navbtns %}<a class="btn p" href="{{ url_for('web.shell') }}">{{ t('nav.home_short') }}</a>{% endblock %}
+{% block content %}
+<h1>{{ t('login.heading') }}</h1>
+<p class="mut">{{ t('login.subtitle') }}</p>
+{{ tabs('login') }}
+<form method="post" autocomplete="on">
+  {{ csrf() }}
+  {% if go %}<input type="hidden" name="go" value="{{ go }}">{% endif %}
+  {{ field('email', t('login.email'), 'email', autocomplete='username', autofocus=True) }}
+  {{ field('password', t('login.password'), 'password', autocomplete='current-password') }}
+  <button type="submit" class="p w">{{ t('login.submit') }}</button>
+</form>
+<div class="links"><a href="{{ url_for('web.forgot') }}">{{ t('login.forgot') }}</a></div>
+<div class="sep">{{ t('login.or') }}</div>
+<a class="btn w" href="{{ url_for('web.shell') }}">{{ t('login.guest_back') }}</a>
+<p class="note">{{ t('login.guest_note') }}</p>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+{% block title %}{{ game.name(lang) }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('games.css') }}">{% endblock %}
+{% block content %}
+<div id="gh-page" data-page="room">
+<p><a href="{{ url_for('game_page', gid=game.id) }}">← {{ t('games.back_rooms') }}</a></p>
+<div class="gh-head">
+  <div>
+    <h1 id="r-name">…</h1>
+    <p class="muted">{{ game.name(lang) }} · {{ t('games.code') }} <span class="gh-code" id="r-code">{{ code }}</span></p>
+  </div>
+  <span class="badge" id="r-state"></span>
+</div>
+<div class="gh-card"><h2>{{ t('games.players') }}</h2><div id="r-players"></div></div>
+<div class="gh-actions">
+  <button type="button" class="btn" id="r-ready" hidden></button>
+  <button type="button" class="btn" id="r-start" hidden></button>
+  <button type="button" class="btn" id="r-open" hidden></button>
+  <button type="button" class="btn ghost" id="r-leave"></button>
+</div>
+<p class="muted" id="r-hint"></p>
+<div class="gh-card" id="r-privwrap" hidden>
+  <label><input type="checkbox" id="r-private"> {{ t('games.private_room') }}</label>
+  <p class="muted">{{ t('games.private_hint') }}</p>
+</div>
+<div class="gh-card gh-mod" id="r-mod" hidden>
+  <h2>{{ t('games.moderation') }}</h2>
+  <p class="muted">{{ t('games.moderation_hint') }}</p>
+  <div><button type="button" class="btn ghost" id="r-close"></button></div>
+</div>
+<script type="application/json" id="gh-cfg">{{ cfg|tojson }}</script>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('hub.js') }}"></script>{% endblock %}

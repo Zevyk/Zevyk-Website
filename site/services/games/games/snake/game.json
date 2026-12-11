@@ -1,0 +1,4 @@
+{"id": "snake", "type": "solo", "access": "guest", "icon": "🐍", "order": 10, "scores": true, "max_score": 1000,
+ "window": {"w": 520, "h": 620},
+ "name": {"fr": "Snake", "en": "Snake"},
+ "description": {"fr": "Mange, grandis, bats ton record.", "en": "Eat, grow, beat your record."}}

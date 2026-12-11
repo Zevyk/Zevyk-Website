@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ core_asset('core.css') }}">
+  {% if theme_fx or theme_fx_image %}<link rel="stylesheet" href="{{ core_asset('fx.css') }}">{% endif %}
+  <style nonce="{{ nonce }}">{{ theme_css|safe }}</style>
+</head>
+<body class="bare" data-pa-origin="{{ pa_origin }}" data-pa-url="{{ pa_url }}" {% block bodyattrs %}{% endblock %}>
+  {% if theme_fx or theme_fx_image %}<div class="fx{% if theme_fx %} fx-{{ theme_fx }}{% endif %}{% if fx_mode == 'off' %} fx-still{% endif %}" data-mode="{{ fx_mode }}" data-msg="{{ t('core.fx_slow') }}" data-force="{{ t('core.fx_force') }}" data-keep="{{ t('core.fx_keep') }}" aria-hidden="true">{% if theme_fx_image %}<b></b>{% endif %}{% if theme_fx %}<i></i><i></i><i></i>{% endif %}</div>{% endif %}
+  <main class="bare-card">{% block content %}{% endblock %}</main>
+  <script src="{{ core_asset('core.js') }}"></script>
+  {% if fx_mode != 'off' and (theme_fx or theme_fx_image) %}<script src="{{ core_asset('fx.js') }}"></script>{% endif %}
+</body>
+</html>

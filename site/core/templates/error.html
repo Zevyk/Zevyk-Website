@@ -1,0 +1,6 @@
+{% extends ("layout.html" if user else "bare.html") %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}
+<h1>{{ code }} — {{ t('core.http.' ~ code) }}</h1>
+{% if user %}<p><a class="btn" href="{{ service_url(default_service) }}">{{ t('core.home') }}</a></p>{% endif %}
+{% endblock %}

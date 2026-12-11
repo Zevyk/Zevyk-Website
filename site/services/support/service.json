@@ -1,0 +1,13 @@
+{
+  "id": "support",
+  "port": 5120,
+  "access": "guest",
+  "allow_banned": true,
+  "order": 1000,
+  "icon": "🛟",
+  "color": "#22d3ee",
+  "name": {"en": "Support", "fr": "Assistance"},
+  "description": {"en": "Ask the team for help, follow your requests.", "fr": "Demande de l'aide à l'équipe, suis tes demandes."},
+  "perms": {},
+  "max_body_mb": 1
+}

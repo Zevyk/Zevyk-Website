@@ -1,0 +1,4 @@
+{"id": "morpion", "type": "multi", "access": "guest", "icon": "⭕", "order": 20, "players": {"min": 2, "max": 2},
+ "window": {"w": 480, "h": 560},
+ "name": {"fr": "Morpion", "en": "Tic-tac-toe"},
+ "description": {"fr": "Une partie à deux, en direct.", "en": "A live game for two."}}

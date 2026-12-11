@@ -1,0 +1,71 @@
+<aside class="sidebar" id="sidebar">
+  <div class="brand">{{ site_name }}</div>
+  <nav class="nav" aria-label="{{ t('core.menu') }}">
+    {% for s in nav_services %}
+      {% set st = service_state(s.id) %}
+      <a class="nav-item {% if s.id == svc.id %}active{% endif %}{% if st != 'running' %} down{% endif %}" href="{{ service_url(s.id) }}"{% if st != 'running' %} title="{{ t('core.service_down') }}"{% endif %}>
+        <span class="ico" aria-hidden="true">{{ s.icon }}</span><span>{{ s.name(lang) }}</span>{% if st != 'running' %}<span class="nav-state">{{ t('core.state.' ~ st) }}</span>{% endif %}
+      </a>
+    {% endfor %}
+  </nav>
+  <div class="side-foot">
+    <details class="usermenu" id="usermenu">
+      <summary class="me" title="{{ t('core.settings') }}">
+        <strong>{{ user.pseudo }}</strong>
+        <span class="badge">{{ role_name }}</span>
+        <span class="chev" aria-hidden="true"></span>
+      </summary>
+      <div class="usermenu-body">
+        {% if theme_choices %}
+        <form method="post" action="{{ url_for('core.prefs') }}" class="pref">
+          {{ csrf_input() }}<input type="hidden" name="next" value="{{ current_path }}">
+          <label>{{ t('core.theme') }}
+            <select name="theme" class="js-autosubmit">
+              {% for th in theme_choices %}<option value="{{ th.id }}" {% if th.id == theme_current %}selected{% endif %}>{{ th.name }}</option>{% endfor %}
+            </select>
+          </label>
+        </form>
+        {% endif %}
+        {% if fx_available %}
+        <form method="post" action="{{ url_for('core.prefs') }}" class="pref">
+          {{ csrf_input() }}<input type="hidden" name="next" value="{{ current_path }}">
+          <label>{{ t('core.fx') }}
+            <select name="fx" class="js-autosubmit">
+              {% for m in ('auto', 'on', 'off') %}<option value="{{ m }}" {% if m == fx_mode %}selected{% endif %}>{{ t('core.fx_' ~ m) }}</option>{% endfor %}
+            </select>
+          </label>
+        </form>
+        {% if fx_mode != 'off' %}
+        <div class="pref device-fx">
+          <span>{{ t('core.fx_device') }}</span>
+          <button type="button" class="btn ghost" id="fx-device" role="switch" aria-checked="true"
+                  data-enable="{{ t('core.fx_device_enable') }}" data-disable="{{ t('core.fx_device_disable') }}">{{ t('core.fx_device_disable') }}</button>
+        </div>
+        {% endif %}
+        {% endif %}
+        <form method="post" action="{{ url_for('core.prefs') }}" class="pref">
+          {{ csrf_input() }}<input type="hidden" name="next" value="{{ current_path }}">
+          <label>{{ t('core.language') }}
+            <select name="lang" class="js-autosubmit">
+              {% for code, name in languages %}<option value="{{ code }}" {% if code == lang %}selected{% endif %}>{{ name }}</option>{% endfor %}
+            </select>
+          </label>
+        </form>
+      </div>
+    </details>
+    {% if user.is_guest %}
+      <a class="notice" href="{{ pa_url }}/register" target="_top">{{ t('core.guest_cta') }}</a>
+    {% endif %}
+    <div class="side-links">
+      <a href="{{ pa_url }}/account" target="_top">{{ t('core.account') }}</a>
+      <a href="{{ pa_url }}/terms" target="_top">{{ t('core.terms') }}</a>
+    </div>
+    {% if user.is_guest %}
+      <a class="btn ghost block" href="{{ pa_url }}/login" target="_top">{{ t('core.login') }}</a>
+    {% else %}
+      <form method="post" action="{{ url_for('core.logout') }}" class="js-logout" data-csrf="{{ csrf_token() }}">
+        <button type="submit" class="btn ghost block">{{ t('core.logout') }}</button>
+      </form>
+    {% endif %}
+  </div>
+</aside>

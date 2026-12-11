@@ -1,0 +1,10 @@
+{% extends "bare.html" %}
+{% block title %}{{ t('core.expired.title') }}{% endblock %}
+{% block bodyattrs %}data-expired="1"{% endblock %}
+{% block content %}
+<h1>{{ t('core.expired.title') }}</h1>
+<p>{{ t('core.terms_changed') if terms else t('core.expired.text') }}</p>
+<p id="standalone" hidden>
+  <a class="btn" href="{{ pa_url }}/" target="_top">{{ t('core.expired.open_site') }}</a>
+</p>
+{% endblock %}

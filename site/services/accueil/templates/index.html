@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}{{ t('accueil.title') }}{% endblock %}
+{% block content %}
+<style nonce="{{ nonce }}">{% for s in tiles %}.tile-{{ s.id }}{--tile:{{ s.color }}}{% endfor %}</style>
+<h1>{{ t('accueil.hello', pseudo=user.pseudo) }}</h1>
+<p class="muted">{{ t('accueil.subtitle') }}</p>
+{% if tiles %}
+  <div class="tile-grid">
+    {% for s in tiles %}
+      {% set st = service_state(s.id) %}
+      <a class="tile tile-{{ s.id }}{% if st != 'running' %} down{% endif %}" href="{{ service_url(s.id) }}">
+        <span class="tile-ico" aria-hidden="true">{{ s.icon }}</span>
+        <span class="tile-name">{{ s.name(lang) }}{% if st != 'running' %} <span class="nav-state">{{ t('core.state.' ~ st) }}</span>{% endif %}</span>
+        <span class="tile-desc">{{ s.description(lang) }}</span>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>{{ t('accueil.empty') }}</p>
+{% endif %}
+{% endblock %}

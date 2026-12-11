@@ -1,0 +1,5 @@
+.ttt { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.ttt-grid { display: grid; grid-template-columns: repeat(3, 96px); gap: 8px; }
+.ttt-cell { width: 96px; height: 96px; font: 700 2.4rem system-ui, sans-serif; color: var(--text); background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
+.ttt-cell:hover:not(:disabled) { border-color: var(--primary); }
+.ttt-cell:disabled { cursor: default; }

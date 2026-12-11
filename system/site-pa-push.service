@@ -1,0 +1,26 @@
+[Unit]
+Description=Envoi du dossier pa/ à PythonAnywhere (pa_push.py)
+After=network-online.target
+Wants=network-online.target
+# réessais illimités (un par RestartSec) tant que le réseau manque
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+# Pas de [Install] : ce service n'est jamais activé. Il est lancé par check_usb.py (après le démarrage du site)
+# et par site-pa-push.path (quand le moniteur dépose /run/site-pa/request).
+ExecStart=/usr/bin/python3 /usr/local/lib/site/pa_push.py --unit --key /srv/site
+# pa_push.py ne sort en erreur (75) que si PythonAnywhere est injoignable : on réessaie plus tard
+Restart=on-failure
+RestartSec=300
+TimeoutStartSec=420
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+# la clé (log.txt), l'état des versions envoyées et le dossier d'échange avec le moniteur
+ReadWritePaths=-/srv/site -/var/lib/site -/run/site-pa
+
+StandardOutput=journal
+StandardError=journal

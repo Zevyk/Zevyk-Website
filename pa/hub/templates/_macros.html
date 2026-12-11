@@ -1,0 +1,48 @@
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro field(name, label, type="text", value="", autocomplete="off", autofocus=False, hint="", readonly=False, disabled=False, placeholder="") %}
+<div class="f">
+  <label>{{ label }}
+    <input class="in" type="{{ type }}" name="{{ name }}" value="{{ value }}" autocomplete="{{ autocomplete }}"
+           {% if not disabled %}required{% endif %} {% if readonly %}readonly{% endif %} {% if disabled %}disabled{% endif %}
+           {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+           {% if type == 'email' %}inputmode="email" autocapitalize="none" spellcheck="false"{% endif %}
+           {% if autofocus %}autofocus{% endif %}>
+  </label>
+  {% if hint %}<span class="hint">{{ hint }}</span>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro terms_box() %}
+<p class="mut small">{{ t('terms.short.title') }}</p>
+<ul class="clauses">
+  {% for i in range(1, 6) %}<li>{{ t('terms.short.' ~ i) }}</li>{% endfor %}
+</ul>
+<label class="check">
+  <input type="checkbox" name="terms" value="1" required>
+  <span>{{ t('terms.accept') }} (<a href="{{ url_for('web.terms') }}" target="_blank" rel="noopener">{{ t('terms.full') }}</a>)</span>
+</label>
+{% endmacro %}
+
+{% macro terms_check() %}
+<label class="check">
+  <input type="checkbox" name="terms" value="1" required>
+  <span>{{ t('terms.accept_pre') }} <a href="{{ url_for('web.terms') }}" target="_blank" rel="noopener">{{ t('terms.accept_link') }}</a> ({{ t('terms.version', version=terms_version) }})</span>
+</label>
+{% endmacro %}
+
+{% macro tabs(active) %}
+<div class="tabs">
+  <a class="btn {% if active == 'login' %}p{% endif %}" href="{{ url_for('web.login') }}" {% if active == 'login' %}aria-current="page"{% endif %}>{{ t('login.tab') }}</a>
+  <a class="btn {% if active == 'register' %}p{% endif %}" href="{{ url_for('web.register') }}" {% if active == 'register' %}aria-current="page"{% endif %}>{{ t('register.tab') }}</a>
+</div>
+{% endmacro %}
+
+{% macro langs(extra="") %}
+<nav class="langs {{ extra }}" aria-label="{{ t('nav.language') }}">
+  {% for code, name in languages %}
+    {% if code == lang %}<strong title="{{ name }}">{{ code|upper }}</strong>{% else %}<a href="?lang={{ code }}" hreflang="{{ code }}" title="{{ name }}">{{ code|upper }}</a>{% endif %}
+    {% if not loop.last %}<span aria-hidden="true">·</span>{% endif %}
+  {% endfor %}
+</nav>
+{% endmacro %}

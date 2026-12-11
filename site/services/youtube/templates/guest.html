@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+{% block head %}<link rel="stylesheet" href="{{ asset('youtube.css') }}">{% endblock %}
+{% block content %}
+<div class="yt-head"><h1>{{ svc.name(lang) }}</h1></div>
+<div class="yt-card yt-guest">
+  <div class="yt-bigicon" aria-hidden="true">▶️</div>
+  <h2>{{ t('youtube.guest.title') }}</h2>
+  <p class="muted">{{ t('youtube.guest.text') }}</p>
+  <a class="btn" href="{{ pa_url }}/register" target="_top">{{ t('youtube.guest.btn') }}</a>
+</div>
+{% endblock %}

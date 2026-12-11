@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+{% block head %}<link rel="stylesheet" href="{{ asset('cloud.css') }}">{% endblock %}
+{% block content %}
+<div class="cl-head"><h1>{{ svc.name(lang) }}</h1><span id="g-msg" class="cl-msg" role="status" hidden></span></div>
+<div class="card cl-guest">
+  <div class="cl-big" aria-hidden="true">☁️</div>
+  <h2>{{ t('cloud.guest.title') }}</h2>
+  <p class="muted">{{ t('cloud.guest.text') }}<br>{{ t('cloud.guest.free') }}</p>
+  <a class="btn" href="{{ pa_url }}/register" target="_top">{{ t('cloud.guest.btn') }}</a>
+  <p class="small muted">{{ t('cloud.guest.keep') }}</p>
+</div>
+<div class="card" id="cl-guest-share" data-strings="{{ strings }}" data-csrf="{{ csrf_token() }}">
+  <strong>{{ t('cloud.open_share') }}</strong>
+  <div class="cl-bar-row"><input class="cl-inp grow" id="g-code" placeholder="{{ t('cloud.open_share_hint') }}" autocomplete="off"><button type="button" class="btn small" id="g-open">{{ t('cloud.open') }}</button></div>
+  <div id="g-result"></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('guest.js') }}"></script>{% endblock %}

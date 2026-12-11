@@ -1,0 +1,227 @@
+{
+  "_meta": {
+    "name": "Français"
+  },
+  "nav": {
+    "language": "Langue",
+    "back": "Retour",
+    "logout": "Se déconnecter",
+    "home": "Retour au site",
+    "home_short": "Accueil"
+  },
+  "login": {
+    "title": "Connexion",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "forgot": "Mot de passe oublié ?",
+    "heading": "Bon retour",
+    "subtitle": "Connecte-toi pour accéder à tes services.",
+    "tab": "Connexion",
+    "or": "ou",
+    "guest_back": "Retourner au site en invité",
+    "guest_note": "Sans compte, une session invité s'ouvre automatiquement : tu n'as pas à repasser ici."
+  },
+  "register": {
+    "title": "Créer un compte",
+    "convert_title": "Transforme ton compte invité en vrai compte",
+    "convert_text": "Tes données restent rattachées à ton compte.",
+    "email": "Adresse e-mail",
+    "pseudo": "Pseudo",
+    "pseudo_hint": "3 à 20 caractères : lettres, chiffres, point, tiret ou underscore.",
+    "password": "Mot de passe",
+    "password_hint": "Au moins 10 caractères.",
+    "tab": "Inscription",
+    "subtitle": "Gratuit, avec un code de vérification par e-mail.",
+    "code": "Code de vérification",
+    "send_code": "Envoyer le code",
+    "create": "Créer mon compte",
+    "change_email": "Changer d'e-mail"
+  },
+  "verify": {
+    "title": "Vérifie ta boîte mail",
+    "text": "Nous avons envoyé un code à 6 chiffres à {email}. Il est valable 10 minutes.",
+    "submit": "Valider",
+    "resend": "Renvoyer un code"
+  },
+  "forgot": {
+    "title": "Mot de passe oublié",
+    "text": "Saisis ton adresse e-mail. Si un compte existe, nous t'enverrons un code.",
+    "submit": "Envoie-moi un code"
+  },
+  "reset": {
+    "title": "Choisis un nouveau mot de passe",
+    "text": "Saisis le code reçu et ton nouveau mot de passe.",
+    "new_password": "Nouveau mot de passe",
+    "submit": "Changer mon mot de passe"
+  },
+  "account": {
+    "title": "Mon compte",
+    "no_email": "Pas d'adresse e-mail (invité)",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "guest_banner": "Tu utilises un compte invité. Il sera supprimé après 30 jours d'inactivité.",
+    "guest_convert": "Créer mon compte",
+    "section_lang": "Langue",
+    "section_pseudo": "Pseudo",
+    "section_password": "Mot de passe",
+    "current_password": "Mot de passe actuel",
+    "new_password": "Nouveau mot de passe",
+    "section_email": "Adresse e-mail",
+    "new_email": "Nouvelle adresse e-mail",
+    "change_email": "Envoyer un code de confirmation",
+    "section_sessions": "Sessions",
+    "sessions_text": "Te déconnecte de tous les appareils, y compris du site lui-même.",
+    "logout_all": "Me déconnecter partout",
+    "section_danger": "Supprimer mon compte",
+    "delete_text": "C'est définitif : ton compte et ses données seront effacés.",
+    "delete_submit": "Supprimer mon compte",
+    "back_to_site": "Retour au site"
+  },
+  "terms": {
+    "link": "Conditions d'utilisation",
+    "page_title": "Conditions d'utilisation",
+    "version": "Version {version}",
+    "accept": "J'ai lu et j'accepte les conditions d'utilisation",
+    "full": "lire le texte complet",
+    "accept_title": "Nos conditions ont changé",
+    "accept_text": "Merci de relire et d'accepter les conditions d'utilisation actuelles pour continuer à utiliser le site.",
+    "accept_submit": "Accepter et continuer",
+    "short": {
+      "title": "En bref :",
+      "1": "C'est un projet personnel, fourni tel quel, sans aucune garantie.",
+      "2": "Sois respectueux : pas de contenu illégal, pas d'abus, pas de tentative de casser le site.",
+      "3": "On garde ton e-mail, ton pseudo et un mot de passe haché, uniquement pour faire fonctionner ton compte.",
+      "4": "Les modérateurs peuvent limiter ou bannir un compte qui ne respecte pas ces règles.",
+      "5": "Tu peux supprimer ton compte à tout moment."
+    },
+    "accept_pre": "J'accepte les",
+    "accept_link": "conditions d'utilisation"
+  },
+  "banned": {
+    "title": "Compte suspendu",
+    "text": "Ton compte a été suspendu : tu ne peux plus utiliser le site pour le moment.",
+    "reason": "Motif :",
+    "contact": "Contacter l'assistance",
+    "contact_email": "Pour contacter l'assistance, écris à",
+    "until": "Fin du bannissement :",
+    "permanent": "Le bannissement est définitif, sauf décision de l'équipe.",
+    "reasons": {
+      "spam": "Spam",
+      "abuse": "Insultes ou harcèlement",
+      "cheating": "Triche",
+      "content": "Contenu interdit",
+      "fraud": "Compte frauduleux",
+      "other": "Autre"
+    }
+  },
+  "shell": {
+    "offline_title": "Le serveur est momentanément injoignable",
+    "pill_offline": "Serveur hors ligne",
+    "pill_check": "Connexion impossible",
+    "intro": "{site} regroupe plusieurs services. Ils reviendront dès que le serveur sera de nouveau en ligne. Ton compte reste accessible ici.",
+    "why": "Pourquoi ?",
+    "reason_default": "Le serveur ne répond pas pour le moment.",
+    "reason_check": "Le serveur est signalé en ligne, mais la connexion n'a pas pu être vérifiée.",
+    "reason_limit": "Trop de sessions invité ont été ouvertes depuis ton adresse. Connecte-toi, ou réessaie un peu plus tard.",
+    "reason_cookies": "Ton navigateur refuse les cookies, nécessaires pour ouvrir ta session. Autorise-les puis réessaie.",
+    "reason_offline": "Le serveur vient de s'arrêter.",
+    "causes": "Causes possibles : mise à jour, maintenance ou panne.",
+    "eta": "retour estimé : {eta}",
+    "brief_title": "Le site en bref",
+    "brief": {
+      "1": {
+        "t": "Un site, plusieurs services",
+        "d": "Tout est regroupé au même endroit, avec un seul compte."
+      },
+      "2": {
+        "t": "Sans inscription obligatoire",
+        "d": "Une session invité s'ouvre automatiquement. Tu crées un compte quand tu veux."
+      },
+      "3": {
+        "t": "Dès que le serveur est allumé",
+        "d": "Si tu vois cette page, le site reviendra. Repasse plus tard ou écris-nous."
+      }
+    },
+    "check_title": "Connexion au serveur…",
+    "check_text": "L'interface ne s'affiche que si tout est en ordre.",
+    "step": {
+      "reach": "Serveur joignable",
+      "identity": "Vérification de l'identité du site",
+      "session": "Ouverture de ta session (invité automatique si tu n'es pas connecté)",
+      "load": "Chargement de l'interface"
+    },
+    "check_fail_note": "Si une étape échoue, tu es redirigé vers la page de présentation.",
+    "terms_note": "En continuant, tu acceptes les",
+    "noscript": "JavaScript est nécessaire pour ouvrir le site.",
+    "come_back": "Reviens un peu plus tard : le site sera de nouveau disponible dès que le serveur sera en ligne."
+  },
+  "roles": {
+    "guest": "Invité",
+    "user": "Utilisateur",
+    "vip": "VIP",
+    "moderator": "Modérateur",
+    "admin": "Admin",
+    "owner": "Propriétaire",
+    "banned": "Banni"
+  },
+  "msg": {
+    "code_sent": "Un nouveau code a été envoyé.",
+    "reset_ok": "Mot de passe changé. Tu peux te connecter.",
+    "pseudo_changed": "Pseudo mis à jour.",
+    "password_changed": "Mot de passe changé.",
+    "email_changed": "Adresse e-mail mise à jour.",
+    "sessions_closed": "Toutes les autres sessions ont été fermées."
+  },
+  "err": {
+    "generic": "Une erreur est survenue. Réessaie.",
+    "invalid_email": "Cette adresse e-mail n'est pas valide.",
+    "invalid_pseudo": "Le pseudo fait 3 à 20 caractères : lettres, chiffres, point, tiret ou underscore.",
+    "pseudo_reserved": "Ce pseudo est réservé.",
+    "pseudo_taken": "Ce pseudo est déjà pris.",
+    "password_short": "Le mot de passe doit faire au moins 10 caractères.",
+    "password_long": "Le mot de passe est trop long (128 caractères maximum).",
+    "credentials": "Adresse e-mail ou mot de passe incorrect.",
+    "wrong_password": "Mot de passe incorrect.",
+    "too_many": "Trop de tentatives. Réessaie plus tard.",
+    "code_bad": "Code incorrect.",
+    "code_expired": "Ce code a expiré. Demandes-en un nouveau.",
+    "code_locked": "Trop de codes erronés. Demandes-en un nouveau.",
+    "code_none": "Aucun code en attente. Recommence.",
+    "code_wait": "Un code vient d'être envoyé. Patiente encore {seconds} s.",
+    "email_taken": "Cette adresse e-mail ne peut pas être utilisée.",
+    "terms_required": "Tu dois accepter les conditions d'utilisation.",
+    "forbidden": "Tu n'as pas le droit de faire ça.",
+    "not_found": "Introuvable.",
+    "http": {
+      "400": "Requête invalide",
+      "403": "Accès interdit",
+      "404": "Page introuvable",
+      "405": "Méthode non autorisée",
+      "413": "Requête trop volumineuse",
+      "429": "Trop de requêtes",
+      "500": "Erreur du serveur"
+    }
+  },
+  "mail": {
+    "signup": {
+      "subject": "{site} : ton code de confirmation",
+      "body": "Ton code de confirmation pour {site} est : {code}\n\nIl est valable {minutes} minutes. Si tu n'es pas à l'origine de cette demande, ignore ce message."
+    },
+    "reset": {
+      "subject": "{site} : réinitialise ton mot de passe",
+      "body": "Ton code de réinitialisation du mot de passe pour {site} est : {code}\n\nIl est valable {minutes} minutes. Si tu n'es pas à l'origine de cette demande, ignore ce message : ton mot de passe reste inchangé."
+    },
+    "email": {
+      "subject": "{site} : confirme ta nouvelle adresse e-mail",
+      "body": "Ton code pour confirmer cette adresse e-mail sur {site} est : {code}\n\nIl est valable {minutes} minutes."
+    },
+    "already": {
+      "subject": "{site} : tentative d'inscription",
+      "body": "Quelqu'un a essayé de créer un compte sur {site} avec cette adresse e-mail, mais un compte existe déjà. Si c'était toi, connecte-toi ou utilise « mot de passe oublié ». Sinon, ignore ce message."
+    }
+  },
+  "foot": {
+    "contact": "Une question, un signalement ? Écris à"
+  }
+}

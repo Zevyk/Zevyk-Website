@@ -1,0 +1,19 @@
+[Unit]
+Description=Terminal web du moniteur : shell du compte « admin » (term_bridge.py)
+After=network.target
+
+[Service]
+Type=simple
+User=admin
+Group=admin
+ExecStart=/usr/bin/python3 /usr/local/lib/site/term_bridge.py --role admin --port 5030
+Restart=always
+RestartSec=3
+# Volontairement SANS durcissement : ce terminal donne le shell (et sudo, avec mot de passe) du compte « admin ».
+# Le pont ne parle qu'à la passerelle du site (127.0.0.1:5010) pour faire vérifier les tickets d'accès.
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

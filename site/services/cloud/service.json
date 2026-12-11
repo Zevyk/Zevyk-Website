@@ -1,0 +1,12 @@
+{
+  "id": "cloud",
+  "port": 5500,
+  "access": "guest",
+  "order": 30,
+  "icon": "☁️",
+  "color": "#38bdf8",
+  "name": {"en": "Cloud", "fr": "Cloud"},
+  "description": {"en": "Free personal storage: files, folders, sharing.", "fr": "Stockage personnel gratuit : fichiers, dossiers, partage."},
+  "perms": {"quota.edit": "admin"},
+  "max_body_mb": 4
+}

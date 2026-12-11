@@ -1,0 +1,5 @@
+.ppc { display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; }
+.ppc-pick { display: flex; gap: .75rem; }
+.ppc-pick button { font-size: 2.2rem; width: 5.5rem; height: 5.5rem; background: var(--bg-card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
+.ppc-pick button:hover:not(:disabled) { border-color: var(--primary); }
+.ppc-pick button:disabled { opacity: .5; cursor: default; }

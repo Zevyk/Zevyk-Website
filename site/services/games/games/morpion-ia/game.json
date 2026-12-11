@@ -1,0 +1,4 @@
+{"id": "morpion-ia", "type": "solo", "access": "guest", "icon": "🤖", "order": 15,
+ "window": {"w": 480, "h": 620},
+ "name": {"fr": "Morpion contre l'IA", "en": "Tic-tac-toe vs AI"},
+ "description": {"fr": "Seul contre l'ordinateur : facile ou imbattable.", "en": "Alone against the computer: easy or unbeatable."}}
