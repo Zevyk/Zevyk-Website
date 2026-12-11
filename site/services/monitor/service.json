@@ -23,8 +23,8 @@
     "accounts.edit": "owner",
     "accounts.ban": "admin",
     "services.manage": "admin",
-    "git.push": "admin",
-    "files.manage": "admin",
+    "git.push": "owner",
+    "files.manage": "owner",
     "guests.purge": "admin"
   },
   "ws_routes": {
