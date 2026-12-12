@@ -13,7 +13,8 @@ Qui voit quoi (chaque jeu a son rôle minimum, modifiable par l'admin ; service.
 Chaque route qui touche un jeu passe par _find() : le rôle est vérifié côté serveur à chaque requête (page, fichiers du
 jeu, API) et à chaque message WebSocket ; masquer une tuile ne protège rien à elle seule. Les fichiers des jeux ne sont
 JAMAIS dans static/ (servi par nginx sans contrôle de session) mais servis par la route /files/.
-Les parties tournent dans leur propre fenêtre (/play/...), les salons s'actualisent par interrogation (HTTP), et le
+Un jeu a des modes (solo, bot, local, online), chacun avec son rôle minimum : _find(gid, mode) vérifie celui du mode demandé.
+Les parties tournent dans leur propre onglet (/play/...), les salons s'actualisent par interrogation (HTTP), et le
 WebSocket (games_lib/rt.py) ne sert qu'aux messages en cours de partie."""
 import os
 import sys
@@ -21,7 +22,7 @@ import time
 
 from flask import abort, g, jsonify, redirect, render_template, request, send_from_directory, url_for
 
-from core import i18n
+from core import auth, i18n
 from core.web import can, csrf_token, require
 
 _here = os.path.dirname(os.path.abspath(__file__))
@@ -58,12 +59,13 @@ def _body():
     return data if isinstance(data, dict) else {}
 
 
-def _find(gid):
-    """Le jeu demandé, ou 404 (inconnu / brouillon) ou 403 (rôle insuffisant)."""
+def _find(gid, mode=None):
+    """Le jeu demandé, ou 404 (inconnu / brouillon / mode inexistant) ou 403 (rôle insuffisant).
+    Sans « mode » : il suffit qu'un des modes soit ouvert à ce rôle."""
     game = catalog.get(gid)
-    if not game:
+    if not game or (mode and mode not in game.modes):
         abort(404)
-    st = catalog.status(game, g.user, can("games.manage"))
+    st = catalog.status(game, g.user, can("games.manage"), mode)
     if st == "hidden":
         abort(404)
     if st == "locked":
@@ -85,14 +87,16 @@ def register(app, svc):
         for game in catalog.all_games():
             st = catalog.status(game, g.user, mgr)
             if st != "hidden":
-                tiles.append({"game": game, "status": st, "rooms": rooms.mgr.count(game.id) if game.type == "multi" else 0})
-        return render_template("index.html", tiles=tiles, n_open=sum(1 for x in tiles if x["status"] == "open"))
+                modes = [{"id": m, "status": catalog.status(game, g.user, mgr, m), "role": game.access_of(m)} for m in game.modes]
+                lock = min((m["role"] for m in modes), key=auth.ASSIGNABLE_ACCESS.index)       # le rôle le plus bas qui ouvre un mode
+                tiles.append({"game": game, "status": st, "modes": modes, "lock": lock,
+                              "rooms": rooms.mgr.count(game.id) if game.online else 0})
+        return render_template("index.html", tiles=tiles, n_open=sum(1 for x in tiles if x["status"] == "open"), cfg=_cfg())
 
     @app.get("/game/<gid>")
     def game_page(gid):
-        game = _find(gid)
-        cfg = _cfg(game=game.id, win={"w": game.win_w, "h": game.win_h}, lobby=request.script_root + request.path,
-                   mod=can("rooms.moderate"))
+        game = _find(gid, "online" if catalog.get(gid) and catalog.get(gid).online else None)
+        cfg = _cfg(game=game.id, lobby=request.script_root + request.path, mod=can("rooms.moderate"))
         return render_template("game.html", game=game, cfg=cfg, can_create=can("rooms.create"), can_mod=can("scores.moderate"),
                                board=store.top(game.id) if game.scores else [], page="game")
 
@@ -101,21 +105,27 @@ def register(app, svc):
         snap = rooms.mgr.snapshot(code)
         if not snap:
             abort(404)
-        game = _find(snap["game"])
+        game = _find(snap["game"], "online")
         mine = any(p["id"] == g.user.id for p in snap["players"])
         if not mine and not can("rooms.moderate"):
             return redirect(url_for("game_page", gid=game.id))
-        cfg = _cfg(game=game.id, code=snap["code"], win={"w": game.win_w, "h": game.win_h},
-                   lobby=url_for("game_page", gid=game.id), mod=can("rooms.moderate"))
+        cfg = _cfg(game=game.id, code=snap["code"], lobby=url_for("game_page", gid=game.id), mod=can("rooms.moderate"))
         return render_template("room.html", game=game, cfg=cfg, code=snap["code"])
 
     @app.get("/play/<gid>")
     @app.get("/play/<gid>/<code>")
     def play(gid, code=None):
-        game = _find(gid)
-        if (game.type == "multi") != bool(code):
+        game = catalog.get(gid)
+        if not game:
             abort(404)
-        back = url_for("game_page", gid=game.id)
+        mode = "online" if code else request.args.get("mode")
+        if mode is None:                                    # un seul mode hors ligne : pas besoin de le préciser
+            offline = [m for m in game.modes if m != "online"]
+            mode = offline[0] if len(offline) == 1 else None
+        if mode not in game.modes or (mode == "online") != bool(code):
+            abort(404)
+        _find(gid, mode)
+        back = url_for("game_page", gid=game.id) if mode == "solo" else url_for("index")
         if code:
             snap = rooms.mgr.snapshot(code)
             if not snap or snap["game"] != game.id or not any(p["id"] == g.user.id for p in snap["players"]):
@@ -123,9 +133,9 @@ def register(app, svc):
             if snap["state"] != "playing":
                 return redirect(url_for("room_page", code=snap["code"]))
             code, back = snap["code"], url_for("room_page", code=snap["code"])
-        cfg = _cfg(game=game.id, room=code, back=back)
+        cfg = _cfg(game=game.id, room=code, mode=mode, back=back)
         cfg["t"].update({k: i18n.t("games.js." + k, g.lang) for k in ("connecting", "reconnecting", "lost", "ended")})
-        return render_template("play.html", game=game, cfg=cfg)
+        return render_template("play.html", game=game, cfg=cfg, mode=mode, client=game.client_js(mode))
 
     @app.get("/files/<gid>/<path:name>")
     def game_file(gid, name):
@@ -137,7 +147,7 @@ def register(app, svc):
     # ── Salons ─────────────────────────────────────────────────────────
     @app.get("/api/rooms")
     def api_rooms():
-        game = _find(request.args.get("game", ""))
+        game = _find(request.args.get("game", ""), "online")
         code = rooms.mgr.room_of(g.user.id)
         snap = rooms.mgr.snapshot(code) if code else None
         return jsonify(rooms=rooms.mgr.list(game.id, can("rooms.moderate")), mine=code if snap and snap["game"] == game.id else None)
@@ -146,8 +156,8 @@ def register(app, svc):
     @require("rooms.create")
     def api_create():
         data = _body()
-        game = _find(data.get("game"))
-        if game.type != "multi" or not isinstance(data.get("private", False), bool):
+        game = _find(data.get("game"), "online")
+        if not isinstance(data.get("private", False), bool):
             return jsonify(error="bad_request"), 400
         try:
             code = rooms.mgr.create(game, data.get("name"), g.user, data.get("private", False))
@@ -160,7 +170,7 @@ def register(app, svc):
         snap = rooms.mgr.snapshot(code)
         if not snap:
             return jsonify(error="not_found"), 404
-        _find(snap["game"])
+        _find(snap["game"], "online")
         if any(p["id"] == g.user.id for p in snap["players"]):
             rooms.mgr.touch(snap["code"], g.user.id)
         elif not can("rooms.moderate"):
@@ -175,7 +185,7 @@ def register(app, svc):
                 snap = rooms.mgr.snapshot(code)
                 if not snap:
                     raise rooms.RoomError("not_found", 404)
-                _find(snap["game"])
+                _find(snap["game"], "online")
                 rooms.mgr.join(code, g.user)
             elif action == "leave":
                 rooms.mgr.leave(uid)
@@ -204,7 +214,7 @@ def register(app, svc):
     @app.post("/api/scores/<gid>")
     def api_score(gid):
         game = _find(gid)
-        if game.type != "solo" or not game.scores:
+        if "solo" not in game.modes or not game.scores:
             return jsonify(error="bad_request"), 400
         key, now = (g.user.id, gid), time.time()
         if now - _last_score.get(key, 0) < 2:
@@ -236,11 +246,11 @@ def register(app, svc):
     @require("games.manage")
     def api_admin_game(gid):
         data = _body()
-        published = data.get("published")
+        published, access = data.get("published"), data.get("access")
         if published is not None and not isinstance(published, bool):
             return jsonify(error="bad_request"), 400
         try:
-            catalog.update(gid, data.get("access"), published)
+            catalog.update(gid, access, published)
         except KeyError:
             return jsonify(error="not_found"), 404
         except ValueError:

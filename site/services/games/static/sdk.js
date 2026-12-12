@@ -1,4 +1,4 @@
-/* SDK des jeux : chargé par la fenêtre de jeu avant le client.js du jeu. Le jeu écrit :
+/* SDK des jeux : chargé par l'onglet de jeu avant le client.js du jeu. Le jeu écrit :
 
      GameHub.ready(function (game) { ... });
 
@@ -8,7 +8,8 @@
    game.on(k, fn)     reçoit un message du serveur (k) ; événements spéciaux : "players", "ended", "restart" (revanche lancée), "closed"
    game.send(k, d)    envoie un message aux règles du jeu (server.py > on_message)
    game.submitScore(n)  jeu solo : envoie un score, rend une promesse {ok, best}
-   game.quit()        ferme la fenêtre de jeu */
+   game.mode          "solo" | "bot" | "local" | "online" : le mode dans lequel le jeu est lancé
+   game.quit()        ferme l'onglet de jeu */
 (function () {
   "use strict";
   var cfg = JSON.parse(document.getElementById("gh-cfg").textContent), T = cfg.t;
@@ -26,12 +27,12 @@
   }
   function quit() {
     window.close();
-    setTimeout(function () { location.href = cfg.back; }, 150);   // fenêtre non fermable : retour au hub
+    setTimeout(function () { location.href = cfg.back; }, 150);   // onglet non fermable : retour au hub
   }
 
   var game = {
     root: document.getElementById("game"), me: cfg.me, lang: cfg.lang, id: cfg.game, room: cfg.room,
-    solo: !cfg.room, players: [],
+    solo: !cfg.room, mode: cfg.mode, players: [],
     on: function (k, fn) { (handlers[k] = handlers[k] || []).push(fn); },
     send: function (k, d) {
       if (ws && ws.readyState === 1) { ws.send(JSON.stringify({ t: "msg", k: k, d: d === undefined ? null : d })); }

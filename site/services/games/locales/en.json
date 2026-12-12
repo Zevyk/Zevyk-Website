@@ -27,7 +27,7 @@
  "moderation": "Moderation",
  "moderation_hint": "Only visible to moderators and the host.",
  "admin_title": "Game settings",
- "admin_sub": "Minimum role and publication of each game.",
+ "admin_sub": "Minimum role of each mode and publication of each game.",
  "rescan": "Reload games",
  "col_game": "Game",
  "col_type": "Type",
@@ -54,7 +54,7 @@
   "im_ready": "I'm ready",
   "cancel_ready": "Not ready after all",
   "start": "Start the game",
-  "open_game": "Open the game window",
+  "open_game": "Open the game tab",
   "leave": "Leave the room",
   "kick": "Kick",
   "close_room": "Close the room",
@@ -97,5 +97,19 @@
   "banned": "Access denied."
  },
  "private_room": "Private room",
- "private_hint": "A private room is not listed: people join it with its code."
+ "private_hint": "A private room is not listed: people join it with its code.",
+ "mode_solo": "Solo",
+ "mode_bot": "Against the bot",
+ "mode_local": "Local",
+ "mode_online": "Online",
+ "mode_short_solo": "Solo",
+ "mode_short_bot": "Bot",
+ "mode_short_local": "Local",
+ "mode_short_online": "Online",
+ "mode_hint_solo": "On your own, in a new tab",
+ "mode_hint_bot": "Alone against the computer",
+ "mode_hint_local": "Two players, one screen",
+ "choose_mode": "Choose a mode",
+ "back_card": "Back",
+ "col_modes": "Modes and minimum role"
 }

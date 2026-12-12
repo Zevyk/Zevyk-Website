@@ -1,4 +1,4 @@
-/* Pages du hub (HTML/CSS/JS classique) : liste des salons, salle d'attente, fiche d'un jeu, réglages admin.
+/* Pages du hub (HTML/CSS/JS classique) : hub (cartes), liste des salons, salle d'attente, fiche d'un jeu, réglages admin.
    Les noms de joueurs et de salons sont toujours insérés avec textContent (jamais innerHTML). */
 (function () {
   "use strict";
@@ -30,16 +30,45 @@
   }
   function fail(e) { alert((cfg.err && cfg.err[e && e.error]) || cfg.err.generic); }
 
-  // Le jeu s'ouvre dans sa propre fenêtre ; si le navigateur (ou la coque) la bloque, il s'ouvre dans cet onglet.
-  function features() { return "popup=yes,width=" + cfg.win.w + ",height=" + cfg.win.h; }
-  function openGame(url) {
-    var w = window.open(url, "game-" + cfg.game, features());
+  // Le jeu s'ouvre dans un nouvel onglet (sans dimensions : jamais une fenêtre) ; si le navigateur ou la coque le bloque,
+  // il s'ouvre dans cet onglet. Le nom de l'onglet est propre au jeu et au mode : relancer le même jeu réutilise son onglet.
+  function openGame(url, mode) {
+    var w = window.open(url, "game-" + cfg.game + "-" + mode);
     if (!w) { location.href = url; }
+  }
+
+  // ── Hub : cartes qui se retournent ─────────────────────────────────
+  function hub() {
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".gh-g"));
+    function flip(card, on) {
+      card.classList.toggle("is-flipped", on);
+      var first = card.querySelector(on ? ".gh-back .gh-mode:not(.gh-mode-lock)" : ".gh-front .gh-cta");
+      if (first) { first.focus({ preventScroll: true }); }
+    }
+    cards.forEach(function (card) {
+      Array.prototype.forEach.call(card.querySelectorAll("[data-act]"), function (b) {
+        b.addEventListener("click", function () {
+          if (b.dataset.act === "open") { cards.forEach(function (c) { if (c !== card) { c.classList.remove("is-flipped"); } }); }
+          flip(card, b.dataset.act === "open");
+        });
+      });
+      card.addEventListener("keydown", function (e) { if (e.key === "Escape" && card.classList.contains("is-flipped")) { flip(card, false); } });
+      // Un mode hors ligne s'ouvre dans un nouvel onglet ; « en ligne » mène aux salons, dans cet onglet.
+      Array.prototype.forEach.call(card.querySelectorAll("a.gh-mode"), function (a) {
+        var mode = a.dataset.tab.split("-").pop();
+        if (mode === "online") { return; }
+        a.addEventListener("click", function (e) {
+          if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) { return; }
+          e.preventDefault();
+          openGame(a.href, mode);
+        });
+      });
+    });
   }
 
   // ── Fiche d'un jeu solo ────────────────────────────────────────────
   function solo() {
-    $("g-play").addEventListener("click", function () { openGame(cfg.base + "/play/" + cfg.game); });
+    $("g-play").addEventListener("click", function () { openGame(cfg.base + "/play/" + cfg.game + "?mode=solo", "solo"); });
     scoreButtons();
   }
   function scoreButtons() {
@@ -156,12 +185,12 @@
     function poll() { api("GET", "/api/rooms/" + code).then(render, function (e) { if (e && (e.error === "not_found" || e.error === "forbidden")) { closed(); } }); }
     $("r-ready").addEventListener("click", function () { act("ready", { ready: !(last && last.players.some(function (p) { return p.id === me && p.ready; })) }).then(poll, fail); });
     $("r-start").addEventListener("click", function () {
-      // La fenêtre est ouverte tout de suite (clic de l'utilisateur : jamais bloquée), puis dirigée vers le jeu.
-      var w = window.open("", "game-" + cfg.game, features());
+      // L'onglet est ouvert tout de suite (clic de l'utilisateur : jamais bloqué), puis dirigé vers le jeu.
+      var w = window.open("", "game-" + cfg.game + "-online");
       act("start").then(function () { if (w) { w.location.href = playUrl(); } else { location.href = playUrl(); } poll(); },
                         function (e) { if (w) { w.close(); } fail(e); });
     });
-    $("r-open").addEventListener("click", function () { openGame(playUrl()); });
+    $("r-open").addEventListener("click", function () { openGame(playUrl(), "online"); });
     $("r-private").addEventListener("change", function (e) { act("visibility", { private: e.target.checked }).then(poll, fail); });
     $("r-leave").addEventListener("click", function () { act("leave").then(function () { location.href = cfg.lobby; }, fail); });
     $("r-close").addEventListener("click", function () {
@@ -181,11 +210,13 @@
       }, fail);
     }
     Array.prototype.forEach.call(document.querySelectorAll("[data-gid]"), function (row) {
-      row.querySelector(".a-access").addEventListener("change", function (e) { save(row, { access: e.target.value }); });
+      Array.prototype.forEach.call(row.querySelectorAll(".a-access"), function (sel) {
+        sel.addEventListener("change", function (e) { var a = {}; a[sel.dataset.mode] = e.target.value; save(row, { access: a }); });
+      });
       row.querySelector(".a-pub").addEventListener("change", function (e) { save(row, { published: e.target.checked }); });
     });
     $("a-rescan").addEventListener("click", function () { api("POST", "/api/admin/rescan", {}).then(function () { location.reload(); }, fail); });
   }
 
-  ({ solo: solo, lobby: lobby, room: room, admin: admin })[page.dataset.page]();
+  ({ hub: hub, solo: solo, lobby: lobby, room: room, admin: admin })[page.dataset.page]();
 })();

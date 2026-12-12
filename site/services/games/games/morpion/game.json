@@ -1,4 +1,4 @@
-{"id": "morpion", "type": "multi", "access": "guest", "icon": "⭕", "order": 20, "players": {"min": 2, "max": 2},
- "window": {"w": 480, "h": 560},
+{"id": "morpion", "icon": "⭕", "order": 20, "players": {"min": 2, "max": 2},
+ "modes": {"bot": {"access": "guest"}, "local": {"access": "guest"}, "online": {"access": "guest"}},
  "name": {"fr": "Morpion", "en": "Tic-tac-toe"},
- "description": {"fr": "Une partie à deux, en direct.", "en": "A live game for two."}}
+ "description": {"fr": "Contre le bot, à deux sur le même écran ou en ligne.", "en": "Against the bot, two on one screen, or online."}}

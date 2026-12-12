@@ -20,6 +20,6 @@
   <div id="game"></div>
   <script type="application/json" id="gh-cfg">{{ cfg|tojson }}</script>
   <script src="{{ asset('sdk.js') }}"></script>
-  <script src="{{ url_for('game_file', gid=game.id, name='client.js') }}"></script>
+  <script src="{{ url_for('game_file', gid=game.id, name=client) }}"></script>
 </body>
 </html>

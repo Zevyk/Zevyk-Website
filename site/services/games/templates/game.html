@@ -2,17 +2,17 @@
 {% block title %}{{ game.name(lang) }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ asset('games.css') }}">{% endblock %}
 {% block content %}
-<div id="gh-page" data-page="{{ 'lobby' if game.type == 'multi' else 'solo' }}">
+<div id="gh-page" data-page="{{ 'lobby' if game.online else 'solo' }}">
 <p><a href="{{ url_for('index') }}">← {{ t('games.back') }}</a></p>
 <div class="gh-head">
   <div>
     <h1>{{ game.icon }} {{ game.name(lang) }}</h1>
     <p class="muted">{{ game.description(lang) }}</p>
   </div>
-  {% if game.type == 'solo' %}<button type="button" class="btn" id="g-play">{{ t('games.play') }}</button>{% endif %}
+  {% if not game.online %}<button type="button" class="btn" id="g-play">{{ t('games.play') }}</button>{% endif %}
 </div>
 
-{% if game.type == 'multi' %}
+{% if game.online %}
 <div class="gh-card">
   {% if can_create %}
   <div class="gh-row">

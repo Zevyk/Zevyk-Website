@@ -16,12 +16,39 @@
 .gh-code { color: var(--primary); font-weight: 700; }
 .gh-codein { width: 6rem; text-transform: uppercase; }
 .gh-card input[type=text], .gh-card select { padding: .5rem .65rem; font: inherit; color: var(--text); background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; }
-.gh-table { display: grid; grid-template-columns: 2fr 1.2fr 1.4fr 1.2fr .8fr; gap: .75rem; align-items: center; padding: .5rem 0; border-top: 1px solid var(--border); }
+.gh-table { display: grid; grid-template-columns: 2fr 3fr 1.2fr .8fr; gap: .75rem; align-items: center; padding: .5rem 0; border-top: 1px solid var(--border); }
 .gh-th { border-top: 0; color: var(--text-muted); font-size: .8rem; }
 .gh-rooms { display: grid; grid-template-columns: 2fr 1.6fr .8fr 1fr 1.2fr; gap: .75rem; align-items: center; padding: .5rem 0; border-top: 1px solid var(--border); }
 @media (max-width: 800px) { .gh-table, .gh-rooms { grid-template-columns: 1fr 1fr; } }
+.gh-amodes { display: flex; flex-wrap: wrap; gap: .5rem .9rem; }
+.gh-amode { display: flex; flex-direction: column; gap: .2rem; font-size: .8rem; color: var(--text-muted); }
+.gh-amode select { padding: .35rem .5rem; font: inherit; color: var(--text); background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; }
 
-/* Fenêtre de jeu */
+/* Cartes du hub : une carte par jeu, qui se retourne pour choisir le mode. Les deux faces occupent la même case de la grille,
+   donc la carte garde toujours la hauteur de la plus haute des deux ; le bouton est collé en bas (margin-top: auto). */
+.gh-g { display: flex; perspective: 1000px; }
+.gh-g-in { flex: 1; display: grid; transform-style: preserve-3d; transition: transform .45s ease; }
+.gh-face { grid-area: 1 / 1; display: flex; flex-direction: column; gap: .6rem; padding: 1rem; background: var(--bg-card);
+  border: 1px solid var(--border); border-top: 3px solid var(--primary); border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.gh-back { transform: rotateY(180deg); visibility: hidden; transition: visibility 0s .45s; }
+.gh-g.is-flipped .gh-g-in { transform: rotateY(180deg); }
+.gh-g.is-flipped .gh-back { visibility: visible; transition-delay: 0s; }
+.gh-g.is-flipped .gh-front { visibility: hidden; transition: visibility 0s .45s; }
+.gh-g.is-locked .gh-face { border-style: dashed; }
+.gh-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.gh-grow { flex: 1; }
+.gh-cta { margin-top: auto; text-align: center; }
+.gh-front .gh-lk { margin-top: auto; }
+.gh-modes { display: flex; flex-direction: column; gap: .5rem; }
+.gh-mode { display: flex; align-items: center; gap: .75rem; padding: .55rem .7rem; color: var(--text); text-decoration: none;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+a.gh-mode:hover, a.gh-mode:focus-visible { border-color: var(--primary); }
+.gh-mode-lock { opacity: .6; border-style: dashed; cursor: default; }
+.gh-mode-ico { font-size: 1.4rem; }
+.gh-mode-txt { display: flex; flex-direction: column; }
+@media (prefers-reduced-motion: reduce) { .gh-g-in, .gh-back, .gh-front { transition: none !important; } }
+
+/* Onglet de jeu */
 body.gh-play { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
 .gh-bar { display: flex; align-items: center; gap: .75rem; padding: .5rem .9rem; background: var(--bg-nav); border-bottom: 1px solid var(--border); }
 .gh-bar span { flex: 1; font-size: .9rem; }

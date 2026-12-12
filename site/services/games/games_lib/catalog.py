@@ -1,8 +1,9 @@
 # coding: utf-8
 """Catalogue des jeux. Un jeu = un dossier games/<id>/ :
-    game.json   manifeste (obligatoire)
-    client.js   le jeu côté navigateur (obligatoire) ; client.css et autres fichiers (images, sons) en option
-    server.py   les règles côté serveur (jeux multijoueurs uniquement) : class Game, voir README.md
+    game.json   manifeste (obligatoire) ; « modes » = les façons d'y jouer (solo, bot, local, online), chacune avec son rôle minimum
+    client.js   le jeu côté navigateur (obligatoire) ; client_<mode>.js pour un mode qui a son propre client ;
+                client.css et autres fichiers (images, sons) en option
+    server.py   les règles côté serveur (mode « online » uniquement) : class Game, voir README.md
 Les dossiers dont le nom commence par « _ » ou « . » sont ignorés. Un jeu cassé est ignoré (et signalé dans les
 réglages admin) sans empêcher les autres de fonctionner."""
 import importlib.util
@@ -27,48 +28,76 @@ def _settings_path():
     return os.path.join(config.DATA_DIR, "games", "settings.json")
 
 
+MODES = ("solo", "bot", "local", "online")            # ordre d'affichage ; « online » = salons + WebSocket, les autres tournent dans le navigateur
+
+
 class Game:
     def __init__(self, raw, folder):
         self.id, self.path = raw["id"], folder
-        self.type = raw.get("type", "solo")
-        if self.type not in ("solo", "multi"):
-            raise ValueError("'type' doit être solo ou multi")
-        self.base_access = raw.get("access", "user")
-        if self.base_access not in auth.ASSIGNABLE_ACCESS:
-            raise ValueError("'access' doit être l'un de " + ", ".join(auth.ASSIGNABLE_ACCESS))
+        default = raw.get("access", "user")
+        raw_modes = raw.get("modes")
+        if raw_modes is None:                                       # ancien format : "type": "solo" | "multi"
+            kind = raw.get("type", "solo")
+            if kind not in ("solo", "multi"):
+                raise ValueError("'type' doit être solo ou multi")
+            raw_modes = {"online" if kind == "multi" else "solo": {}}
+        if not isinstance(raw_modes, dict) or not raw_modes:
+            raise ValueError("'modes' : au moins un mode parmi " + ", ".join(MODES))
+        if set(raw_modes) - set(MODES):
+            raise ValueError("mode inconnu : " + ", ".join(sorted(set(raw_modes) - set(MODES))) + " (attendu : " + ", ".join(MODES) + ")")
+        self.base_access = {}
+        for m in MODES:
+            if m in raw_modes:
+                conf = raw_modes[m] if isinstance(raw_modes[m], dict) else {}
+                role = conf.get("access", default)
+                if role not in auth.ASSIGNABLE_ACCESS:
+                    raise ValueError(f"mode {m} : 'access' doit être l'un de " + ", ".join(auth.ASSIGNABLE_ACCESS))
+                self.base_access[m] = role
+        self.modes = list(self.base_access)
+        self.online = "online" in self.modes
+        self.type = "multi" if self.online else "solo"
         self.base_published = bool(raw.get("published", True))
         self.names, self.descriptions = dict(raw.get("name") or {}), dict(raw.get("description") or {})
         self.icon, self.order = str(raw.get("icon", "🎲"))[:8], int(raw.get("order", 100))
         self.scores, self.max_score = bool(raw.get("scores", False)), int(raw.get("max_score", 1000000))
-        win = raw.get("window") or {}
-        self.win_w, self.win_h = (min(max(int(win.get(k, d)), 320), 2000) for k, d in (("w", 900), ("h", 700)))
         players = raw.get("players") or {}
-        self.min_players = int(players.get("min", 2)) if self.type == "multi" else 1
-        self.max_players = int(players.get("max", self.min_players)) if self.type == "multi" else 1
+        self.min_players = int(players.get("min", 2)) if self.online else 1
+        self.max_players = int(players.get("max", self.min_players)) if self.online else 1
         if not 1 <= self.min_players <= self.max_players <= 16:
             raise ValueError("'players' : 1 <= min <= max <= 16")
-        if not os.path.isfile(os.path.join(folder, "client.js")):
-            raise ValueError("client.js manquant")
+        for m in self.modes:
+            if not os.path.isfile(os.path.join(folder, self.client_js(m))):
+                raise ValueError(f"{self.client_js(m)} manquant (mode {m})")
         self.module = None
-        if self.type == "multi":
+        if self.online:
             server = os.path.join(folder, "server.py")
             if not os.path.isfile(server):
-                raise ValueError("server.py manquant (jeu multijoueur)")
+                raise ValueError("server.py manquant (mode online)")
             spec = importlib.util.spec_from_file_location(f"hubgame_{self.id}", server)
             self.module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(self.module)
             if not isinstance(getattr(self.module, "Game", None), type):
                 raise ValueError("server.py doit définir class Game")
 
+    def client_js(self, mode):
+        """Fichier navigateur d'un mode : client_<mode>.js s'il existe, sinon client.js."""
+        specific = f"client_{mode}.js"
+        return specific if os.path.isfile(os.path.join(self.path, specific)) else "client.js"
+
+    def access_of(self, mode):
+        """Rôle minimum d'un mode : réglage de l'admin, sinon celui du manifeste."""
+        conf = _settings.get(self.id, {}).get("access")
+        if isinstance(conf, str):
+            return conf
+        if isinstance(conf, dict) and conf.get(mode) in auth.ASSIGNABLE_ACCESS:
+            return conf[mode]
+        return self.base_access.get(mode, "user")
+
     def name(self, lang):
         return self.names.get(lang) or self.names.get("en") or self.id
 
     def description(self, lang):
         return self.descriptions.get(lang) or self.descriptions.get("en") or ""
-
-    @property
-    def access(self):
-        return _settings.get(self.id, {}).get("access", self.base_access)
 
     @property
     def published(self):
@@ -102,8 +131,15 @@ def load():
             raw = json.load(f)
         for gid, v in raw.items():
             if isinstance(v, dict):
-                settings[gid] = {k: v[k] for k in ("access", "published")
-                                 if k in v and (k != "access" or v[k] in auth.ASSIGNABLE_ACCESS)}
+                cur = {}
+                if "published" in v:
+                    cur["published"] = bool(v["published"])
+                acc = v.get("access")
+                if acc in auth.ASSIGNABLE_ACCESS:                   # ancien format : un rôle pour tout le jeu
+                    cur["access"] = acc
+                elif isinstance(acc, dict):
+                    cur["access"] = {m: r for m, r in acc.items() if m in MODES and r in auth.ASSIGNABLE_ACCESS}
+                settings[gid] = cur
     except (OSError, ValueError, AttributeError):
         pass
     with _lock:
@@ -123,23 +159,36 @@ def errors():
     return dict(_errors)
 
 
-def status(game, user, manager=False):
-    """open (jouable) | locked (visible mais fermé : rôle insuffisant) | hidden (invisible : brouillon)."""
+def status(game, user, manager=False, mode=None):
+    """open (jouable) | locked (visible mais fermé : rôle insuffisant) | hidden (invisible : brouillon).
+    Sans « mode » : open si au moins un mode est ouvert à ce rôle."""
     if not game.published:
         return "open" if manager else "hidden"
-    return "open" if user.at_least(game.access) else "locked"
+    modes = [mode] if mode else game.modes
+    return "open" if any(m in game.modes and user.at_least(game.access_of(m)) for m in modes) else "locked"
 
 
 def update(gid, access=None, published=None):
+    """access : un rôle (tous les modes) ou {mode: rôle} (seulement ces modes)."""
     game = get(gid)
     if not game:
         raise KeyError(gid)
-    if access is not None and access not in auth.ASSIGNABLE_ACCESS:
+    if isinstance(access, str):
+        if access not in auth.ASSIGNABLE_ACCESS:
+            raise ValueError("access")
+        patch = {m: access for m in game.modes}
+    elif isinstance(access, dict):
+        if not access or any(m not in game.modes or r not in auth.ASSIGNABLE_ACCESS for m, r in access.items()):
+            raise ValueError("access")
+        patch = dict(access)
+    elif access is None:
+        patch = None
+    else:
         raise ValueError("access")
     with _lock:
         cur = dict(_settings.get(gid, {}))
-        if access is not None:
-            cur["access"] = access
+        if patch is not None:
+            cur["access"] = {**{m: game.access_of(m) for m in game.modes}, **patch}
         if published is not None:
             cur["published"] = bool(published)
         _settings[gid] = cur

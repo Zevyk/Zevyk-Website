@@ -1,6 +1,7 @@
 {% extends "layout.html" %}
 {% block head %}<link rel="stylesheet" href="{{ asset('games.css') }}">{% endblock %}
 {% block content %}
+<div id="gh-page" data-page="hub">
 <div class="gh-head">
   <div>
     <h1>{{ t('games.title') }}</h1>
@@ -16,15 +17,52 @@
 {% endif %}
 <div class="tile-grid">
 {% for it in tiles %}{% set game = it.game %}
-  {% if it.status == 'open' %}<a class="tile" href="{{ url_for('game_page', gid=game.id) }}">{% else %}<div class="tile gh-lock" aria-disabled="true">{% endif %}
-    <span class="tile-ico">{{ game.icon }}</span>
-    <span class="tile-name">{{ game.name(lang) }}{% if not game.published %} <span class="badge">{{ t('games.draft') }}</span>{% endif %}</span>
-    <span><span class="badge">{{ t('games.type_' ~ game.type) }} · {{ t('roles.' ~ game.access) }}</span></span>
-    <span class="tile-desc">{{ game.description(lang) }}</span>
-    {% if game.type == 'multi' %}<span class="muted">{{ t('games.rooms_open', n=it.rooms) }}</span>{% endif %}
-    {% if it.status == 'open' %}<span class="btn">{{ t('games.play') }}</span>
-    {% else %}<span class="gh-lk">🔒 {{ t('games.lock_user') if game.access == 'user' else t('games.lock_role', role=t('roles.' ~ game.access)) }}</span>{% endif %}
-  {% if it.status == 'open' %}</a>{% else %}</div>{% endif %}
+  {# Un jeu à un seul mode hors ligne (ex. Snake) : le bouton mène directement à sa page. Sinon la carte se retourne. #}
+  {% set direct = it.modes|length == 1 and it.modes[0].id != 'online' %}
+  <div class="gh-g{% if it.status == 'locked' %} is-locked{% endif %}" data-flip="{{ 0 if direct or it.status == 'locked' else 1 }}">
+    <div class="gh-g-in">
+      <section class="gh-face gh-front">
+        <span class="tile-ico">{{ game.icon }}</span>
+        <span class="tile-name">{{ game.name(lang) }}{% if not game.published %} <span class="badge">{{ t('games.draft') }}</span>{% endif %}</span>
+        <span class="gh-chips">{% for m in it.modes %}<span class="badge">{{ t('games.mode_short_' ~ m.id) }}</span>{% endfor %}</span>
+        <span class="tile-desc gh-grow">{{ game.description(lang) }}</span>
+        {% if it.status == 'locked' %}
+        <span class="gh-lk">🔒 {{ t('games.lock_user') if it.lock == 'user' else t('games.lock_role', role=t('roles.' ~ it.lock)) }}</span>
+        {% elif direct %}
+        <a class="btn gh-cta" href="{{ url_for('game_page', gid=game.id) }}">{{ t('games.play') }}</a>
+        {% else %}
+        <button type="button" class="btn gh-cta" data-act="open">{{ t('games.play') }}</button>
+        {% endif %}
+      </section>
+      {% if not direct and it.status != 'locked' %}
+      <section class="gh-face gh-back" aria-label="{{ t('games.choose_mode') }}">
+        <span class="tile-name">{{ game.icon }} {{ game.name(lang) }}</span>
+        <span class="muted">{{ t('games.choose_mode') }}</span>
+        <div class="gh-modes gh-grow">
+        {% for m in it.modes %}
+          {% if m.status == 'open' %}
+          <a class="gh-mode" data-tab="{{ game.id }}-{{ m.id }}" href="{{ url_for('game_page', gid=game.id) if m.id == 'online' else url_for('play', gid=game.id, mode=m.id) }}">
+            <span class="gh-mode-ico">{{ {'solo': '🎯', 'bot': '🤖', 'local': '👥', 'online': '🌐'}[m.id] }}</span>
+            <span class="gh-mode-txt"><strong>{{ t('games.mode_' ~ m.id) }}</strong>
+              <small class="muted">{% if m.id == 'online' %}{{ t('games.rooms_open', n=it.rooms) }}{% else %}{{ t('games.mode_hint_' ~ m.id) }}{% endif %}</small></span>
+          </a>
+          {% else %}
+          <span class="gh-mode gh-mode-lock" aria-disabled="true">
+            <span class="gh-mode-ico">🔒</span>
+            <span class="gh-mode-txt"><strong>{{ t('games.mode_' ~ m.id) }}</strong>
+              <small class="muted">{{ t('games.lock_user') if m.role == 'user' else t('games.lock_role', role=t('roles.' ~ m.role)) }}</small></span>
+          </span>
+          {% endif %}
+        {% endfor %}
+        </div>
+        <button type="button" class="btn ghost gh-cta" data-act="close">← {{ t('games.back_card') }}</button>
+      </section>
+      {% endif %}
+    </div>
+  </div>
 {% endfor %}
 </div>
+<script type="application/json" id="gh-cfg">{{ cfg|tojson }}</script>
+</div>
 {% endblock %}
+{% block scripts %}<script src="{{ asset('hub.js') }}"></script>{% endblock %}

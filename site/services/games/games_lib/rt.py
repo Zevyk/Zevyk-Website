@@ -70,7 +70,7 @@ class Conn:
 
 def _can_play(user, game):
     manager = user.at_least(_svc.perms.get("games.manage", "admin"))
-    return catalog.status(game, user, manager) == "open"
+    return catalog.status(game, user, manager, "online") == "open"
 
 
 async def _recv(reader, conn):
@@ -126,7 +126,7 @@ async def _session(reader, conn, sid, sess):
         hello = {}
     game = catalog.get(hello.get("game") if isinstance(hello, dict) else None)
     code = str(hello.get("room") or "").upper() if isinstance(hello, dict) else ""
-    if not game or game.type != "multi" or not _can_play(sess.user, game):
+    if not game or not game.online or not _can_play(sess.user, game):
         return conn._close(4403)
     uid = sess.user.id
     try:

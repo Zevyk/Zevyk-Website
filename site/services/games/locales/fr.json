@@ -27,7 +27,7 @@
  "moderation": "Modération",
  "moderation_hint": "Visible uniquement par les modérateurs et par l'hôte.",
  "admin_title": "Réglages des jeux",
- "admin_sub": "Rôle minimum et publication de chaque jeu.",
+ "admin_sub": "Rôle minimum de chaque mode et publication de chaque jeu.",
  "rescan": "Recharger les jeux",
  "col_game": "Jeu",
  "col_type": "Type",
@@ -54,7 +54,7 @@
   "im_ready": "Je suis prêt",
   "cancel_ready": "Pas prêt finalement",
   "start": "Lancer la partie",
-  "open_game": "Ouvrir la fenêtre de jeu",
+  "open_game": "Ouvrir l'onglet de jeu",
   "leave": "Quitter le salon",
   "kick": "Expulser",
   "close_room": "Fermer le salon",
@@ -97,5 +97,19 @@
   "banned": "Accès refusé."
  },
  "private_room": "Salon privé",
- "private_hint": "Un salon privé n'apparaît pas dans la liste : on le rejoint avec son code."
+ "private_hint": "Un salon privé n'apparaît pas dans la liste : on le rejoint avec son code.",
+ "mode_solo": "Solo",
+ "mode_bot": "Contre le bot",
+ "mode_local": "Local",
+ "mode_online": "En ligne",
+ "mode_short_solo": "Solo",
+ "mode_short_bot": "Bot",
+ "mode_short_local": "Local",
+ "mode_short_online": "En ligne",
+ "mode_hint_solo": "Seul, dans un nouvel onglet",
+ "mode_hint_bot": "Seul contre l'ordinateur",
+ "mode_hint_local": "À deux sur le même écran",
+ "choose_mode": "Choisis un mode",
+ "back_card": "Retour",
+ "col_modes": "Modes et rôle minimum"
 }

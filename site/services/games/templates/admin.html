@@ -8,16 +8,21 @@
   <button type="button" class="btn ghost" id="a-rescan">{{ t('games.rescan') }}</button>
 </div>
 <div class="gh-card">
-  <div class="gh-table gh-th"><span>{{ t('games.col_game') }}</span><span>{{ t('games.col_type') }}</span><span>{{ t('games.col_access') }}</span><span>{{ t('games.col_status') }}</span><span>{{ t('games.col_rooms') }}</span></div>
+  <div class="gh-table gh-th"><span>{{ t('games.col_game') }}</span><span>{{ t('games.col_modes') }}</span><span>{{ t('games.col_status') }}</span><span>{{ t('games.col_rooms') }}</span></div>
   {% for game in games %}
   <div class="gh-table" data-gid="{{ game.id }}">
     <span>{{ game.icon }} {{ game.name(lang) }}</span>
-    <span>{{ t('games.type_' ~ game.type) }}</span>
-    <select class="a-access" aria-label="{{ t('games.col_access') }} : {{ game.name(lang) }}">
-      {% for r in roles %}<option value="{{ r }}"{% if r == game.access %} selected{% endif %}>{{ t('roles.' ~ r) }}</option>{% endfor %}
-    </select>
+    <span class="gh-amodes">
+      {% for m in game.modes %}
+      <label class="gh-amode"><span>{{ t('games.mode_short_' ~ m) }}</span>
+        <select class="a-access" data-mode="{{ m }}" aria-label="{{ t('games.col_access') }} : {{ game.name(lang) }} · {{ t('games.mode_short_' ~ m) }}">
+          {% for r in roles %}<option value="{{ r }}"{% if r == game.access_of(m) %} selected{% endif %}>{{ t('roles.' ~ r) }}</option>{% endfor %}
+        </select>
+      </label>
+      {% endfor %}
+    </span>
     <label><input type="checkbox" class="a-pub"{% if game.published %} checked{% endif %}> {{ t('games.published') }}</label>
-    <span>{{ rooms.count(game.id, true) if game.type == 'multi' else '–' }}</span>
+    <span>{{ rooms.count(game.id, true) if game.online else '–' }}</span>
   </div>
   {% endfor %}
   <p class="muted" id="a-saved" hidden>{{ t('games.js.saved') }}</p>

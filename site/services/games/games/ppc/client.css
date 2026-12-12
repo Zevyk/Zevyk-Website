@@ -3,3 +3,5 @@
 .ppc-pick button { font-size: 2.2rem; width: 5.5rem; height: 5.5rem; background: var(--bg-card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
 .ppc-pick button:hover:not(:disabled) { border-color: var(--primary); }
 .ppc-pick button:disabled { opacity: .5; cursor: default; }
+.ppc .btn { margin-top: .25rem; }
+.ppc [hidden] { display: none !important; }

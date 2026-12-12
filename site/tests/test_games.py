@@ -76,7 +76,7 @@ def post(c, url, data=None):
 
 # ── Catalogue et nginx ──────────────────────────────────────────────────
 check("catalogue sans erreur", catalog.errors() == {})
-check("jeux découverts (le gabarit _template est ignoré)", [g.id for g in catalog.all_games()] == ["snake", "morpion-ia", "morpion", "ppc"])
+check("jeux découverts (le gabarit _template est ignoré)", [g.id for g in catalog.all_games()] == ["snake", "morpion", "ppc"])
 conf = nginx.render(registry.services(), run_dir=os.path.join(tmp, "run"))
 m = re.search(r'location ~ "\^/s/\(\?<sid>[^"]+\)/games/ws\$" \{(.*?)\n        \}', conf, re.S)
 check("nginx : location WebSocket présente", bool(m))
@@ -89,22 +89,28 @@ check("nginx : Upgrade transmis", "proxy_set_header Upgrade $http_upgrade;" in c
 r = G.get("/")
 body = r.get_data(as_text=True)
 check("invité : hub accessible", r.status_code == 200)
-check("invité : jeux ouverts cliquables", "/game/snake" in body and "/game/morpion" in body and "/game/morpion-ia" in body)
-check("invité : morpion solo jouable (fenêtre + fichiers)", G.get("/play/morpion-ia").status_code == 200
-      and G.get("/files/morpion-ia/client.js").status_code == 200)
-check("invité : jeu réservé aux comptes verrouillé (pas de lien)", "/game/ppc" not in body and "Crée un compte pour jouer" in body)
+check("invité : jeux ouverts cliquables (une seule carte par jeu, modes sur la face arrière)", "/game/snake" in body and "/game/morpion" in body
+      and "/play/morpion?mode=bot" in body and "/play/morpion?mode=local" in body and "morpion-ia" not in body)
+check("invité : morpion contre le bot et en local jouables (onglet + fichiers)", G.get("/play/morpion?mode=bot").status_code == 200
+      and G.get("/play/morpion?mode=local").status_code == 200 and G.get("/files/morpion/client_bot.js").status_code == 200
+      and "client_local.js" in G.get("/play/morpion?mode=local").get_data(as_text=True))
+check("invité : mode inconnu ou sans précision : 404", G.get("/play/morpion").status_code == 404 and G.get("/play/morpion?mode=zzz").status_code == 404
+      and G.get("/play/morpion?mode=online").status_code == 404 and G.get("/play/snake?mode=bot").status_code == 404)
+check("invité : PPC : bot et local ouverts, en ligne verrouillé (pas de lien vers les salons)", "/play/ppc?mode=bot" in body and "/game/ppc" not in body
+      and "Crée un compte pour jouer" in body)
 check("CSP : wss autorisé pour le service", "wss://localhost" in r.headers["Content-Security-Policy"])
 check("invité : page du jeu ouvert", G.get("/game/snake").status_code == 200)
 check("invité : jeu verrouillé refusé (403)", G.get("/game/ppc").status_code == 403)
-check("invité : fichiers du jeu verrouillé refusés", G.get("/files/ppc/client.js").status_code == 403)
+check("invité : salons PPC refusés (403) mais bot et local jouables", G.get("/play/ppc/ABCD").status_code == 403 and G.get("/play/ppc?mode=bot").status_code == 200
+      and G.get("/play/ppc?mode=local").status_code == 200 and post(G, "/api/rooms", {"game": "ppc"}).status_code == 403)
 check("invité : fichiers d'un jeu ouvert servis", G.get("/files/snake/client.js").status_code == 200)
 check("server.py jamais servi", A.get("/files/morpion/server.py").status_code == 404)
 check("pas d'évasion de dossier", "class Game" not in A.get("/files/snake/..%2fmorpion%2fserver.py").get_data(as_text=True))
 check("jeu inconnu : 404", A.get("/game/nope").status_code == 404)
 check("utilisateur : jeu « compte » ouvert", A.get("/game/ppc").status_code == 200 and "/game/ppc" in A.get("/").get_data(as_text=True))
-check("fenêtre de jeu solo", A.get("/play/snake").status_code == 200)
-check("fenêtre solo avec code : 404", A.get("/play/snake/ABCD").status_code == 404)
-check("fenêtre multi sans salon : 404", A.get("/play/morpion").status_code == 404)
+check("onglet de jeu solo", A.get("/play/snake").status_code == 200 and A.get("/play/snake?mode=solo").status_code == 200)
+check("onglet solo avec code : 404", A.get("/play/snake/ABCD").status_code == 404)
+check("mode en ligne sans salon : 404", A.get("/play/morpion?mode=online").status_code == 404)
 
 # ── Réglages admin ──────────────────────────────────────────────────────
 check("réglages : page réservée admin", ADM.get("/admin").status_code == 200 and M.get("/admin").status_code == 403
@@ -117,12 +123,16 @@ check("réglages : valeur invalide refusée", post(ADM, "/api/admin/games/ppc", 
 check("réglages : rôle minimum VIP", post(ADM, "/api/admin/games/ppc", {"access": "vip"}).status_code == 200)
 check("VIP : accès ; utilisateur : verrouillé", V.get("/game/ppc").status_code == 200 and A.get("/game/ppc").status_code == 403)
 check("utilisateur : tuile verrouillée « Réservé : VIP »", "Réservé : VIP" in A.get("/").get_data(as_text=True))
-check("réglage conservé sur disque", json.load(open(os.path.join(tmp, "data", "games", "settings.json")))["ppc"]["access"] == "vip")
+check("réglage conservé sur disque (un rôle par mode)", json.load(open(os.path.join(tmp, "data", "games", "settings.json")))["ppc"]["access"] == {"bot": "vip", "local": "vip", "online": "vip"})
+check("réglage d'un seul mode", post(ADM, "/api/admin/games/ppc", {"access": {"bot": "guest"}}).status_code == 200 and catalog.get("ppc").access_of("bot") == "guest"
+      and catalog.get("ppc").access_of("online") == "vip" and post(ADM, "/api/admin/games/ppc", {"access": {"nope": "guest"}}).status_code == 400
+      and post(ADM, "/api/admin/games/ppc", {"access": {"bot": "roi"}}).status_code == 400)
+post(ADM, "/api/admin/games/ppc", {"access": "vip"})
 check("brouillon : publié = faux", post(ADM, "/api/admin/games/ppc", {"published": False}).status_code == 200)
 check("brouillon : invisible et 404 pour un VIP", V.get("/game/ppc").status_code == 404 and "/game/ppc" not in V.get("/").get_data(as_text=True))
 check("brouillon : l'admin le voit et le teste", ADM.get("/game/ppc").status_code == 200 and "Brouillon" in ADM.get("/").get_data(as_text=True))
 catalog.load()
-check("rechargement : réglages relus", catalog.get("ppc").access == "vip" and not catalog.get("ppc").published)
+check("rechargement : réglages relus", catalog.get("ppc").access_of("online") == "vip" and not catalog.get("ppc").published)
 post(ADM, "/api/admin/games/ppc", {"access": "user", "published": True})
 check("rescan admin", post(ADM, "/api/admin/rescan").status_code == 200 and post(A, "/api/admin/rescan").status_code == 403)
 
