@@ -39,6 +39,7 @@
 {% if game.scores %}
 <div class="gh-card">
   <h2>{{ t('games.leaderboard') }}</h2>
+  <div id="g-board">
   {% for row in board %}
   <div class="gh-row">
     <span>{{ loop.index }}. {{ row.pseudo }}{% if row.guest %} <span class="badge">{{ t('roles.guest') }}</span>{% endif %}</span>
@@ -46,6 +47,7 @@
     {% if can_mod %}<button type="button" class="btn ghost g-del" data-uid="{{ row.uid }}" aria-label="{{ t('games.del_score') }}">✕</button>{% endif %}</span>
   </div>
   {% else %}<p class="muted">{{ t('games.no_scores') }}</p>{% endfor %}
+  </div>
 </div>
 {% endif %}
 <script type="application/json" id="gh-cfg">{{ cfg|tojson }}</script>

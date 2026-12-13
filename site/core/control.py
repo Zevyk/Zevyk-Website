@@ -57,8 +57,10 @@ def port_open(port, timeout=0.15):
 class Unit:
     """Un serveur HTTP local : une application WSGI, un port, un thread."""
 
-    def __init__(self, uid, app, port, kind="service", stoppable=True):
+    def __init__(self, uid, app, port, kind="service", stoppable=True, rebuild=None):
         self.id, self.app, self.port, self.kind, self.stoppable = uid, app, port, kind, stoppable
+        self.rebuild = rebuild          # fonction() -> nouvelle application, qui relit le code du service sur le disque
+        self._stale = False             # vrai après un arrêt : le prochain démarrage recharge le code
         self.server = None
         self.thread = None
         self.desired = False
@@ -68,11 +70,26 @@ class Unit:
     def alive(self):
         return bool(self.thread and self.thread.is_alive())
 
+    def _reload(self):
+        """Recharge le code du service (python, modèles, textes) depuis le disque. Si le nouveau code est cassé,
+        l'ancienne application repart quand même (le service ne tombe pas à cause d'une faute de frappe) et l'erreur est notée."""
+        self._stale = False
+        try:
+            self.app = self.rebuild()
+            log.info("« %s » : code rechargé depuis le disque", self.id)
+            return ""
+        except Exception as e:                          # noqa: BLE001
+            log.exception("« %s » : rechargement impossible, l'ancienne version repart", self.id)
+            return "rechargement impossible : " + (str(e) or e.__class__.__name__)
+
     def start(self):
+        reload_error = ""
         with _lock:
             if self.alive():
                 self.desired = True
                 return
+            if self._stale and self.rebuild:
+                reload_error = self._reload()
             try:
                 self.server = make_server(self.app, self.port)
             except OSError as e:
@@ -83,6 +100,8 @@ class Unit:
             self.thread = threading.Thread(target=self._run, args=(run,), daemon=True, name=self.id)
             self.desired, self.since, self.error = True, time.time(), ""
             self.thread.start()
+            if reload_error:
+                self.error = reload_error
         log.info("« %s » démarré sur 127.0.0.1:%d", self.id, self.port)
 
     def _run(self, run):
@@ -110,6 +129,7 @@ class Unit:
                 log.warning("« %s » : le thread ne s'est pas arrêté dans les temps", self.id)
             else:
                 self.thread, self.since = None, None
+            self._stale = True
         log.info("« %s » arrêté", self.id)
 
     def restart(self):
@@ -132,8 +152,8 @@ class Unit:
         return "running" if self.alive() and port_open(self.port) else "crashed"
 
 
-def add(uid, app, port, kind="service", stoppable=True, start=True):
-    unit = Unit(uid, app, port, kind, stoppable)
+def add(uid, app, port, kind="service", stoppable=True, start=True, rebuild=None):
+    unit = Unit(uid, app, port, kind, stoppable, rebuild)
     with _lock:
         _units[uid] = unit
     if start:

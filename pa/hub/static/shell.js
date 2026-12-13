@@ -110,6 +110,25 @@
 
   check().then(openSession).then(load).catch(function (e) { fail((e && e.why) || "check"); });
 
+  // Réglages d'animation de CET appareil (désactivé, forcé, résultat du test de fluidité…). Le serveur maison change
+  // d'adresse (trycloudflare) à chaque redémarrage : son localStorage repartirait de zéro. On les range donc ici,
+  // sur l'adresse fixe de PythonAnywhere, et l'iframe les demande / les modifie par messages.
+  var FX_KEYS = { off: 1, force: 1, slow: 1, t: 1, notified: 1, fps: 1 };
+  function fxRead() {
+    var d = {};
+    Object.keys(FX_KEYS).forEach(function (k) {
+      try { var v = localStorage.getItem("fx." + k); if (v !== null) { d[k] = v; } } catch (e) { /* ignore */ }
+    });
+    return d;
+  }
+  function fxWrite(key, value) {
+    if (typeof key !== "string" || !Object.prototype.hasOwnProperty.call(FX_KEYS, key)) { return; }
+    try {
+      if (value === null) { localStorage.removeItem("fx." + key); }
+      else if (typeof value === "string" && value.length <= 20) { localStorage.setItem("fx." + key, value); }
+    } catch (e) { /* ignore */ }
+  }
+
   // Le serveur maison parle à la coque (messages venant de SON iframe et de SON origine uniquement).
   window.addEventListener("message", function (e) {
     if (!origin || e.origin !== origin || !frame || e.source !== frame.contentWindow) { return; }
@@ -119,6 +138,8 @@
       case "pa:alive": lastAlive = Date.now(); break;
       case "pa:expired": location.reload(); break;
       case "pa:account": location.href = "/account"; break;
+      case "pa:fx-get": frame.contentWindow.postMessage({ type: "pa:fx", data: fxRead() }, origin); break;
+      case "pa:fx-set": fxWrite(e.data.key, e.data.value); break;
       case "pa:logout":
         // Un vrai compte se déconnecte, puis l'accueil rouvre tout seul une session invité.
         var back = function () { location.href = "/"; };

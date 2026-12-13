@@ -102,6 +102,7 @@ def public_user(row):
         "is_guest": row["role"] == "guest",
         "lang": row["lang"],
         "theme": row["theme"],
+        "fx": row["fx"] if "fx" in row.keys() else None,
         "banned": banned,
         "ban_reason": row["ban_reason"] if banned else "",
         "ban_until": row["ban_until"] if banned else None,
@@ -359,6 +360,17 @@ def finish_email_change(uid, new_email, code):
 def set_lang(uid, lang):
     if i18n.is_valid(lang):
         db.run("UPDATE users SET lang=? WHERE id=?", (lang, uid))
+
+
+FX_MODES = ("auto", "on", "off")
+
+
+def set_fx(uid, mode):
+    """Animations de fond du compte (invités compris) : auto | on | off. « auto » est écrit explicitement :
+    NULL veut dire « jamais réglé » (le serveur maison reprend alors son ancien réglage local, s'il y en a un)."""
+    if mode not in FX_MODES:
+        raise AccountError("err.generic")
+    db.run("UPDATE users SET fx=? WHERE id=?", (mode, uid))
 
 
 def set_theme(uid, theme):

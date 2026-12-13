@@ -4,6 +4,7 @@
     client.js   le jeu côté navigateur (obligatoire) ; client_<mode>.js pour un mode qui a son propre client ;
                 client.css et autres fichiers (images, sons) en option
     server.py   les règles côté serveur (mode « online » uniquement) : class Game, voir README.md
+    api.py      partie serveur d'un jeu hors ligne (réponse secrète, images téléchargées...) : handle() et media(), voir README.md
 Les dossiers dont le nom commence par « _ » ou « . » sont ignorés. Un jeu cassé est ignoré (et signalé dans les
 réglages admin) sans empêcher les autres de fonctionner."""
 import importlib.util
@@ -60,6 +61,7 @@ class Game:
         self.names, self.descriptions = dict(raw.get("name") or {}), dict(raw.get("description") or {})
         self.icon, self.order = str(raw.get("icon", "🎲"))[:8], int(raw.get("order", 100))
         self.scores, self.max_score = bool(raw.get("scores", False)), int(raw.get("max_score", 1000000))
+        self.server_scores = bool(raw.get("server_scores", False))      # le score vient de api.py (ctx.submit_score) : le client ne peut pas en envoyer
         players = raw.get("players") or {}
         self.min_players = int(players.get("min", 2)) if self.online else 1
         self.max_players = int(players.get("max", self.min_players)) if self.online else 1
@@ -68,6 +70,14 @@ class Game:
         for m in self.modes:
             if not os.path.isfile(os.path.join(folder, self.client_js(m))):
                 raise ValueError(f"{self.client_js(m)} manquant (mode {m})")
+        self.api = None
+        api_file = os.path.join(folder, "api.py")
+        if os.path.isfile(api_file):
+            spec = importlib.util.spec_from_file_location(f"hubapi_{self.id}", api_file)
+            self.api = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(self.api)
+            if not callable(getattr(self.api, "handle", None)):
+                raise ValueError("api.py doit définir handle(ctx, action, data)")
         self.module = None
         if self.online:
             server = os.path.join(folder, "server.py")

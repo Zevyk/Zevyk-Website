@@ -288,30 +288,38 @@ check("invité : choix de thème ignoré", pa_acc.get_user(guest_id)["theme"] is
 gh = call("accueil", guest).get_data(as_text=True)
 check("invité : thème par défaut appliqué, sans sélecteur",
       themes.default()["vars"]["--bg"] in gh and 'name="theme"' not in gh)
-check("invité : menu du pseudo avec la langue seulement", 'id="usermenu"' in gh and 'name="lang"' in gh and 'id="fx-device"' not in gh)
+check("invité : menu du pseudo avec la langue (et les animations seulement si son thème en a)", 'id="usermenu"' in gh and 'name="lang"' in gh
+      and ('id="fx-device"' in gh) == ('name="fx"' in gh))
 
-# ── Animations de fond : réglage auto / forcées / désactivées (par compte) ──
+# ── Animations de fond : réglage auto / forcées / désactivées (sur le compte PA) ──
 from core import fxprefs
-check("fx : auto par défaut", fxprefs.get(vip_id) == "auto")
+def fxof(uid):
+    return pa_acc.get_user(uid)["fx"]
+check("fx : jamais réglé sur PA au départ", fxof(vip_id) is None)
 html = call("accueil", vip).get_data(as_text=True)      # le vip a un thème saisonnier avec fond (voir plus haut)
-check("fx auto : couches + script de test + sélecteur", '<i></i>' in html and "fx.js" in html and 'name="fx"' in html)
+check("fx auto : couches + stockage + script de test + sélecteur",
+      '<i></i>' in html and "fxstore.js" in html and "fx.js" in html and 'name="fx"' in html)
 check("menu du pseudo : déroulant avec flèche, réglages dedans, bouton de l'appareil",
       'id="usermenu"' in html and 'class="chev"' in html and 'id="fx-device"' in html and "usermenu.js" in html
       and html.index('id="usermenu"') < html.index('name="theme"') < html.index('name="lang"') < html.index('class="side-links"'))
 call("accueil", vip, "POST", "/_core/prefs", data={"fx": "on"}, headers=csrf(vip))
 html = call("accueil", vip).get_data(as_text=True)
-check("fx forcées : couches, données « on » (le script ne teste pas)", fxprefs.get(vip_id) == "on" and '<i></i>' in html
+check("fx forcées : couches, données « on » (le script ne teste pas)", fxof(vip_id) == "on" and '<i></i>' in html
       and 'data-mode="on"' in html)
 call("accueil", vip, "POST", "/_core/prefs", data={"fx": "off"}, headers=csrf(vip))
 html = call("accueil", vip).get_data(as_text=True)
-check("fx désactivées : plus de particules, ni script", fxprefs.get(vip_id) == "off" and '<i></i>' not in html
+check("fx désactivées : plus de particules, ni script", fxof(vip_id) == "off" and '<i></i>' not in html
       and "fx.js" not in html)
 call("accueil", vip, "POST", "/_core/prefs", data={"fx": "nimporte"}, headers=csrf(vip))
-check("fx : valeur inconnue ignorée", fxprefs.get(vip_id) == "off")
+check("fx : valeur inconnue ignorée", fxof(vip_id) == "off")
 call("accueil", vip, "POST", "/_core/prefs", data={"fx": "auto"}, headers=csrf(vip))
-check("fx : retour à auto", fxprefs.get(vip_id) == "auto")
+check("fx : retour à auto (écrit explicitement)", fxof(vip_id) == "auto")
 call("accueil", guest, "POST", "/_core/prefs", data={"fx": "off"}, headers=csrf(guest))
-check("fx : un invité ne peut pas le changer", fxprefs.get(guest_id) == "auto")
+check("fx : un invité peut désactiver les animations", fxof(guest_id) == "off")
+call("accueil", guest, "POST", "/_core/prefs", data={"fx": "nimporte"}, headers=csrf(guest))
+check("fx : invité, valeur inconnue ignorée", fxof(guest_id) == "off")
+call("accueil", guest, "POST", "/_core/prefs", data={"fx": "auto"}, headers=csrf(guest))
+check("fx : l'invité peut revenir à auto", fxof(guest_id) == "auto")
 
 # ── Ban et rôle : propagation depuis PA ──
 admin_token = sessions.get(adm).token

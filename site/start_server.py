@@ -27,8 +27,35 @@ state = control.state          # partagé avec le moniteur (état du tunnel, typ
 _children = []
 
 
-def _serve(app, port, name, kind="service", stoppable=True):
-    control.add(name, app, port, kind=kind, stoppable=stoppable)
+def _serve(app, port, name, kind="service", stoppable=True, rebuild=None):
+    control.add(name, app, port, kind=kind, stoppable=stoppable, rebuild=rebuild)
+
+
+def _start_realtime(svc):
+    starter = getattr(svc.module, "start_realtime", None)
+    if svc.ws_port and callable(starter):
+        try:
+            starter(svc)
+        except Exception:                                 # noqa: BLE001
+            log.exception("« %s » : le serveur temps réel n'a pas démarré", svc.id)
+
+
+def _reload_service(svc):
+    """Appelé à chaque (re)démarrage d'un service depuis le moniteur ou la page de secours : le code est relu sur le disque
+    (app.py, bibliothèques du service, modèles, textes), puis l'application et le temps réel sont refaits. En cas d'erreur,
+    l'ancien code est remis en place (et l'erreur remonte : le service repart avec son ancienne version)."""
+    old_module = svc.module
+    saved = registry.unload(svc)
+    try:
+        registry.reload_module(svc)
+        app = web.create_app(svc)
+    except BaseException:
+        sys.modules.update(saved)
+        svc.module = old_module
+        _start_realtime(svc)
+        raise
+    _start_realtime(svc)
+    return app
 
 
 def _start_front(services, force_proxy):
@@ -123,13 +150,8 @@ def main():
     state["front_port"], state["tunnel_enabled"] = config.NGINX_PORT, not args.no_tunnel
     _serve(gateway.create_app(), config.GATEWAY_PORT, "gateway", kind="infra", stoppable=False)
     for svc in services:
-        _serve(web.create_app(svc), svc.port, svc.id)
-        starter = getattr(svc.module, "start_realtime", None)
-        if svc.ws_port and callable(starter):
-            try:
-                starter(svc)
-            except Exception:                                 # noqa: BLE001
-                log.exception("« %s » : le serveur temps réel n'a pas démarré", svc.id)
+        _serve(web.create_app(svc), svc.port, svc.id, rebuild=lambda s=svc: _reload_service(s))
+        _start_realtime(svc)
     _start_front(services, args.proxy)
     if args.no_tunnel:
         log.info("Prêt en local : ouvre une session avec le code d'entrée de la coque, ou teste http://127.0.0.1:%d/_pa/health", config.NGINX_PORT)

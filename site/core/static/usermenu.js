@@ -8,12 +8,12 @@
     });
   }
 
-  // Animations de fond : activer / désactiver pour CET appareil seulement (rangé dans le navigateur, pas sur le compte).
+  // Animations de fond : activer / désactiver pour CET appareil seulement. Rangé dans la coque PythonAnywhere
+  // (voir fxstore.js), donc conservé quand le serveur maison change d'adresse.
   var btn = document.getElementById("fx-device");
-  if (!btn) { return; }
-  function get(k) { try { return localStorage.getItem("fx." + k); } catch (e) { return null; } }
-  function set(k, v) { try { localStorage.setItem("fx." + k, v); } catch (e) {} }
-  function del(k) { try { localStorage.removeItem("fx." + k); } catch (e) {} }
+  var store = window.fxStore;
+  if (!btn || !store) { return; }
+  function get(k) { return store.get(k); }
 
   // coupé : choix de l'utilisateur, ou coupé tout seul par le test de fluidité (sauf s'il a forcé l'animation)
   function disabled() { return get("off") === "1" || (get("force") !== "1" && get("slow") === "1"); }
@@ -25,13 +25,13 @@
   btn.addEventListener("click", function () {
     var fx = document.querySelector(".fx");
     if (disabled()) {
-      del("off"); set("force", "1");                      // activer = aussi quand le test l'avait jugé trop lent
+      store.del("off"); store.set("force", "1");        // activer = aussi quand le test l'avait jugé trop lent
       if (fx) { fx.classList.remove("fx-still"); fx.classList.add("fx-ready"); }
     } else {
-      set("off", "1"); del("force");
+      store.set("off", "1"); store.del("force");
       if (fx) { fx.classList.add("fx-still"); }
     }
     paint();
   });
-  paint();
+  store.ready(paint);
 })();

@@ -71,13 +71,40 @@
     $("g-play").addEventListener("click", function () { openGame(cfg.base + "/play/" + cfg.game + "?mode=solo", "solo"); });
     scoreButtons();
   }
+  // Classement : relu à l'arrivée, au retour sur l'onglet / la page (bouton « précédent » compris) et toutes les 10 s tant que la page est visible.
   function scoreButtons() {
-    Array.prototype.forEach.call(document.querySelectorAll(".g-del"), function (b) {
-      b.addEventListener("click", function () {
-        if (!confirm(T.confirm_del)) { return; }
-        api("POST", "/api/scores/" + cfg.game + "/delete", { uid: parseInt(b.dataset.uid, 10) }).then(function () { location.reload(); }, fail);
+    var box = $("g-board");
+    if (!box || !cfg.scores) { return; }
+    var busy = false;
+    function render(rows) {
+      box.textContent = "";
+      if (!rows.length) { box.appendChild(el("p", "muted", T.no_scores)); return; }
+      rows.forEach(function (r, i) {
+        var row = el("div", "gh-row"), left = el("span", "", (i + 1) + ". " + r.pseudo), right = el("span", "");
+        if (r.guest) { left.appendChild(document.createTextNode(" ")); left.appendChild(el("span", "badge", cfg.roles.guest)); }
+        right.appendChild(el("strong", "", String(r.score)));
+        if (cfg.scores_mod) {
+          var d = button("btn ghost g-del", "✕", function () {
+            if (!confirm(T.confirm_del)) { return; }
+            api("POST", "/api/scores/" + cfg.game + "/delete", { uid: r.uid }).then(refresh, fail);
+          });
+          d.setAttribute("aria-label", T.del_score);
+          right.appendChild(document.createTextNode(" "));
+          right.appendChild(d);
+        }
+        row.appendChild(left); row.appendChild(right); box.appendChild(row);
       });
-    });
+    }
+    function refresh() {
+      if (busy) { return; }
+      busy = true;
+      api("GET", "/api/scores/" + cfg.game).then(function (d) { busy = false; render(d.rows || []); }, function () { busy = false; });
+    }
+    window.addEventListener("pageshow", refresh);                       // retour par « précédent » (cache du navigateur)
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) { refresh(); } });
+    setInterval(function () { if (!document.hidden) { refresh(); } }, 10000);
+    refresh();
   }
 
   // ── Liste des salons d'un jeu multijoueur ──────────────────────────

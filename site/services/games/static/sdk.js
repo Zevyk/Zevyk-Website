@@ -8,6 +8,8 @@
    game.on(k, fn)     reçoit un message du serveur (k) ; événements spéciaux : "players", "ended", "restart" (revanche lancée), "closed"
    game.send(k, d)    envoie un message aux règles du jeu (server.py > on_message)
    game.submitScore(n)  jeu solo : envoie un score, rend une promesse {ok, best}
+   game.api(action, d)  appelle l'api.py du jeu (partie serveur d'un jeu hors ligne) ; rend une promesse (le JSON de la réponse)
+   game.base          préfixe des URL du service (pour une image servie par api.py : game.base + url)
    game.mode          "solo" | "bot" | "local" | "online" : le mode dans lequel le jeu est lancé
    game.quit()        ferme l'onglet de jeu */
 (function () {
@@ -38,6 +40,8 @@
       if (ws && ws.readyState === 1) { ws.send(JSON.stringify({ t: "msg", k: k, d: d === undefined ? null : d })); }
     },
     submitScore: function (n) { return post("/api/scores/" + cfg.game, { score: n }); },
+    api: function (action, body) { return post("/api/g/" + cfg.game + "/" + action, body); },
+    base: cfg.base,
     quit: quit
   };
   document.getElementById("gh-quit").addEventListener("click", quit);

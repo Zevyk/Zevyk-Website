@@ -244,7 +244,7 @@ def reset():
 # ── Mon compte ──────────────────────────────────────────────────────────
 
 # Section du compte (menu déroulant) à garder ouverte après chaque action.
-_ACCOUNT_SECTIONS = {"lang": "lang", "pseudo": "pseudo", "password": "password", "email": "email", "email_code": "email",
+_ACCOUNT_SECTIONS = {"lang": "lang", "fx": "fx", "pseudo": "pseudo", "password": "password", "email": "email", "email_code": "email",
                      "email_cancel": "email", "logout_all": "sessions", "delete": "danger"}
 
 
@@ -282,6 +282,9 @@ def account():
                     accounts.set_lang(uid, form.get("lang"))
                     session["lang"] = form.get("lang")
                     return redirect(url_for("web.account"))
+            elif action == "fx":
+                if form.get("fx") in accounts.FX_MODES:
+                    accounts.set_fx(uid, form.get("fx"))
             elif action == "logout_all":
                 accounts.logout_everywhere(uid)
                 login_session(accounts.get_user(uid))

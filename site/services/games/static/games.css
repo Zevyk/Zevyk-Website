@@ -1,4 +1,6 @@
 /* Hub de jeux : tout vient des variables du thème (core.css). */
+/* « hidden » doit toujours gagner : .btn (core.css) force display: inline-block et laissait voir les boutons cachés (ex. la pastille « revanche » vide). */
+[hidden] { display: none !important; }
 .gh-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .gh-head h1, .gh-head p { margin-bottom: .25rem; }
 .gh-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; display: flex; flex-direction: column; gap: .6rem; }
@@ -39,13 +41,14 @@
 .gh-grow { flex: 1; }
 .gh-cta { margin-top: auto; text-align: center; }
 .gh-front .gh-lk { margin-top: auto; }
-.gh-modes { display: flex; flex-direction: column; gap: .5rem; }
-.gh-mode { display: flex; align-items: center; gap: .75rem; padding: .55rem .7rem; color: var(--text); text-decoration: none;
+.gh-modes { display: flex; flex-direction: column; gap: .35rem; }
+.gh-mode { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem .5rem; padding: .35rem .6rem; color: var(--text); text-decoration: none;
   background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
 a.gh-mode:hover, a.gh-mode:focus-visible { border-color: var(--primary); }
 .gh-mode-lock { opacity: .6; border-style: dashed; cursor: default; }
-.gh-mode-ico { font-size: 1.4rem; }
-.gh-mode-txt { display: flex; flex-direction: column; }
+.gh-mode-ico { font-size: 1.1rem; }
+.gh-mode-note { margin-left: auto; font-size: .75rem; }
+.gh-back { gap: .4rem; padding: .7rem .8rem; }
 @media (prefers-reduced-motion: reduce) { .gh-g-in, .gh-back, .gh-front { transition: none !important; } }
 
 /* Onglet de jeu */

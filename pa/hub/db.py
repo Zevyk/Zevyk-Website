@@ -25,6 +25,7 @@ CREATE TABLE {name} (
     ban_until      REAL,
     lang           TEXT,
     theme          TEXT,
+    fx             TEXT,
     terms_version  TEXT,
     terms_at       REAL,
     session_version INTEGER NOT NULL DEFAULT 0,
@@ -166,6 +167,17 @@ def _migrate_ban():
         con.close()
 
 
+def _migrate_fx():
+    """Animations de fond : ajoute la colonne « fx » (auto | on | off, NULL = jamais réglé) aux bases créées avant."""
+    con = sqlite3.connect(PATH, timeout=30)
+    try:
+        if "fx" not in [r[1] for r in con.execute("PRAGMA table_info(users)")]:
+            con.execute("ALTER TABLE users ADD COLUMN fx TEXT")
+        con.commit()
+    finally:
+        con.close()
+
+
 def connect():
     global _ready
     if not _ready:
@@ -178,6 +190,7 @@ def connect():
                 c.close()
                 _migrate_owner()
                 _migrate_ban()
+                _migrate_fx()
                 _ready = True
     con = sqlite3.connect(PATH, timeout=10)
     con.row_factory = sqlite3.Row

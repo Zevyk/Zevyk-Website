@@ -107,8 +107,17 @@ def _sees_all_themes(user):
 
 
 def _fx_mode(user):
-    """Animations de fond du compte : auto | on | off (un invité est toujours en auto)."""
+    """Animations de fond du compte : auto | on | off. Le réglage vit sur le compte PythonAnywhere (invités compris).
+    Compte jamais réglé là-bas : on reprend l'ancien réglage local (data/fx_prefs.json), sinon auto."""
+    if user is None:
+        return "auto"
+    if user.fx in fxprefs.MODES:
+        return user.fx
     return "auto" if _is_guest(user) else fxprefs.get(user.id)
+
+
+def _has_fx(theme):
+    return bool(theme and (theme.get("background") or theme.get("background_image")))
 
 
 def _theme_for(user):
@@ -137,7 +146,7 @@ def _context():
         "csrf_input": lambda: Markup(f'<input type="hidden" name="_csrf" value="{csrf_token()}">'),
         "current_path": request.script_root + request.path,
         "theme_choices": choices,
-        "fx_available": any(th.get("background") or th.get("background_image") for th in choices),
+        "fx_available": any(_has_fx(th) for th in choices) or _has_fx(current),   # un invité : selon le thème appliqué
         "theme_current": current["id"] if current else "",
         "can": can,
         "service_state": service_state,
@@ -226,7 +235,7 @@ def _safe_next(nxt):
 
 @core_bp.post("/prefs")
 def prefs():
-    """Thème et langue : enregistrés sur le compte (PythonAnywhere), donc conservés d'une session à l'autre."""
+    """Thème, langue et animations de fond : enregistrés sur le compte (PythonAnywhere), donc conservés d'une session à l'autre."""
     data = {}
     if "theme" in request.form and not _is_guest(g.user):      # un invité ne choisit pas son thème
         theme = request.form["theme"]
@@ -234,8 +243,8 @@ def prefs():
             data["theme"] = None                  # revenir au thème par défaut
         elif themes.exists(theme, all_seasons=_sees_all_themes(g.user)):
             data["theme"] = theme
-    if "fx" in request.form and not _is_guest(g.user):          # animations de fond : auto | on | off
-        fxprefs.put(g.user.id, request.form["fx"])
+    if request.form.get("fx") in fxprefs.MODES:                 # animations de fond : auto | on | off (invités compris)
+        data["fx"] = request.form["fx"]
     if "lang" in request.form and i18n.is_valid(request.form.get("lang")):
         data["lang"] = request.form["lang"]
     ok = True

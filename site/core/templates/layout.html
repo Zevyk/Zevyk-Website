@@ -23,7 +23,7 @@
     {% block content %}{% endblock %}
   </main>
   <script src="{{ core_asset('core.js') }}"></script>
-  {% if fx_mode != 'off' and (theme_fx or theme_fx_image) %}<script src="{{ core_asset('fx.js') }}"></script>{% endif %}
+  {% if fx_mode != 'off' and (theme_fx or theme_fx_image) %}<script src="{{ core_asset('fxstore.js') }}"></script><script src="{{ core_asset('fx.js') }}"></script>{% endif %}
   <script src="{{ core_asset('usermenu.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>

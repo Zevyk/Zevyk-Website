@@ -38,6 +38,7 @@ games/<id>/
   client_<mode>.js le client d'un autre mode (bot, local, solo), s'il en a un propre   (facultatif)
   client.css       styles du jeu (tous modes), images, sons...                          (facultatif)
   server.py        les règles                                                           (mode « online » uniquement)
+  api.py           partie serveur d'un jeu hors ligne (réponse secrète, images...)      (facultatif, voir plus bas)
 ```
 `game.json` : `id`, `modes`, `published`, `name` / `description` (`{fr, en}`), `icon`, `order`, `scores` + `max_score` (mode solo avec classement),
 `players` (`{min, max}`, mode en ligne).
@@ -75,6 +76,39 @@ class Game:
 # ctx.send("all" | id_joueur, k, données)   ctx.end(scores=None)  # scores : {id_joueur: n} si "scores": true
 ```
 Une erreur dans un jeu est journalisée et n'arrête ni le serveur ni les autres parties.
+
+### Partie serveur d'un jeu hors ligne (`api.py`)
+Pour un jeu qui doit garder un secret (la bonne réponse) ou parler à un service extérieur, `api.py` définit :
+- `handle(ctx, action, data)` : appelé par `POST /api/g/<jeu>/<action>` (le navigateur : `game.api(action, données)`). Rend un `dict` (JSON) ou `(dict, statut)`.
+- `media(ctx, jeton)` *(facultatif)* : appelé par `GET /api/g/<jeu>/media/<jeton>`, rend `(octets, type MIME)` ou `None` (404). Pour servir une image
+  tirée au sort sans jamais l'écrire sur la clé ; le navigateur l'affiche avec `game.base + url`.
+`ctx` : `user` (id, pseudo, is_guest), `lang`, `gid`, `data_dir` (dossier de données du jeu : `data/games/<jeu>/`) et `submit_score(n)` (enregistre le score,
+borné par `max_score`). Le rôle minimum est vérifié avant chaque appel ; une exception dans `api.py` rend 500 `game_error` sans rien casser d'autre.
+Avec `"server_scores": true` dans `game.json`, le navigateur ne peut plus envoyer de score (`/api/scores/<jeu>` refusé) : seul `ctx.submit_score` compte.
+
+## Quel pays ? (`games/geoguesseur/`)
+Une partie = 5 manches. À chaque manche le serveur tire un pays, puis un **monument** de ce pays (Wikidata + Wikimedia Commons). L'image est téléchargée
+**en RAM**, ressert sous un jeton aléatoire (aucun nom de fichier, métadonnées GPS retirées si Pillow est installé) et oubliée à la fin de la partie ou au bout
+de 15 min. Le joueur répond en cliquant un pays sur la carte ou en le cherchant dans la liste. La bonne réponse ne quitte le serveur qu'**après** le choix ;
+l'auteur et la licence de la photo sont affichés à ce moment.
+- **Points d'une manche** (le total n'est jamais affiché comme « sur X ») : *distance* jusqu'à 2 000 (distance entre le monument et le pays choisi, 0 km si c'est le bon ;
+  elle perd 63 % tous les 1 500 km) + *bon continent* 500 + soit *pays frontalier* 1 000, soit *bon pays* 2 000 avec en plus un *bonus de rapidité* de 500 au plus
+  (plein jusqu'à 5 s, nul à 60 s). Le bon pays rapide vaut donc 5 000. Le chrono démarre quand l'image est **affichée** chez le joueur (le navigateur le signale par
+  l'action `ready`, acceptée une fois par manche et au plus 10 s après l'envoi de l'image) : un réseau lent ne le pénalise pas, et le serveur reste seul juge du temps.
+  Les continents viennent de Natural Earth (la Russie compte comme Europe, la Turquie comme Asie) ; les pays frontaliers se déduisent de la géométrie de la carte
+  (frontière terrestre : la France et le Royaume-Uni ne le sont pas). Le barème est en tête de `api.py`. `max_score` de `game.json` (25 000) n'est qu'une borne technique.
+- **Vitesse d'affichage des lieux** : (1) la manche 1 est tirée dès l'écran d'accueil (action `prepare`), avant le clic sur « Commencer » ; (2) la manche suivante est préparée
+  pendant que le joueur réfléchit ; (3) un petit fil d'arrière-plan prépare, un pays toutes les 8 s, la liste de monuments de chaque pays (les grands d'abord) et la garde sur le
+  disque ; (4) dès que 12 pays au moins sont prêts, le tirage les préfère : on n'attend plus Wikidata (`GEO_NO_WARM=1` coupe le fil d'arrière-plan) ; (5) une **réserve de 8 images déjà téléchargées** (~2 Mo de RAM, partagée entre joueurs, remplie en arrière-plan tant que quelqu'un joue puis endormie 30 min
+  après) : le plus souvent, une manche est servie sans aucun téléchargement ; (6) une requête Wikidata
+  trop lente est abandonnée au profit de la suivante, et une panne passagère ne laisse jamais une liste vide en cache.
+  Un monument dont la position tombe hors du pays annoncé par Wikidata est écarté.
+- **Réglages** (facultatifs, dans `site/.env`, relus à chaque partie) : `GEO_CONTACT` (adresse ou URL de contact glissée dans le User-Agent des requêtes à Wikimedia,
+  recommandée par leur règlement), `GEO_COUNTRIES_URL` (autre source de la carte).
+- **Données créées** dans `data/games/geoguesseur/` : `world.json` (carte Natural Earth + continents + pays frontaliers, téléchargée **une fois**, ~1 min sur un Pi ;
+  refaite si sa version change ; on peut y déposer soi-même un `ne_countries.geojson`) et `pools/` (monuments par pays, un petit fichier par pays, refait tous les 90 jours).
+- **Dépendance facultative** : Pillow. Sans lui le jeu marche, mais les images sont servies telles quelles (leurs métadonnées EXIF éventuelles avec).
+- **Tests** : `python tests/test_geoguesseur.py` (sans réseau).
 
 ## Notes techniques
 - Le serveur WebSocket (`games_lib/rt.py`) est un RFC 6455 minimal sans dépendance. nginx lui envoie `/s/<session>/games/ws`

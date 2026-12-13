@@ -16,13 +16,16 @@ JAMAIS dans static/ (servi par nginx sans contrôle de session) mais servis par 
 Un jeu a des modes (solo, bot, local, online), chacun avec son rôle minimum : _find(gid, mode) vérifie celui du mode demandé.
 Les parties tournent dans leur propre onglet (/play/...), les salons s'actualisent par interrogation (HTTP), et le
 WebSocket (games_lib/rt.py) ne sert qu'aux messages en cours de partie."""
+import logging
 import os
 import sys
 import time
 
-from flask import abort, g, jsonify, redirect, render_template, request, send_from_directory, url_for
+import types
 
-from core import auth, i18n
+from flask import Response, abort, g, jsonify, redirect, render_template, request, send_from_directory, url_for
+
+from core import auth, config, i18n
 from core.web import can, csrf_token, require
 
 _here = os.path.dirname(os.path.abspath(__file__))
@@ -33,14 +36,20 @@ from games_lib import catalog, rooms, rt, store  # noqa: E402
 _JS = ("rooms_none", "waiting", "playing", "full", "resume", "view", "host", "ready", "not_ready", "im_ready", "cancel_ready",
        "start", "open_game", "leave", "kick", "close_room", "confirm_close", "room_closed", "back_lobby", "saved",
        "confirm_del", "need_players", "join", "connecting", "reconnecting", "lost", "ended", "closed_4000", "closed_4002",
-       "closed_4403", "closed_4404", "closed_4429", "private", "rematch", "rematch_wait", "rematch_none")
+       "closed_4403", "closed_4404", "closed_4429", "private", "rematch", "rematch_wait", "rematch_none", "no_scores", "del_score")
 _ERR = ("generic", "not_found", "full", "started", "forbidden", "players", "not_ready", "busy", "game_error", "bad_request",
         "http_400", "http_403", "http_404", "session", "banned")
 _last_score = {}
+log = logging.getLogger("games")
 
 
 def start_realtime(svc):
     return rt.start(svc)
+
+
+def stop_realtime(svc):
+    """Appelé par le moniteur avant de recharger le service : libère le port WebSocket."""
+    rt.stop()
 
 
 def _cfg(**extra):
@@ -73,6 +82,13 @@ def _find(gid, mode=None):
     return game
 
 
+def _ctx(game):
+    """Ce que reçoit api.py d'un jeu : l'utilisateur, un dossier de données à lui, et l'envoi du score (vérifié côté serveur)."""
+    user, folder = g.user, os.path.join(config.DATA_DIR, "games", game.id)
+    return types.SimpleNamespace(user=user, lang=g.lang, gid=game.id, data_dir=folder, max_score=game.max_score,
+                                 submit_score=lambda n: store.submit(game.id, user.id, user.pseudo, user.is_guest, n, game.max_score))
+
+
 def _room_error(e):
     return jsonify(error=e.code), e.status
 
@@ -96,7 +112,8 @@ def register(app, svc):
     @app.get("/game/<gid>")
     def game_page(gid):
         game = _find(gid, "online" if catalog.get(gid) and catalog.get(gid).online else None)
-        cfg = _cfg(game=game.id, lobby=request.script_root + request.path, mod=can("rooms.moderate"))
+        cfg = _cfg(game=game.id, lobby=request.script_root + request.path, mod=can("rooms.moderate"),
+                   scores_mod=can("scores.moderate"), scores=game.scores)
         return render_template("game.html", game=game, cfg=cfg, can_create=can("rooms.create"), can_mod=can("scores.moderate"),
                                board=store.top(game.id) if game.scores else [], page="game")
 
@@ -143,6 +160,33 @@ def register(app, svc):
         if os.path.splitext(name)[1].lower() not in catalog.FILE_EXT:
             abort(404)
         return send_from_directory(game.path, name)
+
+    # ── Partie serveur d'un jeu (api.py) ────────────────────────────────
+    @app.post("/api/g/<gid>/<action>")
+    def api_game(gid, action):
+        game = _find(gid)
+        if not game.api:
+            abort(404)
+        try:
+            out = game.api.handle(_ctx(game), action, _body())
+        except Exception:                                           # noqa: BLE001
+            log.exception("api.py du jeu « %s » (action %s)", gid, action)
+            return jsonify(error="game_error"), 500
+        payload, status = out if isinstance(out, tuple) else (out, 200)
+        resp = jsonify(payload)
+        resp.status_code = status
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
+    @app.get("/api/g/<gid>/media/<token>")
+    def api_game_media(gid, token):
+        game = _find(gid)
+        media = getattr(game.api, "media", None) if game.api else None
+        found = media(_ctx(game), token) if media else None
+        if not found:
+            abort(404)
+        data, mime = found
+        return Response(data, mimetype=mime, headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
 
     # ── Salons ─────────────────────────────────────────────────────────
     @app.get("/api/rooms")
@@ -214,7 +258,7 @@ def register(app, svc):
     @app.post("/api/scores/<gid>")
     def api_score(gid):
         game = _find(gid)
-        if "solo" not in game.modes or not game.scores:
+        if "solo" not in game.modes or not game.scores or game.server_scores:
             return jsonify(error="bad_request"), 400
         key, now = (g.user.id, gid), time.time()
         if now - _last_score.get(key, 0) < 2:
@@ -224,6 +268,15 @@ def register(app, svc):
         if best is None:
             return jsonify(error="bad_request"), 400
         return jsonify(ok=True, best=best)
+
+    @app.get("/api/scores/<gid>")
+    def api_scores(gid):
+        """Classement actuel (relu par la fiche du jeu à chaque retour, jamais mis en cache)."""
+        game = _find(gid)
+        rows = store.top(game.id) if game.scores else []
+        resp = jsonify(rows=[{"uid": r["uid"], "pseudo": r["pseudo"], "guest": bool(r.get("guest")), "score": r["score"]} for r in rows])
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
 
     @app.post("/api/scores/<gid>/delete")
     @require("scores.moderate")

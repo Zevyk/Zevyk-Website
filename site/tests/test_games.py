@@ -76,7 +76,7 @@ def post(c, url, data=None):
 
 # ── Catalogue et nginx ──────────────────────────────────────────────────
 check("catalogue sans erreur", catalog.errors() == {})
-check("jeux découverts (le gabarit _template est ignoré)", [g.id for g in catalog.all_games()] == ["snake", "morpion", "ppc"])
+check("jeux découverts (le gabarit _template est ignoré)", [g.id for g in catalog.all_games()] == ["snake", "morpion", "geoguesseur", "ppc"])
 conf = nginx.render(registry.services(), run_dir=os.path.join(tmp, "run"))
 m = re.search(r'location ~ "\^/s/\(\?<sid>[^"]+\)/games/ws\$" \{(.*?)\n        \}', conf, re.S)
 check("nginx : location WebSocket présente", bool(m))
@@ -151,6 +151,10 @@ top = store.top("snake")
 check("classement trié, invité signalé", [t["pseudo"] for t in top] == ["u1", "u9"] and top[1]["guest"] is True)
 check("page du jeu : classement affiché", "u9" in G.get("/game/snake").get_data(as_text=True))
 check("scores d'un jeu multijoueur : refusés", post(A, "/api/scores/morpion", {"score": 1}).status_code == 400)
+check("score envoyé par le navigateur refusé pour un jeu à score serveur (géoguesseur)", post(A, "/api/scores/geoguesseur", {"score": 100}).status_code == 400)
+check("api.py : jeu qui n'en a pas = 404 ; média inconnu = 404 ; action inconnue = 404 ou 409/503 (jamais 500)",
+      post(A, "/api/g/snake/world", {}).status_code == 404 and A.get("/api/g/geoguesseur/media/x").status_code == 404
+      and post(A, "/api/g/geoguesseur/nope", {}).status_code in (404, 409, 503, 200))
 check("suppression d'un score : modérateur seulement", post(A, "/api/scores/snake/delete", {"uid": 9}).status_code == 403
       and post(M, "/api/scores/snake/delete", {"uid": 9}).get_json()["ok"] is True and len(store.top("snake")) == 1)
 

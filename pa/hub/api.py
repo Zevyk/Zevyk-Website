@@ -78,6 +78,11 @@ def prefs():
         accounts.set_theme(g.api_user["id"], data["theme"])
     if "lang" in data:
         accounts.set_lang(g.api_user["id"], data["lang"])
+    if "fx" in data:
+        try:
+            accounts.set_fx(g.api_user["id"], data["fx"])
+        except accounts.AccountError:
+            return _fail("err.generic", 400)
     return jsonify(user=accounts.public_user(accounts.get_user(g.api_user["id"])))
 
 

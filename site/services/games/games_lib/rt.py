@@ -207,6 +207,33 @@ async def _handle(reader, writer):
             pass
 
 
+_box = {}
+
+
+def stop():
+    """Arrête le serveur WebSocket (ferme le port et toutes les connexions) : utilisé quand le moniteur recharge le service."""
+    box = _box.pop("b", None)
+    if not box or "loop" not in box:
+        return
+    loop, server, thread = box["loop"], box["server"], box.get("thread")
+
+    async def shutdown():
+        server.close()
+        tasks = [t for t in asyncio.all_tasks() if t is not asyncio.current_task()]
+        for t in tasks:
+            t.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        loop.stop()
+
+    try:
+        asyncio.run_coroutine_threadsafe(shutdown(), loop)
+    except RuntimeError:
+        return
+    if thread:
+        thread.join(5)
+    log.info("Temps réel des jeux arrêté")
+
+
 def start(svc):
     """Lance le serveur WebSocket dans un thread (boucle asyncio dédiée)."""
     global _svc
@@ -225,10 +252,13 @@ def start(svc):
         box["loop"] = loop
         ready.set()
         loop.run_forever()
+        loop.close()
 
-    threading.Thread(target=run, daemon=True, name="games-ws").start()
+    box["thread"] = threading.Thread(target=run, daemon=True, name="games-ws")
+    box["thread"].start()
     ready.wait(5)
     if "error" in box:
         raise box["error"]
+    _box["b"] = box
     log.info("Temps réel des jeux sur 127.0.0.1:%d", svc.ws_port)
     return box

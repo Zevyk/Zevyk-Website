@@ -16,14 +16,18 @@ par systemd sous d'autres utilisateurs Unix). nginx route /s/<session>/<service>
 `ws_port` (facultatif) = port d'un serveur WebSocket du service : app.py définit alors start_realtime(svc), et nginx y
 envoie /s/<session>/<id>/ws (X-Sid et X-Script-Name comme pour les routes HTTP).
 Les dossiers dont le nom commence par « _ » ou « . » sont ignorés."""
+import importlib
 import importlib.util
 import json
+import logging
 import os
 import re
+import sys
 from dataclasses import dataclass, field
 
 from . import auth, config, i18n
 
+log = logging.getLogger("registry")
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
 _COLOR_RE = re.compile(r"^#[0-9a-fA-F]{3,8}$")
 RESERVED_IDS = {"core", "s", "static", "api"}
@@ -95,6 +99,41 @@ def _text_dict(raw, what):
     return raw
 
 
+def _load_module(sid, folder):
+    spec = importlib.util.spec_from_file_location(f"hub_service_{sid}", os.path.join(folder, "app.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    if not callable(getattr(module, "register", None)):
+        raise RegistryError("app.py doit définir register(app, svc)")
+    return module
+
+
+def unload(svc):
+    """Prépare le rechargement d'un service : arrête son serveur temps réel (stop_realtime(svc), facultatif), puis oublie tous
+    les modules Python chargés depuis son dossier (app.py, ses bibliothèques, ses jeux...). Rend ces modules, pour pouvoir les
+    remettre si le nouveau code est cassé. Les modules de core/ ne sont pas touchés : pour eux, il faut redémarrer le serveur entier."""
+    stopper = getattr(svc.module, "stop_realtime", None)
+    if svc.ws_port and callable(stopper):
+        try:
+            stopper(svc)
+        except Exception:                                        # noqa: BLE001
+            log.exception("« %s » : le serveur temps réel ne s'est pas arrêté proprement", svc.id)
+    folder, saved = os.path.abspath(svc.path) + os.sep, {}
+    for name, mod in list(sys.modules.items()):
+        path = getattr(mod, "__file__", None)
+        if path and os.path.abspath(path).startswith(folder):
+            saved[name] = sys.modules.pop(name)
+    importlib.invalidate_caches()
+    return saved
+
+
+def reload_module(svc):
+    """Relit app.py du service (après unload) et remet ses textes à jour. Le dossier du service doit être en tête de sys.path
+    si app.py l'y met lui-même : c'est app.py qui s'en charge à l'exécution."""
+    svc.module = _load_module(svc.id, svc.path)
+    i18n.register_service(svc.id, os.path.join(svc.path, "locales"))
+
+
 def discover(directory=None):
     """Lit tous les services, vérifie les manifestes, et enregistre leurs traductions."""
     directory = directory or config.SERVICES_DIR
@@ -150,12 +189,7 @@ def discover(directory=None):
                 descriptions=_text_dict(raw.get("description"), "description"), perms=perms,
                 rescue=rescue, max_body_mb=max_body, ws_port=ws_port or 0,
                 ws_routes=dict(ws_routes), style_inline=bool(raw.get("style_inline", False)))
-            app_py = os.path.join(folder, "app.py")
-            spec = importlib.util.spec_from_file_location(f"hub_service_{sid}", app_py)
-            svc.module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(svc.module)
-            if not callable(getattr(svc.module, "register", None)):
-                raise RegistryError("app.py doit définir register(app, svc)")
+            svc.module = _load_module(sid, folder)
         except (OSError, ValueError, RegistryError) as e:
             raise RegistryError(f"Service « {name} » : {e}") from e
         used_ports.add(port)

@@ -29,6 +29,20 @@
     </div>
   </details>
 
+  <details class="opt" {% if opened == 'fx' %}open{% endif %}>
+    <summary>{{ t('account.section_fx') }}<span class="val">{{ t('account.fx_' ~ (user.fx or 'auto')) }}</span></summary>
+    <div class="inner">
+      <p class="mut">{{ t('account.fx_text') }}</p>
+      <form method="post" class="inline">
+        {{ csrf() }}<input type="hidden" name="action" value="fx">
+        <select name="fx" aria-label="{{ t('account.section_fx') }}">
+          {% for m in ('auto', 'on', 'off') %}<option value="{{ m }}" {% if m == (user.fx or 'auto') %}selected{% endif %}>{{ t('account.fx_' ~ m) }}</option>{% endfor %}
+        </select>
+        <button type="submit">{{ t('account.save') }}</button>
+      </form>
+    </div>
+  </details>
+
   <details class="opt" {% if opened == 'pseudo' %}open{% endif %}>
     <summary>{{ t('account.section_pseudo') }}<span class="val">{{ user.pseudo }}</span></summary>
     <div class="inner">

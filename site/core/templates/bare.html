@@ -13,6 +13,6 @@
   {% if theme_fx or theme_fx_image %}<div class="fx{% if theme_fx %} fx-{{ theme_fx }}{% endif %}{% if fx_mode == 'off' %} fx-still{% endif %}" data-mode="{{ fx_mode }}" data-msg="{{ t('core.fx_slow') }}" data-force="{{ t('core.fx_force') }}" data-keep="{{ t('core.fx_keep') }}" aria-hidden="true">{% if theme_fx_image %}<b></b>{% endif %}{% if theme_fx %}<i></i><i></i><i></i>{% endif %}</div>{% endif %}
   <main class="bare-card">{% block content %}{% endblock %}</main>
   <script src="{{ core_asset('core.js') }}"></script>
-  {% if fx_mode != 'off' and (theme_fx or theme_fx_image) %}<script src="{{ core_asset('fx.js') }}"></script>{% endif %}
+  {% if fx_mode != 'off' and (theme_fx or theme_fx_image) %}<script src="{{ core_asset('fxstore.js') }}"></script><script src="{{ core_asset('fx.js') }}"></script>{% endif %}
 </body>
 </html>

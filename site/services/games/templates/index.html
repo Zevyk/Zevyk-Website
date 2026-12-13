@@ -37,20 +37,19 @@
       {% if not direct and it.status != 'locked' %}
       <section class="gh-face gh-back" aria-label="{{ t('games.choose_mode') }}">
         <span class="tile-name">{{ game.icon }} {{ game.name(lang) }}</span>
-        <span class="muted">{{ t('games.choose_mode') }}</span>
         <div class="gh-modes gh-grow">
         {% for m in it.modes %}
           {% if m.status == 'open' %}
-          <a class="gh-mode" data-tab="{{ game.id }}-{{ m.id }}" href="{{ url_for('game_page', gid=game.id) if m.id == 'online' else url_for('play', gid=game.id, mode=m.id) }}">
+          <a class="gh-mode" data-tab="{{ game.id }}-{{ m.id }}" title="{{ t('games.mode_hint_' ~ m.id) if m.id != 'online' else t('games.rooms_open', n=it.rooms) }}" href="{{ url_for('game_page', gid=game.id) if m.id == 'online' else url_for('play', gid=game.id, mode=m.id) }}">
             <span class="gh-mode-ico">{{ {'solo': '🎯', 'bot': '🤖', 'local': '👥', 'online': '🌐'}[m.id] }}</span>
-            <span class="gh-mode-txt"><strong>{{ t('games.mode_' ~ m.id) }}</strong>
-              <small class="muted">{% if m.id == 'online' %}{{ t('games.rooms_open', n=it.rooms) }}{% else %}{{ t('games.mode_hint_' ~ m.id) }}{% endif %}</small></span>
+            <strong>{{ t('games.mode_' ~ m.id) }}</strong>
+            {% if m.id == 'online' %}<small class="muted gh-mode-note">{{ t('games.rooms_open', n=it.rooms) }}</small>{% endif %}
           </a>
           {% else %}
           <span class="gh-mode gh-mode-lock" aria-disabled="true">
             <span class="gh-mode-ico">🔒</span>
-            <span class="gh-mode-txt"><strong>{{ t('games.mode_' ~ m.id) }}</strong>
-              <small class="muted">{{ t('games.lock_user') if m.role == 'user' else t('games.lock_role', role=t('roles.' ~ m.role)) }}</small></span>
+            <strong>{{ t('games.mode_' ~ m.id) }}</strong>
+            <small class="muted gh-mode-note">{{ t('games.lock_user') if m.role == 'user' else t('games.lock_role', role=t('roles.' ~ m.role)) }}</small>
           </span>
           {% endif %}
         {% endfor %}
