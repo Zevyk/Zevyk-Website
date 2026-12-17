@@ -17,6 +17,8 @@ Tout écoute sur `127.0.0.1`. Seul le tunnel Cloudflare sort, et il pointe sur n
 | 5100 | accueil |
 | 5110 | monitor |
 | 5120 | support |
+| 5130 | profil |
+| 5140 | traduction |
 | 5500 | cloud |
 | 5510 | youtube |
 | 5520 – 5521 | games (HTTP, WebSocket) |

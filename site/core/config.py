@@ -9,6 +9,7 @@ ROOT = os.path.dirname(PKG)
 ENV_FILE = os.environ.get("HOME_ENV_FILE") or os.path.join(ROOT, ".env")
 DATA_DIR = os.environ.get("HOME_DATA_DIR") or os.path.join(ROOT, "data")
 SERVICES_DIR = os.environ.get("HOME_SERVICES_DIR") or os.path.join(ROOT, "services")
+LANG_DIR = os.environ.get("HOME_LANG_DIR") or os.path.join(ROOT, "lang")
 RUN_DIR = os.path.join(DATA_DIR, "_run")
 
 _TEMPLATE = """\

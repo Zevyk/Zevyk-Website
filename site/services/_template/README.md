@@ -13,6 +13,7 @@
 - Dans les templates : `{% extends "layout.html" %}`, `t('cle')`, `service_url('autre')`, `asset('fichier.css')`
   (fichiers dans `static/`), `{{ csrf_input() }}` dans chaque formulaire POST, `can('droit')`.
 - Droits fins : déclare-les dans `perms` (`"logs.clear": "admin"`), puis `@require("logs.clear")` ou `can("logs.clear")`.
-- Traductions : `locales/en.json` et `locales/fr.json` ; tes clés sont préfixées par l'id (`t('monservice.titre')`).
+- Traductions : tes textes anglais vont dans `lang/en/<id>.json` (à côté de `lang/en/_template.json`, qui montre le format) ; tes clés sont préfixées par l'id (`t('monservice.titre')`).
+  Les autres langues se traduisent à partir de l'anglais ; tes corrections à la main vont dans `lang/manual/<langue>/<id>.json`.
 - Pour les `fetch` JavaScript : ajoute l'en-tête `X-CSRF-Token` (valeur de `csrf_token()`) sur les POST.
 - Évite les attributs `style=""` et les scripts inline : la CSP les bloque (utilise des classes et des fichiers `.js`).

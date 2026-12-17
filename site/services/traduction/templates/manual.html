@@ -1,0 +1,26 @@
+{% extends "base_tr.html" %}
+{% block title %}{{ t('traduction.tabs.manual') }} · {{ svc.name(lang) }}{% endblock %}
+{% block page %}
+<section class="card">
+  <div class="tr-bar">
+    <div><label class="tr-lbl" for="tr-src">{{ t('traduction.manual.source') }}</label><select id="tr-src" class="tr-inp"></select></div>
+    <div><label class="tr-lbl" for="tr-tgt">{{ t('traduction.manual.target') }}</label><select id="tr-tgt" class="tr-inp"></select></div>
+    <div><label class="tr-lbl" for="tr-tree">{{ t('traduction.manual.folder') }}</label><select id="tr-tree" class="tr-inp"></select></div>
+    <div><label class="tr-lbl" for="tr-file">{{ t('traduction.manual.file') }}</label><select id="tr-file" class="tr-inp"></select></div>
+    <div><label class="tr-lbl" for="tr-flt">{{ t('traduction.manual.show') }}</label>
+      <select id="tr-flt" class="tr-inp">
+        <option value="all">{{ t('traduction.manual.f_all') }}</option><option value="review">{{ t('traduction.manual.f_review') }}</option>
+        <option value="pending">{{ t('traduction.manual.f_pending') }}</option><option value="auto">{{ t('traduction.manual.f_auto') }}</option>
+        <option value="missing">{{ t('traduction.manual.f_missing') }}</option>
+      </select></div>
+  </div>
+  <p class="tr-note">{{ t('traduction.manual.rules') }}</p>
+</section>
+<p id="tr-empty" class="tr-note" hidden>{{ t('traduction.manual.no_flag') }}</p>
+<section class="card" id="tr-editor" hidden>
+  <div class="tr-head tr-row"><span>{{ t('traduction.manual.col_source') }}</span><span>{{ t('traduction.manual.col_text') }}</span><span>{{ t('traduction.manual.col_state') }}</span></div>
+  <div id="tr-rows"></div>
+  <div class="tr-between tr-save"><span id="tr-note" class="tr-note"></span><button type="button" class="btn primary" id="tr-save" disabled></button></div>
+  <p id="tr-msg" class="tr-msg" role="status"></p>
+</section>
+{% endblock %}

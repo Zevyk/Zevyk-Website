@@ -6,5 +6,6 @@
   "icon": "🏠",
   "color": "#4f6df5",
   "name": {"en": "Home", "fr": "Accueil"},
-  "description": {"en": "Everything available to you, in one place.", "fr": "Tout ce qui t'est accessible, au même endroit."}
+  "description": {"en": "Everything available to you, in one place.", "fr": "Tout ce qui t'est accessible, au même endroit."},
+  "perms": {"announce.manage": "admin", "announce.answers": "moderator"}
 }

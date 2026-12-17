@@ -5,7 +5,7 @@ import time
 from functools import wraps
 from urllib.parse import quote, urlencode
 
-from flask import (Blueprint, abort, flash, g, jsonify, redirect, render_template, request,
+from flask import (Blueprint, Response, abort, flash, g, jsonify, redirect, render_template, request,
                    session, url_for)
 
 from . import accounts, config, i18n, security
@@ -244,8 +244,9 @@ def reset():
 # ── Mon compte ──────────────────────────────────────────────────────────
 
 # Section du compte (menu déroulant) à garder ouverte après chaque action.
-_ACCOUNT_SECTIONS = {"lang": "lang", "fx": "fx", "pseudo": "pseudo", "password": "password", "email": "email", "email_code": "email",
-                     "email_cancel": "email", "logout_all": "sessions", "delete": "danger"}
+_ACCOUNT_SECTIONS = {"lang": "lang", "fx": "fx", "pseudo": "profile", "password": "password", "email": "email", "email_code": "email",
+                     "email_cancel": "email", "logout_all": "sessions", "delete": "danger",
+                     "profile": "profile", "avatar": "profile", "avatar_remove": "profile"}
 
 
 @bp.route("/account", methods=["GET", "POST"])
@@ -285,6 +286,15 @@ def account():
             elif action == "fx":
                 if form.get("fx") in accounts.FX_MODES:
                     accounts.set_fx(uid, form.get("fx"))
+            elif action == "profile":
+                accounts.set_profile(uid, form.get("bio"), form.get("private") != "1")
+                _ok("msg.profile_saved")
+            elif action == "avatar":
+                accounts.set_avatar(uid, form.get("avatar"))
+                _ok("msg.avatar_saved")
+            elif action == "avatar_remove":
+                accounts.clear_avatar(uid)
+                _ok("msg.avatar_removed")
             elif action == "logout_all":
                 accounts.logout_everywhere(uid)
                 login_session(accounts.get_user(uid))
@@ -300,6 +310,16 @@ def account():
     opened = request.args.get("open")
     return render_template("account.html", user=user, pending_email=pending_email, role_name=_role_name(user),
                            opened="email" if pending_email else (opened if opened in _ACCOUNT_SECTIONS.values() else ""))
+
+
+@bp.get("/account/avatar")
+@login_required
+def my_avatar():
+    """Ma propre photo (aperçu dans « Mon compte »). Les autres la voient par le serveur maison."""
+    data = accounts.avatar_bytes(g.user["id"])
+    if data is None:
+        abort(404)
+    return Response(data, mimetype="image/webp")
 
 
 def _role_name(user):

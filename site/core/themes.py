@@ -6,7 +6,7 @@
    "availability": {"from": "10-21", "to": "11-05"},   (optionnel : thème saisonnier, MM-JJ)
    "event_default": true,                              (thème par défaut pendant sa période)
    "exclusive": true, "announcement": "texte affiché dans le sélecteur",
-   "background": "snow" | "embers",                    (optionnel : fond animé léger, voir static/fx.css)
+   "background": "snow" | "embers" | "stars" | "dust" | "grid" | "aurora",                    (optionnel : fond animé léger, voir static/fx.css)
    "background_image": "mon-image.webp"}               (optionnel : image de fond, fichier dans data/themes/)
 
 Un thème saisonnier n'est choisissable que pendant sa période, sauf pour les rôles vip et au-dessus qui
@@ -27,7 +27,7 @@ DIR = os.path.join(config.DATA_DIR, "themes")
 _ID_RE = re.compile(r"^[a-z0-9_-]{1,32}$")
 _VAR_RE = re.compile(r"^--[a-z0-9-]{1,48}$")
 _BAD_VALUE = re.compile(r"[{};<>\\]|/\*|url\(|@import|expression\(", re.I)
-BACKGROUNDS = ("snow", "embers")         # fonds animés connus (core/static/fx.css) ; le reste est ignoré
+BACKGROUNDS = ("snow", "embers", "stars", "dust", "grid", "aurora")         # fonds animés connus (core/static/fx.css) ; le reste est ignoré
 IMG_URL = "/_assets/themes/"             # images de fond : fichiers de data/themes/, servis (images seulement) par nginx
 _IMG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}\.(?:png|jpe?g|webp|svg)$")
 _lock = threading.Lock()

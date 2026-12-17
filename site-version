@@ -1,11 +1,11 @@
 {
   "_note": "Marqueur de la clé du site. Remplace les dépendances d'exemple par les tiennes (pip freeze).",
   "site": {
-    "version": "0.4.3"
+    "version": "0.4.8"
   },
   "pa": {
     "_note": "Dossier pa/ envoyé à PythonAnywhere. Incrémente « version » quand pa/ change : l'envoi part tout seul au prochain démarrage du site (ou bouton du moniteur, onglet Services).",
-    "version": "1.3.0",
+    "version": "1.4.1",
     "url": "https://zevyk.pythonanywhere.com"
   },
   "system": {

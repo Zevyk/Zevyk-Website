@@ -23,6 +23,7 @@ class User:
     terms_ok: bool
     ban_until: Optional[float] = None       # fin d'un bannissement temporaire (rien : définitif)
     fx: Optional[str] = None                # animations de fond : auto | on | off (None : jamais réglé sur PA)
+    avatar: Optional[int] = None            # version de la photo de profil (None : pas de photo)
 
     @classmethod
     def from_api(cls, d):
@@ -33,6 +34,7 @@ class User:
             lang=d.get("lang"), theme=d.get("theme"), banned=bool(d.get("banned")),
             ban_reason=d.get("ban_reason") or "", terms_ok=bool(d.get("terms_ok")),
             ban_until=d.get("ban_until") or None, fx=d.get("fx") if d.get("fx") in ("auto", "on", "off") else None,
+            avatar=d.get("avatar") if isinstance(d.get("avatar"), int) and d.get("avatar") > 0 else None,
         )
 
     @property

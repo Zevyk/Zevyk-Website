@@ -1,14 +1,24 @@
 # coding: utf-8
-"""Traductions. Le cœur a ses fichiers (core/locales/xx.json) ; chaque service peut avoir les siens
-(services/<id>/locales/xx.json) : ses clés sont automatiquement préfixées par « <id>. ».
+"""Traductions : un dossier par langue dans lang/ (à la racine du site ; HOME_LANG_DIR pour le changer).
 
-Langues disponibles = celles qui ont un fichier dans core/locales. Texte absent -> anglais -> clé."""
+    lang/en/            la source, écrite à la main : common.json (le socle : clés « core.… », « roles.… »)
+                        et un fichier par service (<id>.json : ses clés sont préfixées par « <id>. »)
+    lang/<xx>/          une langue traduite automatiquement : mêmes fichiers, écrits par le générateur et par personne d'autre
+    lang/manual/<xx>/   corrections faites à la main : elles passent avant la traduction automatique et ne sont jamais écrasées
+    _meta.json          dans chaque dossier de langue : {"name": "Français", "status": "live" | "draft"}
+
+Un texte se cherche dans cet ordre : correction manuelle -> traduction automatique -> anglais -> la clé elle-même.
+Langues disponibles = dossiers de lang/ dont l'état n'est pas « draft » (un brouillon reste invisible jusqu'à son activation).
+Un fichier dont le nom commence par « _ » (_meta.json, _state.json, _template.json) n'est jamais lu comme des textes.
+Un fichier illisible est ignoré avec un message dans le journal : il ne fait jamais tomber le site."""
 import json
+import logging
 import os
 import re
 
 from . import config
 
+log = logging.getLogger("core.i18n")
 _LANG_RE = re.compile(r"^[a-z]{2,3}$")
 _langs = {}
 
@@ -24,30 +34,51 @@ def _flatten(data, prefix=""):
     return out
 
 
-def _read_dir(path, prefix=""):
-    found = {}
-    if not os.path.isdir(path):
-        return found
-    for name in sorted(os.listdir(path)):
-        code = name[:-5]
-        if name.endswith(".json") and _LANG_RE.match(code):
-            with open(os.path.join(path, name), encoding="utf-8") as f:
-                data = json.load(f)
-            meta = data.pop("_meta", {})
-            found[code] = (meta.get("name", code), _flatten(data, prefix))
-    return found
+def _read_json(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError) as e:
+        log.error("fichier de langue illisible, ignoré : %s (%s)", path, e)
+        return {}
+    if not isinstance(data, dict):
+        log.error("fichier de langue ignoré (un objet JSON est attendu) : %s", path)
+        return {}
+    return data
+
+
+def _read_layer(folder):
+    """Tous les textes d'un dossier (une couche) : {clé: texte}. common.json n'a pas de préfixe, <service>.json préfixe par « <service>. »."""
+    out = {}
+    if not os.path.isdir(folder):
+        return out
+    for name in sorted(os.listdir(folder)):
+        stem = name[:-5]
+        if not name.endswith(".json") or name.startswith("_") or not stem:
+            continue
+        out.update(_flatten(_read_json(os.path.join(folder, name)), "" if stem == "common" else f"{stem}."))
+    return out
 
 
 def reset():
+    """Relit tout le dossier lang/ (au démarrage, et après la mise à jour d'un service)."""
     _langs.clear()
-    for code, (name, strings) in _read_dir(os.path.join(config.PKG, "locales")).items():
-        _langs[code] = {"name": name, "strings": strings}
-
-
-def register_service(service_id, locales_dir):
-    for code, (_name, strings) in _read_dir(locales_dir, f"{service_id}.").items():
-        if code in _langs:
-            _langs[code]["strings"].update(strings)
+    root = config.LANG_DIR
+    if not os.path.isdir(root):
+        log.error("dossier des langues introuvable : %s (tous les textes s'afficheront sous forme de clés)", root)
+        return
+    for code in sorted(os.listdir(root)):
+        folder = os.path.join(root, code)
+        if not _LANG_RE.match(code) or not os.path.isdir(folder):
+            continue                                                    # manual/, glossary.json... : pas des langues
+        meta = _read_json(os.path.join(folder, "_meta.json"))
+        if meta.get("status", "live") != "live":
+            continue
+        strings = _read_layer(folder)
+        strings.update(_read_layer(os.path.join(root, "manual", code)))     # la correction manuelle l'emporte
+        _langs[code] = {"name": str(meta.get("name") or code), "strings": strings}
+    if "en" not in _langs:
+        log.error("la langue source (lang/en) manque ou n'est pas active : les textes absents s'afficheront sous forme de clés")
 
 
 def available():

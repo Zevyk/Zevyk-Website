@@ -1,0 +1,23 @@
+{
+  "id": "traduction",
+  "port": 5140,
+  "access": "user",
+  "order": 60,
+  "icon": "🌐",
+  "color": "#06b6d4",
+  "name": {
+    "en": "Translations",
+    "fr": "Traductions"
+  },
+  "description": {
+    "en": "Translate the site: automatic translation and manual corrections.",
+    "fr": "Traduire le site : traduction automatique et corrections manuelles."
+  },
+  "perms": {
+    "translate.auto": "admin",
+    "translate.review": "admin",
+    "translate.flags": "admin",
+    "translate.langs": "admin"
+  },
+  "rescue": "admin"
+}

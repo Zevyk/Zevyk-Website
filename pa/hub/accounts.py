@@ -1,7 +1,11 @@
 # coding: utf-8
 """Toute la logique des comptes. Aucune dépendance à Flask : les erreurs sont des AccountError
 portant une clé de traduction."""
+import base64
+import binascii
+import io
 import json
+import os
 import re
 import secrets
 import sqlite3
@@ -20,6 +24,12 @@ ASSIGNABLE = ("user", "vip", "moderator", "admin")   # jamais « guest » (gér�
 _EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$")
 _PSEUDO_RE = re.compile(r"^[\w.\-]{3,20}$")
 _THEME_RE = re.compile(r"^[a-z0-9_\-]{1,40}$")
+BIO_MAX, BIO_LINES = 160, 4
+AVATAR_PX = 256                    # la photo est stockée en carré de 256 px (WebP)
+AVATAR_DATA_MAX = 400_000          # taille maximale du texte reçu : le navigateur envoie déjà une image réduite
+AVATAR_PIXELS_MAX = 25_000_000     # refuse les images démesurées avant de les décoder
+_DATA_URL_RE = re.compile(r"^data:image/(?:png|jpeg|webp);base64,([A-Za-z0-9+/=\s]+)$")
+_CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 RESERVED = {"admin", "administrator", "administrateur", "root", "moderator", "moderateur",
             "modérateur", "support", "system", "staff"}
 _DUMMY = generate_password_hash(secrets.token_hex(8))
@@ -103,6 +113,7 @@ def public_user(row):
         "lang": row["lang"],
         "theme": row["theme"],
         "fx": row["fx"] if "fx" in row.keys() else None,
+        "avatar": (row["avatar_v"] or None) if "avatar_v" in row.keys() else None,
         "banned": banned,
         "ban_reason": row["ban_reason"] if banned else "",
         "ban_until": row["ban_until"] if banned else None,
@@ -373,6 +384,135 @@ def set_fx(uid, mode):
     db.run("UPDATE users SET fx=? WHERE id=?", (mode, uid))
 
 
+# ── Profil : description, visibilité, photo ─────────────────────────────
+
+def clean_bio(text):
+    text = _CTRL_RE.sub("", str(text or "")).replace("\r\n", "\n").replace("\r", "\n").strip()
+    lines = []
+    for line in (" ".join(x.split()) for x in text.split("\n")):
+        if line or (lines and lines[-1]):               # pas de lignes vides à la suite
+            lines.append(line)
+    text = "\n".join(lines).strip()
+    if len(text) > BIO_MAX or text.count("\n") + 1 > BIO_LINES:
+        raise AccountError("err.bio_too_long")
+    return text
+
+
+def _member_row(uid):
+    row = get_user(uid)
+    if row is None or row["role"] == "guest":              # un invité n'a pas de profil
+        raise AccountError("err.forbidden")
+    return row
+
+
+def set_profile(uid, bio, public):
+    """Description et visibilité. Un profil est privé par défaut : seuls lui-même, les admins et le propriétaire le voient."""
+    _member_row(uid)
+    db.run("UPDATE users SET bio=?, profile_public=? WHERE id=?", (clean_bio(bio), 1 if public else 0, uid))
+
+
+def avatar_dir():
+    return os.path.join(config.DATA_DIR, "avatars")
+
+
+def _avatar_file(uid):
+    return os.path.join(avatar_dir(), "%d.webp" % int(uid))
+
+
+def _render_avatar(raw):
+    """Image reçue -> carré centré de AVATAR_PX px en WebP. L'image est toujours ré-encodée : rien de ce que l'utilisateur
+    envoie n'est stocké tel quel."""
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        raise AccountError("err.avatar_unsupported")
+    try:
+        im = Image.open(io.BytesIO(raw))
+        if im.width * im.height > AVATAR_PIXELS_MAX:
+            raise ValueError("trop grande")
+        im = ImageOps.exif_transpose(im).convert("RGBA")
+        base = Image.new("RGBA", im.size, (17, 17, 56, 255))
+        base.alpha_composite(im)
+        im = base.convert("RGB")
+        side = min(im.size)
+        left, top = (im.width - side) // 2, (im.height - side) // 2
+        im = im.crop((left, top, left + side, top + side)).resize((AVATAR_PX, AVATAR_PX), Image.LANCZOS)
+        out = io.BytesIO()
+        im.save(out, "WEBP", quality=85)
+        return out.getvalue()
+    except Exception:                                    # noqa: BLE001 - toute image illisible = « image invalide »
+        raise AccountError("err.avatar_bad")
+
+
+def set_avatar(uid, data_url):
+    row = _member_row(uid)
+    data_url = str(data_url or "")
+    if len(data_url) > AVATAR_DATA_MAX:
+        raise AccountError("err.avatar_too_big")
+    m = _DATA_URL_RE.match(data_url)
+    if not m:
+        raise AccountError("err.avatar_bad")
+    try:
+        raw = base64.b64decode(re.sub(r"\s", "", m.group(1)), validate=True)
+    except (binascii.Error, ValueError):
+        raise AccountError("err.avatar_bad")
+    webp = _render_avatar(raw)
+    os.makedirs(avatar_dir(), exist_ok=True)
+    path = _avatar_file(uid)
+    with open(path + ".tmp", "wb") as f:
+        f.write(webp)
+    os.replace(path + ".tmp", path)
+    db.run("UPDATE users SET avatar_v=? WHERE id=?", (max(int(time.time()), (row["avatar_v"] or 0) + 1), uid))
+
+
+def _drop_avatar_file(uid):
+    try:
+        os.remove(_avatar_file(uid))
+    except OSError:
+        pass
+
+
+def clear_avatar(uid):
+    _member_row(uid)
+    _drop_avatar_file(uid)
+    db.run("UPDATE users SET avatar_v=0 WHERE id=?", (uid,))
+
+
+def avatar_bytes(uid):
+    try:
+        with open(_avatar_file(uid), "rb") as f:
+            return f.read()
+    except OSError:
+        return None
+
+
+def can_see_profile(viewer, target):
+    """Soi-même, un admin ou le propriétaire : toujours. Les autres : seulement si le profil est public (et pas banni)."""
+    if viewer["id"] == target["id"] or LEVEL.get(viewer["role"], 0) >= LEVEL["admin"]:
+        return True
+    return bool(target["profile_public"]) and not target["banned"]
+
+
+def profile_for(viewer, uid):
+    target = get_user(uid)
+    if target is None or target["role"] == "guest":
+        raise AccountError("err.not_found")
+    seen = can_see_profile(viewer, target)
+    out = {"id": target["id"], "pseudo": target["pseudo"], "visible": seen,
+           "public": bool(target["profile_public"]), "self": viewer["id"] == target["id"]}
+    if seen:
+        out.update(role="banned" if target["banned"] else target["role"], bio=target["bio"], avatar=target["avatar_v"] or None)
+    return out
+
+
+def avatar_for(viewer, uid):
+    """Octets de la photo si `viewer` a le droit de la voir, sinon None."""
+    target = get_user(uid)
+    if target is None or target["role"] == "guest" or not can_see_profile(viewer, target):
+        return None
+    return avatar_bytes(uid)
+
+
 def set_theme(uid, theme):
     if theme in (None, ""):
         db.run("UPDATE users SET theme=NULL WHERE id=?", (uid,))
@@ -396,6 +536,7 @@ def delete_account(uid, password):
     row = get_user(uid)
     if row["role"] != "guest":
         _require_password(uid, password)
+    _drop_avatar_file(uid)
     db.run("DELETE FROM users WHERE id=?", (uid,))
 
 
@@ -588,6 +729,7 @@ def delete_user(actor, uid, ban_email=False, reason=""):
                (target["email"], (reason or "").strip()[:300], time.time()))
     db.run("UPDATE ban_log SET ended_at=?, end_kind='deleted', ended_by=? WHERE user_id=? AND ended_at IS NULL",
            (time.time(), actor["pseudo"], uid))
+    _drop_avatar_file(uid)
     db.run("DELETE FROM users WHERE id=?", (uid,))
 
 

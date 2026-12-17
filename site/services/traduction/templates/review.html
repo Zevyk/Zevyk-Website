@@ -1,0 +1,9 @@
+{% extends "base_tr.html" %}
+{% block title %}{{ t('traduction.tabs.review') }} · {{ svc.name(lang) }}{% endblock %}
+{% block page %}
+<section class="card">
+  <div class="tr-between"><h2>{{ t('traduction.review.title') }}</h2><button type="button" class="btn" id="tr-approve-all" hidden>{{ t('traduction.review.approve_all') }}</button></div>
+  <div id="tr-list"></div>
+  <p id="tr-msg" class="tr-msg" role="status"></p>
+</section>
+{% endblock %}

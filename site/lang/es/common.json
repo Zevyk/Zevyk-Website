@@ -1,0 +1,86 @@
+{
+  "core": {
+    "menu": "Menú",
+    "theme": "Tema",
+    "language": "Lenguaje",
+    "fx": "Animaciones de fondo",
+    "fx_auto": "Automático",
+    "fx_on": "Forzado",
+    "fx_off": "Apagado",
+    "fx_slow": "Animación desactivada: este dispositivo parece tener problemas.",
+    "fx_force": "Forzar Animación",
+    "fx_keep": "Mantenerlo desactivado",
+    "fx_device": "EN ESTE DISPOSITIVO",
+    "fx_device_enable": "Habilitar",
+    "fx_device_disable": "Desactivar",
+    "settings": "Ajustes",
+    "account": "Mi cuenta",
+    "terms": "Términos de uso",
+    "login": "Iniciar sesión",
+    "logout": "Cerrar sesión",
+    "home": "Volver al inicio",
+    "guest_cta": "Crea tu cuenta para guardar tus datos",
+    "terms_changed": "Las condiciones de uso han cambiado. Se está volviendo a cargar el sitio para que puedas revisarlas.",
+    "expired": {
+      "title": "Sesión caducada",
+      "text": "Tu sesión ha finalizado. Volviendo a cargar el sitio...",
+      "open_site": "Abrir el sitio"
+    },
+    "banned": {
+      "title": "Cuenta suspendida",
+      "text": "Tu cuenta ha sido suspendida: no puedes usar esta parte del sitio web.",
+      "reason": "Motivo:",
+      "contact": "Contactar con el servicio de asistencia",
+      "until": "Fin del bloqueo:",
+      "permanent": "Permanente, a menos que el equipo decida lo contrario",
+      "reasons": {
+        "spam": "Spam",
+        "abuse": "Insultos o acoso",
+        "cheating": "Engañando",
+        "content": "Contenido prohibido",
+        "fraud": "Cuenta fraudulenta",
+        "other": "Otros"
+      }
+    },
+    "enter_failed": {
+      "title": "No se pudo iniciar sesión",
+      "text": "El enlace ha caducado o ya se ha utilizado. Vuelve a abrir el sitio para obtener uno nuevo.",
+      "unavailable": "No se puede acceder al servicio de cuentas en este momento. Vuelve a intentarlo dentro de un momento.",
+      "retry": "Abrir el sitio"
+    },
+    "http": {
+      "400": "Solicitud no válida",
+      "403": "Acceso denegado",
+      "404": "Página no encontrada",
+      "405": "Método no permitido",
+      "413": "(URI Solicitada demasiada grande)",
+      "500": "Error del servidor"
+    },
+    "rescue": {
+      "title": "Servicio no disponible",
+      "stopped": "«{name}» está detenido.",
+      "crashed": "«{name}» no responde (probablemente se haya bloqueado).",
+      "restart": "Reiniciar",
+      "restarting": "Reiniciando",
+      "failed": "Error al reiniciar. Comprueba los registros del servidor.",
+      "no_right": "Solo los moderadores y los administradores pueden reiniciarlo.",
+      "home": "Volver al inicio"
+    },
+    "state": {
+      "stopped": "detuve",
+      "crashed": "Pasado"
+    },
+    "service_down": "Este servicio está interrumpido por ahora.",
+    "close_menu": "Cerrar menú",
+    "my_profile": "Mi perfil"
+  },
+  "roles": {
+    "guest": "Invitado",
+    "user": "Usuario",
+    "vip": "VIP",
+    "moderator": "Moderador",
+    "admin": "Administrador",
+    "banned": "Expulsado",
+    "owner": "Propietario"
+  }
+}

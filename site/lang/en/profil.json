@@ -1,0 +1,9 @@
+{
+ "title": "Profile",
+ "down": "The profile is temporarily unavailable. Try again in a moment.",
+ "missing": "This profile does not exist.",
+ "private": "This profile is private.",
+ "note_self_private": "Your profile is private: only you and the admins can see it.",
+ "note_admin_private": "This profile is private: you can see it because you are an admin.",
+ "edit": "Edit my profile"
+}

@@ -110,6 +110,31 @@ l'auteur et la licence de la photo sont affichés à ce moment.
 - **Dépendance facultative** : Pillow. Sans lui le jeu marche, mais les images sont servies telles quelles (leurs métadonnées EXIF éventuelles avec).
 - **Tests** : `python tests/test_geoguesseur.py` (sans réseau).
 
+## Quiz (`games/quiz/`)
+QCM de culture générale à quatre choix. Avant de jouer, le joueur choisit la **catégorie** (24, ou toutes), la **difficulté** (facile, moyenne, difficile, ou toutes), le **nombre de questions**
+(5, 10, 15, 20) et un **chrono par question** (aucun, 10, 20 ou 30 s). Les choix sont retenus dans le navigateur pour la partie suivante. La bonne réponse ne quitte le serveur
+qu'**après** le choix ; « Passer » est permis (0 point) et l'écran de fin liste les questions ratées avec leur réponse.
+- **Questions** : [Open Trivia DB](https://opentdb.com) (gratuit, sans clé, licence CC BY-SA 4.0, d'où la mention affichée en fin de partie). Leur règle est de **1 requête / 5 s / IP** : le serveur
+  garde en RAM une réserve de 50 questions par couple (catégorie, difficulté) pendant 12 h et espace ses requêtes de 5,5 s. Une catégorie peu fournie refuse un gros lot : on réessaie avec 15 puis 5
+  (la partie est alors plus courte). Si Open Trivia DB tombe, une réserve périmée est servie plutôt que rien. Un joueur ne revoit pas les 150 dernières questions tant que la réserve suffit.
+- **Français** : Open Trivia DB est en anglais seulement. Questions et réponses passent par une **chaîne de traducteurs gratuits**, essayés dans l'ordre ; le premier qui répond gagne :
+  1. **Lingva** : serveurs publics tenus par des bénévoles, qui relaient Google Translate (sans clé, sans quota affiché). Le jeu en a 8 en liste (`LINGVA_DEFAULT` dans `api.py`, à tenir à jour :
+     ces serveurs vont et viennent), en essaie jusqu'à 3 par texte, **dans le désordre** pour ne pas user toujours le même bénévole, et laisse 2 min tranquille un serveur qui vient d'échouer ;
+  2. **MyMemory** : quota de **5 000 caractères/jour** (**50 000** si `QUIZ_MAIL` est réglé) ;
+  3. **Argos Translate** : bibliothèque locale, hors ligne, **sans quota** (`pip install argostranslate`). Au premier besoin, le modèle anglais → français (~100 Mo) se télécharge tout seul
+     en arrière-plan (`QUIZ_ARGOS_AUTO=0` l'interdit) ; il prend de la mémoire et du temps de calcul sur un Pi, d'où sa place en dernier et un seul calcul à la fois.
+  Un traducteur qui échoue est mis de côté (2 min, 15 min si son quota est atteint) : les textes suivants passent directement au suivant, sans attendre un délai de plus. Chaque texte traduit est gardé
+  sur disque : une question déjà vue ne coûte plus rien. Si toute la chaîne échoue, la question est servie **en anglais** (pastille « Non traduite ») et la partie continue.
+  La traduction automatique reste imparfaite (noms propres, jeux de mots) ; un message le dit au joueur.
+- **Points** : facile 100, moyenne 150, difficile 200. Avec un chrono, un **bonus de rapidité** de 50 % au plus (plein si on répond tout de suite, nul à la dernière seconde). Le chrono démarre quand la
+  question est **affichée** (action `ready`, au plus 3 s après l'envoi) ; le serveur reste seul juge du temps, avec 1,5 s de tolérance pour le réseau. Le classement garde le meilleur score :
+  plus de questions et plus de difficulté = plafond plus haut (`max_score` 6 000 n'est qu'une borne technique).
+- **Réglages** (facultatifs, dans `site/.env`, relus à chaque partie) : `QUIZ_TR_CHAIN` (ordre des traducteurs parmi `lingva`, `mymemory`, `libre`, `argos` ; défaut `lingva,mymemory,argos` ;
+  `argos` seul = tout en local), `QUIZ_LINGVA_URLS` (serveurs Lingva, séparés par des virgules), `QUIZ_MAIL` (adresse de contact : User-Agent + quota MyMemory relevé),
+  `QUIZ_LIBRE_URL` et `QUIZ_LIBRE_KEY` (un serveur LibreTranslate, à ajouter dans la chaîne sous le nom `libre`), `QUIZ_ARGOS_AUTO`.
+- **Données créées** dans `data/games/quiz/` : `tr_fr.json` (traductions déjà faites, 20 000 textes au plus). On peut le supprimer sans risque.
+- **Tests** : `python tests/test_quiz.py` (sans réseau).
+
 ## Notes techniques
 - Le serveur WebSocket (`games_lib/rt.py`) est un RFC 6455 minimal sans dépendance. nginx lui envoie `/s/<session>/games/ws`
   avec `X-Sid` (non falsifiable). Le **proxy Python de secours ne gère pas les WebSockets** : le multijoueur exige nginx.

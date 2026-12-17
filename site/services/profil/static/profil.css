@@ -1,0 +1,14 @@
+/* Profil d'un membre. Couleurs : variables du thème. */
+.pf { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "av head" "av bio"; align-items: center; gap: .5rem 1.5rem; max-width: 46rem; padding: 1.5rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; }
+.pf .av { grid-area: av; align-self: start; }
+.pf-head { grid-area: head; display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .75rem; min-width: 0; }
+.pf h1 { margin: 0; overflow-wrap: anywhere; }
+.pf-bio { grid-area: bio; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-muted); max-width: 46ch; align-self: start; }
+.pf-note { max-width: 46rem; padding: .55rem .8rem; border: 1px dashed var(--primary); border-radius: 8px; font-size: .9rem; color: var(--text-muted); }
+/* téléphone : la photo à gauche, pseudo et rôle à sa droite, la description dessous sur toute la largeur */
+@media (max-width: 800px) {
+  .pf { grid-template-areas: "av head" "bio bio"; gap: .9rem 1rem; padding: 1rem; }
+  .pf .av { align-self: center; }
+  .pf .av.xl { width: 5rem; height: 5rem; font-size: 2rem; }
+  .pf h1 { font-size: 1.4rem; }
+}

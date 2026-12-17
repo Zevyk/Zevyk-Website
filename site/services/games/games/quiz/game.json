@@ -1,0 +1,4 @@
+{"id": "quiz", "icon": "❓", "order": 30, "scores": true, "server_scores": true, "max_score": 6000,
+ "modes": {"solo": {"access": "guest"}},
+ "name": {"fr": "Quiz", "en": "Quiz"},
+ "description": {"fr": "QCM de culture générale : choisis la catégorie, la difficulté, le nombre de questions et un chrono.", "en": "General knowledge multiple-choice quiz: pick the category, difficulty, number of questions and a timer."}}

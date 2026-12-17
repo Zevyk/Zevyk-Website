@@ -1,0 +1,45 @@
+{% extends "base_tr.html" %}
+{% block title %}{{ t('traduction.tabs.auto') }} · {{ svc.name(lang) }}{% endblock %}
+{% block page %}
+<div class="tr-grid">
+  <div class="tr-col">
+    <section class="card">
+      <h2>{{ t('traduction.auto.title') }}</h2>
+      <label class="tr-lbl" for="tr-lang">{{ t('traduction.auto.target') }}</label>
+      <select id="tr-lang" class="tr-inp"></select>
+      <fieldset class="tr-fs"><legend class="tr-lbl">{{ t('traduction.auto.trees') }}</legend><div id="tr-trees"></div></fieldset>
+      <p class="tr-note">{{ t('traduction.auto.note') }}</p>
+      <div class="tr-actions">
+        <button type="button" class="btn primary" id="tr-start" disabled>{{ t('traduction.auto.start') }}</button>
+        <button type="button" class="btn" id="tr-cancel" hidden>{{ t('traduction.auto.cancel') }}</button>
+      </div>
+      <p id="tr-msg" class="tr-msg" role="status"></p>
+    </section>
+    <section class="card" id="tr-progress" hidden>
+      <div class="tr-between"><h3>{{ t('traduction.auto.progress') }}</h3><span id="tr-count" class="tr-mono"></span></div>
+      <progress id="tr-bar" max="1" value="0"></progress>
+      <pre id="tr-log" class="tr-log"></pre>
+    </section>
+  </div>
+  <div class="tr-col">
+    <section class="card">
+      <details open>
+        <summary class="tr-sum">{{ t('traduction.langs.title') }}</summary>
+        <label class="tr-lbl" for="tr-search">{{ t('traduction.langs.search') }}</label>
+        <input id="tr-search" type="search" class="tr-inp" placeholder="{{ t('traduction.langs.search_ph') }}">
+        <div id="tr-langlist"></div>
+        <p class="tr-note">{{ t('traduction.langs.note') }}</p>
+      </details>
+    </section>
+    <section class="card">
+      <h2>{{ t('traduction.langs.new') }}</h2>
+      <div class="tr-two">
+        <div><label class="tr-lbl" for="tr-newcode">{{ t('traduction.langs.code') }}</label><input id="tr-newcode" class="tr-inp" maxlength="3" autocomplete="off"></div>
+        <div><label class="tr-lbl" for="tr-newname">{{ t('traduction.langs.name') }}</label><input id="tr-newname" class="tr-inp" maxlength="40" autocomplete="off"></div>
+      </div>
+      <div class="tr-actions"><button type="button" class="btn primary" id="tr-create">{{ t('traduction.langs.create') }}</button></div>
+      <p id="tr-newmsg" class="tr-msg" role="status"></p>
+    </section>
+  </div>
+</div>
+{% endblock %}

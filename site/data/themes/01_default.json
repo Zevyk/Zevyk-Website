@@ -3,11 +3,11 @@
   "name": "Default",
   "default": true,
   "vars": {
-    "--bg": "#080820",
-    "--bg-card": "#111138",
-    "--bg-mid": "#0e0e40",
+    "--bg": "#060618",
+    "--bg-card": "rgba(17,17,56,.84)",
+    "--bg-mid": "rgba(14,14,64,.84)",
     "--bg-input": "#0c0c2c",
-    "--bg-nav": "rgba(8, 8, 32, .94)",
+    "--bg-nav": "rgba(8,8,32,.88)",
     "--bg-hover": "rgba(79,110,247,.08)",
     "--border": "rgba(99,120,255,.18)",
     "--border-bright": "rgba(99,120,255,.38)",
@@ -64,6 +64,9 @@
     "--accent-border": "rgba(129,140,248,.42)",
     "--sb-w": "264px",
     "--font": "system-ui, -apple-system, Segoe UI, sans-serif",
-    "--service-indicator": "#4f6ef7"
-  }
+    "--service-indicator": "#4f6ef7",
+    "--fx-image-opacity": ".9"
+  },
+  "background": "stars",
+  "background_image": "galaxie.webp"
 }

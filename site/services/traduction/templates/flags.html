@@ -1,0 +1,23 @@
+{% extends "base_tr.html" %}
+{% block title %}{{ t('traduction.tabs.flags') }} · {{ svc.name(lang) }}{% endblock %}
+{% block page %}
+<div class="tr-grid">
+  <section class="card">
+    <h2>{{ t('traduction.flags.grant') }}</h2>
+    <label class="tr-lbl" for="tr-user">{{ t('traduction.flags.user') }}</label>
+    <input id="tr-user" type="search" class="tr-inp" autocomplete="off" placeholder="{{ t('traduction.flags.user_ph') }}">
+    <select id="tr-userpick" class="tr-inp" hidden></select>
+    <label class="tr-lbl" for="tr-flaglang">{{ t('traduction.flags.lang') }}</label>
+    <select id="tr-flaglang" class="tr-inp"></select>
+    <label class="tr-lbl" for="tr-exp">{{ t('traduction.flags.expires') }}</label>
+    <input id="tr-exp" type="date" class="tr-inp">
+    <label class="tr-chk"><input type="checkbox" id="tr-noexp" checked> {{ t('traduction.flags.no_expiry') }}</label>
+    <div class="tr-actions"><button type="button" class="btn primary" id="tr-grant">{{ t('traduction.flags.grant_btn') }}</button></div>
+    <p id="tr-msg" class="tr-msg" role="status"></p>
+  </section>
+  <section class="card">
+    <h2>{{ t('traduction.flags.active') }}</h2>
+    <div id="tr-list"></div>
+  </section>
+</div>
+{% endblock %}

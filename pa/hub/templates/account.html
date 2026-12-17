@@ -16,6 +16,53 @@
 {% endif %}
 
 <div class="opts">
+  {% if user.role != 'guest' %}
+  <details class="opt" {% if opened == 'profile' %}open{% endif %}>
+    <summary>{{ t('account.section_profile') }}<span class="val">{{ user.pseudo }} · {{ t('account.profile_public') if user.profile_public else t('account.profile_private') }}</span></summary>
+    <div class="inner">
+      <div class="pf-photo">
+        <span class="pf-av">{% if user.avatar_v %}<img src="{{ url_for('web.my_avatar', v=user.avatar_v) }}" alt="" width="96" height="96">{% else %}<span aria-hidden="true">{{ user.pseudo[:1]|upper }}</span>{% endif %}</span>
+        <div class="pf-ctl">
+          <span class="mut">{{ t('account.avatar') }}</span>
+          <div class="actions">
+            <button type="button" id="pf-pick">{{ t('account.avatar_choose') }}</button>
+            {% if user.avatar_v %}
+            <form method="post" class="inline">{{ csrf() }}<input type="hidden" name="action" value="avatar_remove"><button type="submit">{{ t('account.avatar_remove') }}</button></form>
+            {% endif %}
+          </div>
+          <input type="file" id="pf-file" accept="image/*" hidden>
+        </div>
+      </div>
+      <form method="post" id="pf-crop" class="pf-crop" hidden data-err-type="{{ t('err.avatar_bad') }}" data-err-size="{{ t('err.avatar_too_big') }}">
+        {{ csrf() }}<input type="hidden" name="action" value="avatar"><input type="hidden" name="avatar" value="">
+        <div class="pf-stage"><canvas id="pf-stage" width="220" height="220" tabindex="0" aria-label="{{ t('account.crop_label') }}"></canvas><span class="pf-ring" aria-hidden="true"></span></div>
+        <div class="pf-side">
+          <label>{{ t('account.zoom') }}<input type="range" id="pf-zoom" min="1" max="4" step="0.01" value="1"></label>
+          <span class="mut small">{{ t('account.crop_hint') }}</span>
+          <p class="mut small" id="pf-msg" role="status"></p>
+          <div class="actions"><button type="submit" class="p">{{ t('account.avatar_save') }}</button><button type="button" id="pf-cancel">{{ t('account.cancel') }}</button></div>
+        </div>
+      </form>
+      <hr class="pf-sep">
+      <form method="post">
+        {{ csrf() }}<input type="hidden" name="action" value="pseudo">
+        {{ field('pseudo', t('register.pseudo'), 'text', user.pseudo, 'nickname') }}
+        <button type="submit">{{ t('account.save') }}</button>
+      </form>
+      <hr class="pf-sep">
+      <form method="post">
+        {{ csrf() }}<input type="hidden" name="action" value="profile">
+        <div class="f">
+          <label>{{ t('account.bio') }}<textarea class="in pf-bio" name="bio" id="pf-bio" rows="3" maxlength="160">{{ user.bio }}</textarea></label>
+          <span class="hint" id="pf-count">{{ user.bio|length }} / 160</span>
+        </div>
+        <label class="check"><input type="checkbox" name="private" value="1" {% if not user.profile_public %}checked{% endif %}><span><strong>{{ t('account.private') }}</strong><br><span class="mut small">{{ t('account.private_hint') }}</span></span></label>
+        <button type="submit" class="p">{{ t('account.save') }}</button>
+      </form>
+    </div>
+  </details>
+  {% endif %}
+
   <details class="opt" {% if opened == 'lang' %}open{% endif %}>
     <summary>{{ t('account.section_lang') }}<span class="val">{% for code, name in languages %}{% if code == lang %}{{ name }}{% endif %}{% endfor %}</span></summary>
     <div class="inner">
@@ -43,7 +90,8 @@
     </div>
   </details>
 
-  <details class="opt" {% if opened == 'pseudo' %}open{% endif %}>
+  {% if user.role == 'guest' %}
+  <details class="opt" {% if opened in ('pseudo', 'profile') %}open{% endif %}>
     <summary>{{ t('account.section_pseudo') }}<span class="val">{{ user.pseudo }}</span></summary>
     <div class="inner">
       <form method="post">
@@ -53,6 +101,7 @@
       </form>
     </div>
   </details>
+  {% endif %}
 
   {% if user.role != 'guest' %}
   <details class="opt" {% if opened == 'password' %}open{% endif %}>
@@ -125,3 +174,4 @@
 <form method="post" action="{{ url_for('web.logout') }}">{{ csrf() }}<button type="submit" class="w">{{ t('nav.logout') }}</button></form>
 {% endif %}
 {% endblock %}
+{% block scripts %}{% if user.role != 'guest' %}<script src="{{ url_for('static', filename='avatar.js') }}"></script>{% endif %}{% endblock %}

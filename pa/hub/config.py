@@ -11,6 +11,7 @@ PKG = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(PKG)
 ENV_FILE = os.environ.get("HUB_ENV_FILE") or os.path.join(ROOT, ".env")
 DATA_DIR = os.environ.get("HUB_DATA_DIR") or os.path.join(ROOT, "data")
+LANG_DIR = os.environ.get("HUB_LANG_DIR") or os.path.join(ROOT, "lang")
 
 _TEMPLATE = """\
 # Réglages de la coque PythonAnywhere. Ne partage JAMAIS ce fichier.

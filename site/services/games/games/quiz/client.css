@@ -1,0 +1,51 @@
+/* Quiz : tout vient des variables du thème (le thème de Noël s'applique tout seul). */
+.qz { --qz-ok: #2e9e5b; --qz-bad: #d9534f; --qz-warn: #d9922e; width: 100%; max-width: 46rem; margin: auto; display: flex; flex-direction: column; gap: .9rem; color: var(--text); }
+.qz [hidden] { display: none !important; }
+.qz-top { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.qz-top h1 { margin: 0 auto 0 0; font-size: 1.5rem; }
+.qz-chip-info { display: inline-flex; align-items: center; min-height: 2rem; padding: 0 .8rem; border-radius: 1rem; background: var(--bg-card); border: 1px solid var(--border); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.qz-meta { display: flex; flex-wrap: wrap; gap: .4rem; }
+.qz-tag { padding: .15rem .6rem; border-radius: 1rem; font-size: .8rem; color: var(--text-muted); background: var(--bg-card); border: 1px solid var(--border); }
+.qz-tag.d-easy { color: var(--qz-ok); border-color: var(--qz-ok); }
+.qz-tag.d-medium { color: var(--qz-warn); border-color: var(--qz-warn); }
+.qz-tag.d-hard { color: var(--qz-bad); border-color: var(--qz-bad); }
+.qz-tag.warn { color: var(--qz-warn); border-color: var(--qz-warn); }
+.qz-barrow { display: flex; align-items: center; gap: .7rem; }
+.qz-bar { flex: 1; height: .6rem; overflow: hidden; border-radius: .3rem; background: var(--border); }
+.qz-fill { height: 100%; width: 100%; background: var(--primary); transition: width .12s linear, background-color .2s; }
+.qz-fill.low { background: var(--qz-bad); }
+.qz-left { min-width: 2.6rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.qz-q { margin: .3rem 0; font-size: 1.35rem; line-height: 1.35; overflow-wrap: anywhere; }
+.qz-answers { display: flex; flex-direction: column; gap: .55rem; }
+.qz-ans { display: flex; align-items: center; gap: .8rem; min-height: 3rem; padding: .5rem .9rem; font: inherit; text-align: left; color: var(--text); background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.qz-ans:hover:not([disabled]), .qz-ans:focus-visible { border-color: var(--primary); background: var(--bg-input); }
+.qz-ans[disabled] { cursor: default; }
+.qz-key { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.7rem; height: 1.7rem; border-radius: 8px; font-size: .85rem; font-weight: 700; color: var(--text-muted); border: 1px solid var(--border); }
+.qz-txt { overflow-wrap: anywhere; }
+.qz-ans.ok { border-color: var(--qz-ok); background: color-mix(in srgb, var(--qz-ok) 18%, var(--bg-card)); }
+.qz-ans.bad { border-color: var(--qz-bad); background: color-mix(in srgb, var(--qz-bad) 18%, var(--bg-card)); }
+.qz-ans.ok .qz-key, .qz-ans.bad .qz-key { color: var(--text); border-color: currentColor; }
+.qz-skip { align-self: flex-start; }
+.qz-after { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; min-height: 6rem; }
+.qz-after h3, .qz-after p { margin: 0; }
+.qz-go { margin-top: .3rem; min-width: 12rem; }
+.qz-okt { color: var(--qz-ok); }
+.qz-bad { color: var(--qz-bad); }
+.qz-muted { color: var(--text-muted); font-size: .9rem; }
+.qz-card { max-width: 36rem; width: 100%; margin: 2rem auto; padding: 1.4rem; display: flex; flex-direction: column; gap: .9rem; background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--primary); border-radius: 14px; }
+.qz-card h1, .qz-card h2, .qz-card p { margin: 0; }
+.qz-form { display: flex; flex-direction: column; gap: .9rem; }
+.qz-field { display: flex; flex-direction: column; gap: .35rem; }
+.qz-field label { font-size: .85rem; color: var(--text-muted); }
+.qz-select { min-height: 2.6rem; padding: 0 .6rem; font: inherit; color: var(--text); background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; }
+.qz-select:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.qz-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.qz-chip { min-height: 2.2rem; padding: 0 .9rem; font: inherit; color: var(--text); background: var(--bg-input); border: 1px solid var(--border); border-radius: 1.1rem; cursor: pointer; }
+.qz-chip:hover { border-color: var(--primary); }
+.qz-chip.on { border-color: var(--primary); background: var(--primary); color: #fff; }
+.qz-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.qz-big { font-size: 2.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.qz-missed { display: flex; flex-direction: column; gap: .5rem; max-height: 22rem; overflow-y: auto; }
+.qz-miss { display: flex; flex-direction: column; gap: .1rem; padding: .6rem .8rem; background: var(--bg-input); border-radius: 10px; font-size: .92rem; }
+@media (max-width: 520px) { .qz-q { font-size: 1.15rem; } .qz-card { margin: 1rem auto; } }
+@media (prefers-reduced-motion: reduce) { .qz * { transition: none !important; } }

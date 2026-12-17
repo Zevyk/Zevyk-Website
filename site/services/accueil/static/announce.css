@@ -1,0 +1,45 @@
+/* Annonces, sondages et questions de la communauté (accueil). Couleurs : variables du thème. */
+.ann { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.25rem; }
+.ann:empty { display: none; }
+.ann-items, .ann-admin, .ann-ended { display: flex; flex-direction: column; gap: 1rem; }
+.ann-items:empty, .ann-ended:empty { display: none; }
+.ann-msg { margin: 0; padding: .5rem .75rem; border: 1px solid var(--success); border-radius: 8px; font-size: .9rem; }
+.ann-msg.err { border-color: var(--danger); color: var(--danger); }
+.ann-badge { display: inline-block; padding: .1rem .6rem; border: 1px solid var(--primary); border-radius: 999px; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--primary); white-space: nowrap; }
+.ann-strip, .ann-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; }
+.ann-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+.ann-strip .ann-text { flex: 1; min-width: 14rem; }
+.ann-card { display: flex; flex-direction: column; gap: .7rem; }
+.ann-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+.ann-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.ann h2 { margin: 0; font-size: 1.1rem; }
+.ann p { margin: 0; }
+.ann-body { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-muted); }
+.ann-foot { font-size: .85rem; color: var(--text-muted); }
+.ann-small { padding: .35rem .8rem; font-size: .85rem; }
+.ann-opt { position: relative; display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; min-height: 2.75rem; padding: .6rem .8rem; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: transparent; color: var(--text); font: inherit; text-align: left; }
+.ann-opt i { position: absolute; inset: 0 auto 0 0; background: var(--primary-bg); }
+.ann-opt span, .ann-opt b { position: relative; overflow-wrap: anywhere; }
+.ann-opt.on { border-color: var(--primary); }
+button.ann-opt { cursor: pointer; }
+button.ann-opt:hover { background: var(--bg-hover); border-color: var(--primary); }
+.ann-inp { width: 100%; padding: .6rem .75rem; font: inherit; color: var(--text); background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; }
+.ann-inp:focus-visible, .ann-opt:focus-visible, .ann-add:focus-visible, .ann-tab:focus-visible, .ann-chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+textarea.ann-inp { resize: vertical; min-height: 5rem; }
+.ann-lbl { display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; color: var(--text-muted); }
+.ann-ok { color: var(--success); font-weight: 600; }
+.ann-add { display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 4rem; width: 100%; background: transparent; color: var(--text); border: 2px dashed var(--border); border-radius: 12px; font: inherit; cursor: pointer; opacity: .55; transition: opacity .12s; }
+.ann-add:hover, .ann-add:focus-visible, .ann-add[aria-expanded="true"] { opacity: 1; }
+.ann-form { display: flex; flex-direction: column; gap: .8rem; }
+.ann-form[hidden] { display: none; }
+.ann-tabs, .ann-chips, .ann-acts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ann-tab, .ann-chip { min-height: 2.5rem; padding: .4rem 1rem; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-muted); font: inherit; cursor: pointer; }
+.ann-tab[aria-pressed="true"], .ann-chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-color); }
+.ann-answers { display: flex; flex-direction: column; gap: .6rem; border-top: 1px solid var(--border); padding-top: .7rem; }
+.ann-ans { display: flex; flex-direction: column; gap: .15rem; padding-bottom: .6rem; border-bottom: 1px solid var(--border); }
+.ann-ans:last-child { border-bottom: 0; padding-bottom: 0; }
+.ann-ans-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.ann-ans .ann-body { color: var(--text); }
+.ann-ended-box > summary { cursor: pointer; padding: .4rem 0; color: var(--text); font-weight: 600; }
+.ann-ended-list { display: flex; flex-direction: column; gap: 1rem; margin-top: .75rem; }
+@media (max-width: 800px) { .ann-strip { padding: .85rem; } }

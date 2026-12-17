@@ -163,3 +163,23 @@ body.shell { overflow: hidden; }
   .nav .hide-s, .row .hide-s { display: none; }
   .show-s { display: flex; }
 }
+
+/* Compte > Profil : photo, recadrage, description */
+.pf-photo { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-top: .5rem; }
+.pf-av { display: flex; align-items: center; justify-content: center; width: 96px; height: 96px; border-radius: 50%; overflow: hidden; background: var(--primary-bg); border: 1px solid var(--line-strong); font-size: 2.4rem; font-weight: 700; color: var(--text-light); flex: none; }
+.pf-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pf-ctl { display: flex; flex-direction: column; gap: .5rem; }
+.pf-crop { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: flex-start; margin: 1.25rem 0; padding: 1rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.pf-crop[hidden] { display: none; }
+.pf-stage { position: relative; width: 220px; max-width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-s); background: var(--input); flex: none; }
+.pf-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.pf-stage canvas:active { cursor: grabbing; }
+.pf-stage canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.pf-ring { position: absolute; inset: 9.0909%; border-radius: 50%; border: 2px solid var(--primary-hover); box-shadow: 0 0 0 400px rgba(8, 8, 32, .65); pointer-events: none; }
+.pf-side { display: flex; flex-direction: column; gap: .75rem; flex: 1; min-width: 14rem; }
+.pf-side label { display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; color: var(--muted); }
+.pf-side input[type=range] { width: 100%; min-height: 44px; accent-color: var(--primary); }
+.pf-bio { height: auto; padding: .6rem .9rem; resize: vertical; line-height: 1.4; }
+.opt .inner form + .check, .opt .inner .check { margin: .75rem 0; }
+
+.pf-sep { border: 0; border-top: 1px solid var(--line); margin: 1.1rem 0; }

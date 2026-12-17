@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% block title %}{{ p.pseudo if p else t('profil.title') }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('profil.css') }}">{% endblock %}
+{% block content %}
+{% if state == 'down' %}
+  <div class="card pf"><h1>{{ t('profil.title') }}</h1><p class="muted">{{ t('profil.down') }}</p></div>
+{% elif state == 'missing' %}
+  <div class="card pf"><h1>{{ t('profil.title') }}</h1><p class="muted">{{ t('profil.missing') }}</p></div>
+{% else %}
+  <section class="card pf">
+    <span class="av xl">{{ p.pseudo[:1]|upper if p.visible else '?' }}{% if p.visible and p.avatar %}<img src="{{ url_for('avatar', uid=p.id, v=p.avatar) }}" alt="" width="120" height="120">{% endif %}</span>
+    <div class="pf-head"><h1>{{ p.pseudo }}</h1>{% if p.visible %}<span class="badge">{{ t('roles.' ~ p.role) }}</span>{% endif %}</div>
+    {% if p.visible %}
+      {% if p.bio %}<p class="pf-bio">{{ p.bio }}</p>{% endif %}
+    {% else %}
+      <p class="pf-bio muted">{{ t('profil.private') }}</p>
+    {% endif %}
+  </section>
+  {% if p.visible and not p.public %}
+    <p class="pf-note">{{ t('profil.note_self_private') if p.self else t('profil.note_admin_private') }}</p>
+  {% endif %}
+  {% if p.self %}<p><a href="{{ pa_url }}/account?open=profile" target="_top">{{ t('profil.edit') }}</a></p>{% endif %}
+{% endif %}
+{% endblock %}

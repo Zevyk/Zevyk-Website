@@ -1,0 +1,11 @@
+{
+  "id": "profil",
+  "port": 5130,
+  "access": "user",
+  "nav": false,
+  "order": 900,
+  "icon": "👤",
+  "color": "#4f6df5",
+  "name": {"en": "Profile", "fr": "Profil"},
+  "description": {"en": "A member's profile.", "fr": "Le profil d'un membre."}
+}

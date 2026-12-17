@@ -37,8 +37,21 @@ def _urllib_transport(method, path, headers, body, timeout):
         raise PAUnavailable(str(e))
 
 
-# Remplaçable dans les tests : transport(method, path, headers, body, timeout) -> (status, dict)
+def _urllib_raw(method, path, headers, timeout):
+    req = urllib.request.Request(config.PA_URL + path, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read(1_000_000)             # une photo de profil pèse quelques dizaines de ko
+    except urllib.error.HTTPError as e:
+        return e.code, b""
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        raise PAUnavailable(str(e))
+
+
+# Remplaçables dans les tests : transport(method, path, headers, body, timeout) -> (status, dict)
+# et raw_transport(method, path, headers, timeout) -> (status, octets) pour les images.
 transport = _urllib_transport
+raw_transport = _urllib_raw
 
 
 def call(method, path, body=None, token=None, timeout=8):
@@ -51,6 +64,16 @@ def call(method, path, body=None, token=None, timeout=8):
     if token:
         headers["Authorization"] = "Bearer " + token
     status, data = transport(method, path, headers, raw, timeout)
+    if status >= 500:
+        raise PAUnavailable(f"HTTP {status}")
+    return status, data
+
+
+def call_raw(method, path, token=None, timeout=8):
+    headers = {"X-Server-Secret": config.PA_SERVER_SECRET, "User-Agent": "home-server/2"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    status, data = raw_transport(method, path, headers, timeout)
     if status >= 500:
         raise PAUnavailable(f"HTTP {status}")
     return status, data
@@ -81,6 +104,22 @@ def set_prefs(token, **prefs):
     if status != 200:
         raise PAError(status, d.get("error", ""))
     return d["user"]
+
+
+def profile(token, uid):
+    """Profil de `uid` tel que le voit le titulaire du jeton (PA applique la confidentialité). None : compte introuvable."""
+    status, d = call("GET", "/api/users/%d/profile" % int(uid), token=token)
+    if status == 200:
+        return d["profile"]
+    if status == 404:
+        return None
+    raise PAError(status, d.get("error", ""))
+
+
+def avatar(token, uid):
+    """Octets WebP de la photo de `uid`, ou None (pas de photo, profil privé, compte introuvable)."""
+    status, data = call_raw("GET", "/api/users/%d/avatar" % int(uid), token=token)
+    return data if status == 200 else None
 
 
 def logout(token):

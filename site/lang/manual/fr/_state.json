@@ -1,0 +1,28 @@
+{
+  "files": {
+    "traduction.json": {
+      "tabs.me": "6802a77c752c",
+      "auto.start": "2be17aa181d8",
+      "manual.source": "c951fe1153f7",
+      "manual.file": "2c3cafa4db3f",
+      "manual.f_all": "6a72085653e4",
+      "tabs.review": "e29a79fe0c34",
+      "flags.user_ph": "96f56600f228",
+      "flags.lang": "89b86ab0e66f",
+      "js.changed_keys": "b56afe640278",
+      "js.translate_n": "70e9b4044fd5",
+      "js.running": "ae47b9e3823e",
+      "js.st_live": "98aadb37083e",
+      "js.st_draft": "0e7766b460fd",
+      "js.created": "80d78c309b31",
+      "js.approve": "7b2c7f146aba",
+      "js.no_user": "090c6fb250a8",
+      "js.no_expiry": "56b2ea414ba0",
+      "js.revoke": "0be720759ff0",
+      "js.none": "e690ccc8559d",
+      "js.granted": "ae6e0f85a14a",
+      "js.revoked": "a638b4a4e2f9",
+      "js.err_tree": "02641cfc53e1"
+    }
+  }
+}

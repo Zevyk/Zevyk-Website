@@ -1,0 +1,9 @@
+{
+  "title": "Perfil",
+  "down": "El perfil no está disponible temporalmente. Inténtalo de nuevo dentro de un momento.",
+  "missing": "Este perfil no existe",
+  "private": "Este perfil es privado",
+  "note_self_private": "Tu perfil es privado: solo tú y los administradores podéis verlo.",
+  "note_admin_private": "Este perfil es privado: puedes verlo porque eres administrador.",
+  "edit": "Editar mi perfil"
+}

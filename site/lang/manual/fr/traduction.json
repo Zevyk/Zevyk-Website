@@ -1,0 +1,34 @@
+{
+  "tabs": {
+    "me": "Mes drapeaux",
+    "review": "Éxaminer"
+  },
+  "auto": {
+    "start": "Traduire"
+  },
+  "manual": {
+    "source": "Langue source",
+    "file": "Fichier",
+    "f_all": "Tout"
+  },
+  "flags": {
+    "user_ph": "Tapez un pseudo",
+    "lang": "Langue"
+  },
+  "js": {
+    "changed_keys": "{n} clés changés",
+    "translate_n": "Traduire {n} clés",
+    "running": "Traduction...",
+    "st_live": "activé",
+    "st_draft": "brouillon",
+    "created": "Langue créée en tant que brouillon.",
+    "approve": "Approuver",
+    "no_user": "Aucun membre trouvé.",
+    "no_expiry": "Aucune expiration",
+    "revoke": "Révoquer",
+    "none": "Pas de drapeaux.",
+    "granted": "Drapeau donné.",
+    "revoked": "Drapeau révoqué.",
+    "err_tree": "dossier inconnu"
+  }
+}

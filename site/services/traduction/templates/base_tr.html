@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+{% block head %}<link rel="stylesheet" href="{{ asset('traduction.css') }}">{% endblock %}
+{% block content %}
+<h1 class="tr-h1">{{ t('traduction.title') }}</h1>
+<nav class="tr-tabs" aria-label="{{ t('traduction.title') }}">
+  {% if staff %}<a class="tr-tab{{ ' on' if page == 'auto' }}" href="{{ url_for('auto_page') }}">{{ t('traduction.tabs.auto') }}</a>{% endif %}
+  <a class="tr-tab{{ ' on' if page == 'manual' }}" href="{{ url_for('manual_page') }}">{{ t('traduction.tabs.manual') }}</a>
+  {% if staff %}
+  <a class="tr-tab{{ ' on' if page == 'review' }}" href="{{ url_for('review_page') }}">{{ t('traduction.tabs.review') }}{% if review_count %} <span class="tr-count">{{ review_count }}</span>{% endif %}</a>
+  <a class="tr-tab{{ ' on' if page == 'flags' }}" href="{{ url_for('flags_page') }}">{{ t('traduction.tabs.flags') }}</a>
+  {% endif %}
+  <a class="tr-tab{{ ' on' if page == 'me' }}" href="{{ url_for('me_page') }}">{{ t('traduction.tabs.me') }}</a>
+</nav>
+<div id="tr" data-page="{{ page }}" data-base="{{ request.script_root }}" data-csrf="{{ csrf_token() }}" data-staff="{{ 1 if staff else 0 }}" data-t='{{ msgs|tojson }}'>
+  {% block page %}{% endblock %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('traduction.js') }}"></script>{% endblock %}

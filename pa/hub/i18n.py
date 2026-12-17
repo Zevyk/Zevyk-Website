@@ -1,17 +1,23 @@
 # coding: utf-8
-"""Traductions : un fichier JSON par langue dans hub/locales/ (ajouter une langue = ajouter un fichier).
+"""Traductions du relais : un dossier par langue dans lang/ (à côté de hub/, dans pa/ ; HUB_LANG_DIR pour le changer).
+Ce dossier est propre au relais : il part avec lui à PythonAnywhere et ne partage rien avec celui du serveur maison.
 
-Le fichier contient un bloc "_meta": {"name": "Français"} puis des textes imbriqués ;
-on y accède avec des clés pointées : t("login.title").
-Une clé absente retombe sur l'anglais, puis sur la clé elle-même.
-"""
+    lang/en/            la source, écrite à la main : common.json (on y accède avec des clés pointées : t("login.title"))
+    lang/<xx>/          une langue traduite automatiquement : mêmes fichiers, écrits par le générateur et par personne d'autre
+    lang/manual/<xx>/   corrections faites à la main : elles passent avant la traduction automatique et ne sont jamais écrasées
+    _meta.json          dans chaque dossier de langue : {"name": "Français", "status": "live" | "draft"}
+
+Un texte se cherche dans cet ordre : correction manuelle -> traduction automatique -> anglais -> la clé elle-même.
+Langues disponibles = dossiers de lang/ dont l'état n'est pas « draft ». Un fichier dont le nom commence par « _ » n'est jamais lu comme des textes.
+Un fichier illisible est ignoré avec un message dans le journal : il ne fait jamais tomber le relais."""
 import json
+import logging
 import os
 import re
 
 from . import config
 
-DIR = os.path.join(config.PKG, "locales")
+log = logging.getLogger("hub.i18n")
 _LANG_RE = re.compile(r"^[a-z]{2,3}$")
 _langs = {}
 
@@ -27,16 +33,50 @@ def _flatten(data, prefix=""):
     return out
 
 
+def _read_json(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError) as e:
+        log.error("fichier de langue illisible, ignoré : %s (%s)", path, e)
+        return {}
+    if not isinstance(data, dict):
+        log.error("fichier de langue ignoré (un objet JSON est attendu) : %s", path)
+        return {}
+    return data
+
+
+def _read_layer(folder):
+    """Tous les textes d'un dossier (une couche) : {clé: texte}. common.json n'a pas de préfixe, <nom>.json préfixe par « <nom>. »."""
+    out = {}
+    if not os.path.isdir(folder):
+        return out
+    for name in sorted(os.listdir(folder)):
+        stem = name[:-5]
+        if not name.endswith(".json") or name.startswith("_") or not stem:
+            continue
+        out.update(_flatten(_read_json(os.path.join(folder, name)), "" if stem == "common" else f"{stem}."))
+    return out
+
+
 def load():
     _langs.clear()
-    for name in sorted(os.listdir(DIR)):
-        code = name[:-5]
-        if not name.endswith(".json") or not _LANG_RE.match(code):
+    root = config.LANG_DIR
+    if not os.path.isdir(root):
+        log.error("dossier des langues introuvable : %s (tous les textes s'afficheront sous forme de clés)", root)
+        return
+    for code in sorted(os.listdir(root)):
+        folder = os.path.join(root, code)
+        if not _LANG_RE.match(code) or not os.path.isdir(folder):
+            continue                                                    # manual/ : pas une langue
+        meta = _read_json(os.path.join(folder, "_meta.json"))
+        if meta.get("status", "live") != "live":
             continue
-        with open(os.path.join(DIR, name), encoding="utf-8") as f:
-            data = json.load(f)
-        meta = data.pop("_meta", {})
-        _langs[code] = {"name": meta.get("name", code), "strings": _flatten(data)}
+        strings = _read_layer(folder)
+        strings.update(_read_layer(os.path.join(root, "manual", code)))     # la correction manuelle l'emporte
+        _langs[code] = {"name": str(meta.get("name") or code), "strings": strings}
+    if "en" not in _langs:
+        log.error("la langue source (lang/en) manque ou n'est pas active : les textes absents s'afficheront sous forme de clés")
 
 
 load()

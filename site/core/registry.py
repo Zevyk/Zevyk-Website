@@ -128,14 +128,14 @@ def unload(svc):
 
 
 def reload_module(svc):
-    """Relit app.py du service (après unload) et remet ses textes à jour. Le dossier du service doit être en tête de sys.path
+    """Relit app.py du service (après unload) et relit les textes de lang/. Le dossier du service doit être en tête de sys.path
     si app.py l'y met lui-même : c'est app.py qui s'en charge à l'exécution."""
     svc.module = _load_module(svc.id, svc.path)
-    i18n.register_service(svc.id, os.path.join(svc.path, "locales"))
+    i18n.reset()
 
 
 def discover(directory=None):
-    """Lit tous les services, vérifie les manifestes, et enregistre leurs traductions."""
+    """Lit tous les services et vérifie leurs manifestes (les traductions sont dans lang/, lues par core/i18n.py)."""
     directory = directory or config.SERVICES_DIR
     found, used_ports = [], {config.GATEWAY_PORT, config.NGINX_PORT}
     for name in sorted(os.listdir(directory)):
@@ -196,7 +196,6 @@ def discover(directory=None):
         if svc.ws_port:
             used_ports.add(svc.ws_port)
         used_ports.update(svc.ws_routes.values())
-        i18n.register_service(sid, os.path.join(folder, "locales"))
         found.append(svc)
     found.sort(key=lambda s: (s.order, s.id))
     _services[:] = found

@@ -25,9 +25,19 @@
     location.replace(a.href);
   });
 
+  // Avatar : si la photo ne charge pas (service arrêté, profil devenu privé), on la retire et l'initiale reste visible
+  Array.prototype.forEach.call(document.querySelectorAll(".av img"), function (img) {
+    function drop() { if (img.parentNode) { img.parentNode.removeChild(img); } }
+    if (img.complete && img.naturalWidth === 0) { drop(); } else { img.addEventListener("error", drop); }
+  });
+
   // Menu mobile
   document.addEventListener("click", function (e) {
     if (e.target.closest("[data-toggle-sidebar]")) { body.classList.toggle("sidebar-open"); }
+  });
+
+  document.addEventListener("keydown", function (e) {           // Échap ferme le menu mobile
+    if (e.key === "Escape" && body.classList.contains("sidebar-open")) { body.classList.remove("sidebar-open"); }
   });
 
   // Thème et langue : on envoie le formulaire dès qu'on change la valeur

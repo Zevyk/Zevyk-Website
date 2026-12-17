@@ -1,9 +1,11 @@
 {% extends "layout.html" %}
 {% block title %}{{ t('accueil.title') }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('announce.css') }}">{% endblock %}
 {% block content %}
 <style nonce="{{ nonce }}">{% for s in tiles %}.tile-{{ s.id }}{--tile:{{ s.color }}}{% endfor %}</style>
 <h1>{{ t('accueil.hello', pseudo=user.pseudo) }}</h1>
 <p class="muted">{{ t('accueil.subtitle') }}</p>
+<section id="ann" class="ann" data-strings="{{ strings }}" data-csrf="{{ csrf_token() }}" data-member="{{ 1 if member else 0 }}" data-manage="{{ 1 if manage else 0 }}" data-answers="{{ 1 if answers else 0 }}"></section>
 {% if tiles %}
   <div class="tile-grid">
     {% for s in tiles %}
@@ -19,3 +21,4 @@
   <p>{{ t('accueil.empty') }}</p>
 {% endif %}
 {% endblock %}
+{% block scripts %}<script src="{{ asset('announce.js') }}"></script>{% endblock %}

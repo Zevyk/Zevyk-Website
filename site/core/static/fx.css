@@ -52,6 +52,92 @@
   radial-gradient(circle at 86% 72%, #ffd09a 0, #ff8a2b 2px, rgba(255,106,0,.35) 4.5px, transparent 8px),
   radial-gradient(circle at 40% 88%, #ffd09a 0, #ff8a2b 2px, rgba(255,106,0,.35) 4.5px, transparent 8px); }
 
+/* ── Étoiles : six groupes de points (deux par couche), chacun avec son propre scintillement (la couche) et sa propre
+   dérive lente et irrégulière (translations de quelques pixels, durées premières entre elles : jamais en phase) ── */
+.fx-stars > i { top: 0; height: 100%; opacity: var(--o2); }
+.fx-stars > i::before, .fx-stars > i::after { content: ""; position: absolute; inset: -40px; }   /* marge : la dérive ne laisse jamais de bord vide */
+.fx-stars > i::before { background-size: var(--t) var(--t); }
+.fx-stars > i::after { background-size: var(--t2) var(--t2); }
+.fx-stars > i:nth-of-type(1) { --t: 347px; --t2: 419px; --a: 10px; --d: 5s; --o1: .35; --o2: .85; }
+.fx-stars > i:nth-of-type(2) { --t: 523px; --t2: 611px; --a: 16px; --d: 7s; --o1: .25; --o2: .95; animation-delay: -3s; }
+.fx-stars > i:nth-of-type(3) { --t: 761px; --t2: 853px; --a: 24px; --d: 9s; --o1: .5; --o2: 1; animation-delay: -6s; }
+.fx-stars > i:nth-of-type(1)::before { background-image:
+  radial-gradient(circle at 8% 12%, #fff 0, #fff .6px, transparent 1.3px),
+  radial-gradient(circle at 54% 8%, #fff 0, #fff .6px, transparent 1.3px),
+  radial-gradient(circle at 92% 29%, #fff 0, #fff .6px, transparent 1.3px),
+  radial-gradient(circle at 64% 92%, #cfd9ff 0, #cfd9ff .6px, transparent 1.3px); }
+.fx-stars > i:nth-of-type(1)::after { background-image:
+  radial-gradient(circle at 31% 47%, #cfd9ff 0, #cfd9ff .6px, transparent 1.3px),
+  radial-gradient(circle at 73% 61%, #cfd9ff 0, #cfd9ff .6px, transparent 1.3px),
+  radial-gradient(circle at 18% 86%, #fff 0, #fff .6px, transparent 1.3px); }
+.fx-stars > i:nth-of-type(2)::before { background-image:
+  radial-gradient(circle at 14% 24%, #e6ecff 0, #bcd0ff 1px, transparent 2px),
+  radial-gradient(circle at 69% 18%, #e6ecff 0, #bcd0ff 1px, transparent 2px),
+  radial-gradient(circle at 26% 93%, #e6ecff 0, #bcd0ff 1px, transparent 2px); }
+.fx-stars > i:nth-of-type(2)::after { background-image:
+  radial-gradient(circle at 47% 71%, #e6ecff 0, #bcd0ff 1px, transparent 2px),
+  radial-gradient(circle at 86% 77%, #e6ecff 0, #bcd0ff 1px, transparent 2px); }
+.fx-stars > i:nth-of-type(3)::before { background-image:
+  radial-gradient(circle at 22% 38%, #fff 0, rgba(165,243,252,.9) 1.4px, rgba(165,243,252,.25) 3px, transparent 5px),
+  radial-gradient(circle at 63% 14%, #fff 0, rgba(196,181,253,.9) 1.4px, rgba(196,181,253,.25) 3px, transparent 5px); }
+.fx-stars > i:nth-of-type(3)::after { background-image:
+  radial-gradient(circle at 81% 66%, #fff 0, rgba(165,243,252,.9) 1.4px, rgba(165,243,252,.25) 3px, transparent 5px),
+  radial-gradient(circle at 39% 84%, #fff 0, rgba(196,181,253,.9) 1.4px, rgba(196,181,253,.25) 3px, transparent 5px); }
+@keyframes fx-wander-a { 0%, 100% { transform: translate3d(0, 0, 0); } 22% { transform: translate3d(calc(var(--a) * .9), calc(var(--a) * -.6), 0); }
+  47% { transform: translate3d(calc(var(--a) * -.5), calc(var(--a) * -1), 0); } 73% { transform: translate3d(calc(var(--a) * -1), calc(var(--a) * .4), 0); } }
+@keyframes fx-wander-b { 0%, 100% { transform: translate3d(0, 0, 0); } 18% { transform: translate3d(calc(var(--a) * -.8), calc(var(--a) * .7), 0); }
+  41% { transform: translate3d(calc(var(--a) * .6), calc(var(--a) * 1), 0); } 68% { transform: translate3d(calc(var(--a) * 1), calc(var(--a) * -.3), 0); } 84% { transform: translate3d(calc(var(--a) * .2), calc(var(--a) * -.8), 0); } }
+@keyframes fx-wander-c { 0%, 100% { transform: translate3d(0, 0, 0); } 27% { transform: translate3d(calc(var(--a) * .3), calc(var(--a) * .9), 0); }
+  52% { transform: translate3d(calc(var(--a) * -1), calc(var(--a) * .2), 0); } 79% { transform: translate3d(calc(var(--a) * .7), calc(var(--a) * -.9), 0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .fx-stars > i { will-change: opacity; animation: fx-flicker var(--d) ease-in-out infinite alternate; }
+  .fx-stars > i::before, .fx-stars > i::after { will-change: transform; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+  .fx-stars > i:nth-of-type(1)::before { animation-name: fx-wander-a; animation-duration: 23s; animation-delay: -9s; }
+  .fx-stars > i:nth-of-type(1)::after { animation-name: fx-wander-b; animation-duration: 31s; animation-delay: -17s; }
+  .fx-stars > i:nth-of-type(2)::before { animation-name: fx-wander-c; animation-duration: 37s; animation-delay: -5s; }
+  .fx-stars > i:nth-of-type(2)::after { animation-name: fx-wander-a; animation-duration: 43s; animation-delay: -29s; }
+  .fx-stars > i:nth-of-type(3)::before { animation-name: fx-wander-b; animation-duration: 53s; animation-delay: -13s; }
+  .fx-stars > i:nth-of-type(3)::after { animation-name: fx-wander-c; animation-duration: 61s; animation-delay: -41s; }
+}
+
+/* ── Poussière lumineuse : petits points bleu pâle qui montent très lentement ── */
+.fx-dust > i { top: 0; --dy: calc(var(--t) * -1); }
+.fx-dust > i:nth-of-type(1) { --t: 380px; --d: 80s; opacity: .45; background-image:
+  radial-gradient(circle at 10% 22%, #dbeafe 0, #bfdbfe 1px, transparent 2.4px), radial-gradient(circle at 41% 64%, #dbeafe 0, #bfdbfe 1px, transparent 2.4px),
+  radial-gradient(circle at 66% 30%, #dbeafe 0, #bfdbfe 1px, transparent 2.4px), radial-gradient(circle at 90% 84%, #dbeafe 0, #bfdbfe 1px, transparent 2.4px),
+  radial-gradient(circle at 24% 94%, #dbeafe 0, #bfdbfe 1px, transparent 2.4px); }
+.fx-dust > i:nth-of-type(2) { --t: 520px; --d: 60s; opacity: .6; background-image:
+  radial-gradient(circle at 16% 40%, #e0f2fe 0, #93c5fd 1.4px, rgba(147,197,253,.25) 3.4px, transparent 6px),
+  radial-gradient(circle at 52% 12%, #e0f2fe 0, #93c5fd 1.4px, rgba(147,197,253,.25) 3.4px, transparent 6px),
+  radial-gradient(circle at 78% 62%, #e0f2fe 0, #93c5fd 1.4px, rgba(147,197,253,.25) 3.4px, transparent 6px),
+  radial-gradient(circle at 36% 84%, #e0f2fe 0, #93c5fd 1.4px, rgba(147,197,253,.25) 3.4px, transparent 6px); }
+.fx-dust > i:nth-of-type(3) { --t: 700px; --d: 48s; opacity: .75; background-image:
+  radial-gradient(circle at 22% 26%, #fff 0, #a5f3fc 2px, rgba(103,232,249,.25) 5px, transparent 9px),
+  radial-gradient(circle at 72% 20%, #fff 0, #c4b5fd 2px, rgba(167,139,250,.25) 5px, transparent 9px),
+  radial-gradient(circle at 84% 74%, #fff 0, #a5f3fc 2px, rgba(103,232,249,.25) 5px, transparent 9px),
+  radial-gradient(circle at 38% 86%, #fff 0, #c4b5fd 2px, rgba(167,139,250,.25) 5px, transparent 9px); }
+
+/* ── Grille néon : grille fine qui descend lentement (même vitesse partout), lueur fixe en bas de page ── */
+.fx-grid > i { top: calc(var(--t) * -1); --dy: var(--t); }
+.fx-grid > i:nth-of-type(1) { --t: 64px; --d: 10s; background-image:
+  linear-gradient(rgba(34,211,238,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,.09) 1px, transparent 1px); }
+.fx-grid > i:nth-of-type(3) { --t: 256px; --d: 40s; background-image:
+  linear-gradient(rgba(34,211,238,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,.16) 1px, transparent 1px); }
+.fx-grid > i:nth-of-type(2) { --t: 0px; top: 0; height: 100%; background-size: 100% 100%; animation: none; will-change: auto;
+  background-image: radial-gradient(ellipse at 50% 108%, rgba(34,211,238,.28), rgba(79,110,247,.12) 38%, transparent 68%); }
+
+/* ── Aurore : grandes taches très floues (dégradés sans bord) qui dérivent lentement, en sens contraires ── */
+.fx-aurora > i { top: 0; }
+.fx-aurora > i:nth-of-type(1) { --t: 900px; --d: 110s; --dy: calc(var(--t) * -1); opacity: .9; background-image:
+  radial-gradient(closest-side at 28% 36%, rgba(79,110,247,.34), transparent),
+  radial-gradient(closest-side at 74% 72%, rgba(34,211,238,.20), transparent); }
+.fx-aurora > i:nth-of-type(2) { --t: 1100px; --d: 150s; --dy: var(--t); top: calc(var(--t) * -1); opacity: .85; background-image:
+  radial-gradient(closest-side at 62% 30%, rgba(139,92,246,.30), transparent),
+  radial-gradient(closest-side at 24% 78%, rgba(79,110,247,.24), transparent); }
+.fx-aurora > i:nth-of-type(3) { --t: 760px; --d: 90s; --dy: calc(var(--t) * -1); opacity: .8; background-image:
+  radial-gradient(closest-side at 50% 44%, rgba(34,211,238,.18), transparent),
+  radial-gradient(closest-side at 82% 22%, rgba(167,139,250,.22), transparent); }
+
 /* ── Animation coupée (réglage « désactivées » ou appareil trop lent) : l'image reste ; les particules disparaissent ── */
 .fx-still > i { display: none; }
 

@@ -63,7 +63,8 @@ def security_headers(resp):
         f"frame-ancestors {origin}; base-uri 'none'; form-action 'self'; object-src 'none'")
     resp.headers["Referrer-Policy"] = "no-referrer"
     resp.headers["X-Content-Type-Options"] = "nosniff"
-    resp.headers["Cache-Control"] = "no-store"
+    if "Cache-Control" not in resp.headers:          # une route peut fixer la sienne (photos de profil)
+        resp.headers["Cache-Control"] = "no-store"
     return resp
 
 

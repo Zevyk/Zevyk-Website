@@ -1,0 +1,10 @@
+{% extends "base_tr.html" %}
+{% block title %}{{ t('traduction.tabs.me') }} · {{ svc.name(lang) }}{% endblock %}
+{% block page %}
+<section class="card">
+  <h2>{{ t('traduction.me.title') }}</h2>
+  <p class="tr-note">{{ t('traduction.me.note') }}</p>
+  <div id="tr-list"></div>
+  <p id="tr-msg" class="tr-msg" role="status"></p>
+</section>
+{% endblock %}

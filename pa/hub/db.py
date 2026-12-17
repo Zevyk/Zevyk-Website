@@ -26,6 +26,9 @@ CREATE TABLE {name} (
     lang           TEXT,
     theme          TEXT,
     fx             TEXT,
+    bio            TEXT NOT NULL DEFAULT '',
+    profile_public INTEGER NOT NULL DEFAULT 0,
+    avatar_v       INTEGER NOT NULL DEFAULT 0,
     terms_version  TEXT,
     terms_at       REAL,
     session_version INTEGER NOT NULL DEFAULT 0,
@@ -178,6 +181,20 @@ def _migrate_fx():
         con.close()
 
 
+def _migrate_profile():
+    """Profils : description, profil public (0 = privé, par défaut) et version de la photo (0 = aucune) aux bases créées avant."""
+    con = sqlite3.connect(PATH, timeout=30)
+    try:
+        have = [r[1] for r in con.execute("PRAGMA table_info(users)")]
+        for col, ddl in (("bio", "TEXT NOT NULL DEFAULT ''"), ("profile_public", "INTEGER NOT NULL DEFAULT 0"),
+                         ("avatar_v", "INTEGER NOT NULL DEFAULT 0")):
+            if col not in have:
+                con.execute("ALTER TABLE users ADD COLUMN %s %s" % (col, ddl))
+        con.commit()
+    finally:
+        con.close()
+
+
 def connect():
     global _ready
     if not _ready:
@@ -191,6 +208,7 @@ def connect():
                 _migrate_owner()
                 _migrate_ban()
                 _migrate_fx()
+                _migrate_profile()
                 _ready = True
     con = sqlite3.connect(PATH, timeout=10)
     con.row_factory = sqlite3.Row

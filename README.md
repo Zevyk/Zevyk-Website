@@ -27,11 +27,12 @@ Toutes les ~2 minutes, il redemande l'état du compte : un ban, un changement de
 clé du site (ext4)
 ├── site-version      versions de tout : site, relais, fichiers système, dépendances
 ├── system/           démarrage et mises à jour (installateur, script de vérification)
-├── pa/               code du relais, envoyé automatiquement à PythonAnywhere
+├── pa/               code du relais, envoyé automatiquement à PythonAnywhere (avec son propre dossier lang/)
 └── site/
     ├── start_server.py   lance tout : services, nginx, tunnel
     ├── core/             le socle commun (accès, rôles, thèmes, langues, sidebar)
     ├── services/         un dossier par service
+    ├── lang/             les textes : un dossier par langue (en = la source, manual/ = corrections à la main)
     └── data/             données des services et thèmes
 ```
 
@@ -40,7 +41,10 @@ clé du site (ext4)
 - **Un seul processus Python** : `start_server.py` lance chaque service dans son thread, sur son propre port (voir `port.md`).
 - **Services** : un dossier = un service. On copie `services/_template`, on choisit un port et un rôle minimum ; tuile d'accueil, sidebar, droits, thème et langue sont automatiques.
 - **Thèmes** : un fichier JSON dans `data/themes/` = un thème (les thèmes saisonniers ont leurs dates). Seul le propriétaire en publie ; chacun choisit le sien, enregistré sur son compte.
-- **Langues** : anglais et français ; ajouter une langue = ajouter un fichier de traduction.
+- **Langues** : l'anglais est la source (`lang/en/`, un fichier par service + `common.json` pour le socle) ; le français est une traduction. Une langue = un dossier de `lang/`,
+  ses corrections faites à la main sont dans `lang/manual/<langue>/` (elles passent avant la traduction automatique et ne sont jamais écrasées). Un dossier dont le `_meta.json`
+  dit `"status": "draft"` reste invisible jusqu'à son activation. Le serveur maison et le relais ont chacun leur propre `lang/` (`site/lang/`, `pa/lang/`) : rien n'est partagé.
+  Le détail est en tête de `core/i18n.py`.
 - **Réglages** : secrets et ports dans `site/.env` (jamais publié).
 
 ## Rôles

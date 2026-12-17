@@ -4,7 +4,7 @@ celles qui parlent d'un utilisateur exigent en plus Authorization: Bearer <jeton
 import hmac
 from functools import wraps
 
-from flask import Blueprint, g, jsonify, request
+from flask import Blueprint, Response, g, jsonify, request
 
 from . import accounts, config
 from .accounts import AccountError
@@ -84,6 +84,24 @@ def prefs():
         except accounts.AccountError:
             return _fail("err.generic", 400)
     return jsonify(user=accounts.public_user(accounts.get_user(g.api_user["id"])))
+
+
+@bp.get("/users/<int:uid>/profile")
+@server_only
+@user_required
+def user_profile(uid):
+    """Profil d'un compte, tel que le voit le demandeur : un profil privé ne montre que le pseudo (sauf à lui-même et aux admins)."""
+    return jsonify(profile=accounts.profile_for(g.api_user, uid))
+
+
+@bp.get("/users/<int:uid>/avatar")
+@server_only
+@user_required
+def user_avatar(uid):
+    data = accounts.avatar_for(g.api_user, uid)
+    if data is None:
+        return _fail("err.not_found", 404)
+    return Response(data, mimetype="image/webp")
 
 
 @bp.post("/logout")
