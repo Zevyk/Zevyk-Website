@@ -84,11 +84,11 @@
         if (r.guest) { left.appendChild(document.createTextNode(" ")); left.appendChild(el("span", "badge", cfg.roles.guest)); }
         right.appendChild(el("strong", "", String(r.score)));
         if (cfg.scores_mod) {
-          var d = button("btn ghost g-del", "✕", function () {
+          var d = button("btn ghost g-del", "", function () {
             if (!confirm(T.confirm_del)) { return; }
             api("POST", "/api/scores/" + cfg.game + "/delete", { uid: r.uid }).then(refresh, fail);
           });
-          d.setAttribute("aria-label", T.del_score);
+          d.appendChild(Zevyk.icon("close")); d.setAttribute("aria-label", T.del_score);
           right.appendChild(document.createTextNode(" "));
           right.appendChild(d);
         }
@@ -127,7 +127,7 @@
       data.rooms.forEach(function (r) {
         var row = el("div", "gh-rooms"), host = el("span", "", r.host_pseudo + " "), act = el("span", "gh-row");
         host.appendChild(el("span", "badge", cfg.roles[r.host_role] || r.host_role));
-        if (r.private) { host.appendChild(document.createTextNode(" ")); host.appendChild(el("span", "badge", "🔒 " + T.private)); }
+        if (r.private) { host.appendChild(document.createTextNode(" ")); host.appendChild(Zevyk.prepend(el("span", "badge", T.private), Zevyk.icon("lock"))); }
         row.appendChild(el("span", "", r.name));
         row.appendChild(host);
         row.appendChild(el("span", "", r.players.length + " / " + r.max));

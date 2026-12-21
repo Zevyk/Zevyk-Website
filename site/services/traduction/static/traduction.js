@@ -48,6 +48,7 @@
         label.appendChild(box);
         label.appendChild(el("span", "", t + "/lang"));
         label.appendChild(el("span", "tr-mono", fmt(M.changed_keys, { n: (l && l.pending[t]) || 0 })));
+        if (data.writable && data.writable[t] === false) { box.checked = false; box.disabled = true; label.appendChild(el("span", "tr-badge review", M.read_only)); }
         treesBox.appendChild(label);
       });
       refreshStart();
@@ -103,6 +104,7 @@
         if (job.running) { timer = setTimeout(tick, 1500); return; }
         var text = fmt(M.finished, { done: job.done, failed: job.failed });
         if (job.pa_push === true) { text += " " + M.pa_push_sent; } else if (job.pa_push === false) { text += " " + M.pa_push_na; }
+        if (job.error) { say(msg, (M["err_" + job.error] || M.generic) + " " + text, true); load(true); return; }
         if (job.stopped) { text = fmt(M.stopped, { reason: job.stopped }) + " " + text; }
         say(msg, text, job.failed > 0 || !!job.stopped);
         load(true);

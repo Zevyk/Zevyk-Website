@@ -1,0 +1,33 @@
+#ms { display: grid; grid-template-columns: 16rem 1fr; gap: 1rem; height: calc(100vh - 3rem); height: calc(100dvh - 3rem); }
+.ms-side, .ms-main { display: flex; flex-direction: column; gap: .5rem; min-height: 0; margin: 0; }
+.ms-side { overflow-y: auto; }
+.ms-side h1 { font-size: 1.3rem; margin: 0; }
+#ms h2 { font-size: .85rem; color: var(--text-muted); margin: .8rem 0 .2rem; }
+.ms-room { display: flex; justify-content: space-between; width: 100%; min-height: 44px; align-items: center; padding: 0 .6rem; border: 0; border-radius: 8px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ms-room.on, .ms-room:hover { background: var(--primary-bg); }
+.ms-count { background: var(--primary); color: var(--on-color); border-radius: 999px; padding: 0 .5rem; font-size: .8rem; }
+#ms-new, #ms-panel { display: flex; flex-wrap: wrap; gap: .4rem; }
+#ms-head { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+#ms-head strong { flex: 1; font-size: 1.1rem; }
+#ms-panel { max-height: 14rem; overflow-y: auto; border-block: 1px solid var(--border); padding: .5rem 0; }
+#ms-panel[hidden] { display: none; }
+.ms-member { display: flex; gap: .4rem; align-items: center; width: 100%; }
+.ms-member span:first-child { flex: 1; }
+#ms-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .6rem; min-height: 0; }
+.ms-msg { align-self: flex-start; max-width: 78%; padding: .4rem .8rem; border: 1px solid var(--border); border-radius: 14px; overflow-wrap: anywhere; }
+.ms-msg.mine { align-self: flex-end; background: var(--primary-bg); }
+.ms-msg small { display: block; color: var(--text-muted); }
+.ms-body { white-space: pre-wrap; }
+.ms-link { border: 0; background: none; color: var(--text-muted); text-decoration: underline; cursor: pointer; font: inherit; font-size: .8rem; padding: .2rem .4rem .2rem 0; }
+#ms-note, #ms-err { margin: 0; font-size: .8rem; }
+#ms-err { color: var(--danger); }
+#ms-form { display: flex; gap: .5rem; }
+#ms-form[hidden] { display: none; }
+#ms-text { flex: 1; min-width: 0; resize: none; background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: .5rem; font: inherit; }
+.ms-back { display: none; }
+@media (max-width: 800px) {
+  #ms { grid-template-columns: 1fr; height: calc(100dvh - 7rem); }
+  #ms .ms-main, #ms.open .ms-side { display: none; }
+  #ms.open .ms-main { display: flex; }
+  .ms-back { display: inline-block; }
+}

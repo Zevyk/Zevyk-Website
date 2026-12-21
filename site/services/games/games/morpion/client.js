@@ -1,6 +1,5 @@
 GameHub.ready(function (game) {
-  var EN = { you: "Your turn", them: "Opponent's turn", win: "You won!", lose: "You lost.", draw: "Draw.", wait: "Waiting for the board…" };
-  var L = ({ fr: { you: "À toi de jouer", them: "Au tour de l'adversaire", win: "Tu as gagné !", lose: "Tu as perdu.", draw: "Égalité.", wait: "En attente du plateau…" }, en: EN })[game.lang] || EN;
+  var L = game.s;
   var box = document.createElement("div"), status = document.createElement("p"), grid = document.createElement("div"), cells = [];
   box.className = "ttt"; grid.className = "ttt-grid"; status.textContent = L.wait;
   for (var i = 0; i < 9; i++) {

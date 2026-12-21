@@ -11,7 +11,7 @@
 {% endblock %}
 {% block body %}
 <main class="hero">
-  <span class="pill">● {{ t('shell.pill_check') if why == 'check' else t('shell.pill_offline') }}</span>
+  <span class="pill"><svg class="dot" viewBox="0 0 8 8" width="8" height="8" aria-hidden="true" focusable="false"><circle cx="4" cy="4" r="4" fill="currentColor"/></svg>{{ t('shell.pill_check') if why == 'check' else t('shell.pill_offline') }}</span>
   <h1>{{ t('shell.offline_title') }}</h1>
   <p class="lead">{{ t('shell.intro', site=site_name) }}</p>
   <div class="card why">

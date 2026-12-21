@@ -1,4 +1,4 @@
-{"id": "geguess", "icon": "🌍", "order": 25, "scores": true, "server_scores": true, "max_score": 25000,
+{"id": "geguess", "order": 25, "scores": true, "server_scores": true, "max_score": 25000,
  "modes": {"solo": {"access": "guest"}},
  "name": {"fr": "GéGuess", "en": "GeGuess"},
  "description": {"fr": "Un monument dans le monde, trouve le pays. (j'ai pas les droit pour l'appeler GeoGuessr)", "en": "Un monument dans le monde, trouve le pays. (j'ai pas les droit pour l'appeler GeoGuessr)"}}

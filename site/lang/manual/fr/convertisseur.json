@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "name": "Convertisseur",
+    "description": "Convertis images, sons, vidéos et documents."
+  },
+  "js": {
+    "choose": "Choisir ou déposer un fichier",
+    "hint": "Image, audio, vidéo ou document (DOCX, ODT, TXT), 99 Mo max",
+    "mb": "Mo",
+    "to": "Convertir en",
+    "quality": "Qualité",
+    "q_medium": "Moyenne",
+    "q_high": "Haute",
+    "q_light": "Légère",
+    "convert": "Convertir",
+    "mine": "Mes conversions",
+    "empty": "Aucune conversion pour le moment.",
+    "quota": "{used} conversions sur {limit} aujourd’hui",
+    "sending": "Envoi, {n} %",
+    "st_queued": "En file d’attente",
+    "st_running": "En cours, {n} %",
+    "st_done": "Disponible encore {n} min",
+    "st_error": "Échec de la conversion (non décomptée)",
+    "download": "Télécharger",
+    "cancel": "Annuler",
+    "remove": "Retirer",
+    "e_generic": "Une erreur est survenue.",
+    "e_bad_type": "Ce type de fichier n’est pas pris en charge.",
+    "e_bad_target": "Cette conversion n’est pas possible.",
+    "e_too_big": "Le fichier dépasse 99 Mo.",
+    "e_quota": "Tu as atteint la limite du jour.",
+    "e_pending": "3 conversions sont déjà en attente.",
+    "e_busy": "Le serveur est plein, réessaie plus tard.",
+    "e_unsafe": "Ce document est invalide ou contient des liens externes.",
+    "e_no_office": "La conversion de documents n’est pas installée sur le serveur.",
+    "e_forbidden": "Réservé aux membres.",
+    "e_not_found": "Ce fichier n’est plus disponible."
+  }
+}

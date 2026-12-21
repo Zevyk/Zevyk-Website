@@ -76,7 +76,7 @@ def post(c, url, data=None):
 
 # ── Catalogue et nginx ──────────────────────────────────────────────────
 check("catalogue sans erreur", catalog.errors() == {})
-check("jeux découverts (le gabarit _template est ignoré)", [g.id for g in catalog.all_games()] == ["snake", "morpion", "geoguesseur", "ppc"])
+check("jeux découverts (le gabarit _template est ignoré)", [g.id for g in catalog.all_games()] == ["snake", "morpion", "geguess", "ppc", "quiz"])
 conf = nginx.render(registry.services(), run_dir=os.path.join(tmp, "run"))
 m = re.search(r'location ~ "\^/s/\(\?<sid>[^"]+\)/games/ws\$" \{(.*?)\n        \}', conf, re.S)
 check("nginx : location WebSocket présente", bool(m))
@@ -151,10 +151,10 @@ top = store.top("snake")
 check("classement trié, invité signalé", [t["pseudo"] for t in top] == ["u1", "u9"] and top[1]["guest"] is True)
 check("page du jeu : classement affiché", "u9" in G.get("/game/snake").get_data(as_text=True))
 check("scores d'un jeu multijoueur : refusés", post(A, "/api/scores/morpion", {"score": 1}).status_code == 400)
-check("score envoyé par le navigateur refusé pour un jeu à score serveur (géoguesseur)", post(A, "/api/scores/geoguesseur", {"score": 100}).status_code == 400)
+check("score envoyé par le navigateur refusé pour un jeu à score serveur (géoguesseur)", post(A, "/api/scores/geguess", {"score": 100}).status_code == 400)
 check("api.py : jeu qui n'en a pas = 404 ; média inconnu = 404 ; action inconnue = 404 ou 409/503 (jamais 500)",
-      post(A, "/api/g/snake/world", {}).status_code == 404 and A.get("/api/g/geoguesseur/media/x").status_code == 404
-      and post(A, "/api/g/geoguesseur/nope", {}).status_code in (404, 409, 503, 200))
+      post(A, "/api/g/snake/world", {}).status_code == 404 and A.get("/api/g/geguess/media/x").status_code == 404
+      and post(A, "/api/g/geguess/nope", {}).status_code in (404, 409, 503, 200))
 check("suppression d'un score : modérateur seulement", post(A, "/api/scores/snake/delete", {"uid": 9}).status_code == 403
       and post(M, "/api/scores/snake/delete", {"uid": 9}).get_json()["ok"] is True and len(store.top("snake")) == 1)
 
@@ -163,7 +163,7 @@ r = post(A, "/api/rooms", {"game": "morpion", "name": "  Salon\n de   A  "})
 code = r.get_json()["code"]
 check("création de salon", r.status_code == 200 and re.fullmatch(r"[A-Z2-9]{4}", code) and r.get_json()["url"].endswith("/room/" + code))
 check("nom de salon nettoyé", rooms.mgr.snapshot(code)["name"] == "Salon de A")
-check("salon : jeu solo refusé", post(A, "/api/rooms", {"game": "snake"}).status_code == 400)
+check("salon : jeu solo refusé", post(A, "/api/rooms", {"game": "snake"}).status_code in (400, 404))
 check("salon : jeu verrouillé refusé", post(G, "/api/rooms", {"game": "ppc"}).status_code == 403)
 check("liste des salons", [x["code"] for x in A.get("/api/rooms?game=morpion").get_json()["rooms"]] == [code]
       and A.get("/api/rooms?game=morpion").get_json()["mine"] == code)

@@ -15,14 +15,14 @@
   "upload": "Cargar",
   "drop": "Suelte ficheros aquí para subirlos,",
   "open_share": "Abrir un elemento compartido recibido",
-  "open_share_hint": "Pega el código para compartir que te haya dado alguien.",
+  "open_share_hint": "Pega el código de uso compartido que te haya dado alguien.",
   "open": "Abrir",
   "my_shares": "Mis participaciones activas",
   "empty_trash_btn": "Vaciar papelera",
   "trash_hint": "Los elementos de la papelera cuentan para tu cuota hasta que se eliminan de forma permanente.",
   "quotas_title": "Cuotas de la cuenta",
   "quotas_hint": "Valor predeterminado para los usuarios: 1 GB. Los VIP, los moderadores y los administradores tienen espacio ilimitado. Solo el administrador puede cambiar las cuotas.",
-  "search_user": "Buscar un nombre de usuario…",
+  "search_user": "Buscar un nombre de usuario...",
   "col": {
     "name": "Nombre",
     "size": "Dimensión empresarial",
@@ -109,7 +109,7 @@
       "generic": "Algo salió mal.",
       "guest": "Crea una cuenta para usar la nube.",
       "forbidden": "No permitido.",
-      "not_found": "No se ha encontrado (quizá se haya movido o eliminado).",
+      "not_found": "No se ha encontrado (quizá se ha movido o eliminado).",
       "bad_name": "Nombre no válido (sin «/» ni «\\», 200 caracteres como máximo).",
       "exists": "Este nombre ya existe.",
       "bad_move": "Una carpeta no se puede mover a sí misma.",
@@ -125,5 +125,9 @@
       "limit_nodes": "Se ha alcanzado el límite de 20 000 artículos.",
       "too_many_tries": "Demasiados intentos. Inténtalo de nuevo dentro de unos minutos."
     }
+  },
+  "meta": {
+    "name": "Nube",
+    "description": "Almacenamiento personal gratuito: archivos, carpetas, uso compartido."
   }
 }

@@ -126,6 +126,12 @@
     "err_file": "Archivo desconocido.",
     "err_tree": "Carpeta desconocida.",
     "err_key": "Llave desconocido",
-    "stopped": "Detenido: no hay ningún motor de traducción disponible en este momento ({reason}). Inténtalo de nuevo más tarde."
+    "stopped": "Detenido: no hay ningún motor de traducción disponible en este momento ({reason}). Inténtalo de nuevo más tarde.",
+    "err_not_writable": "El servicio no puede escribir en esta carpeta de idioma. Compruebe que pertenezca a la cuenta del sitio.",
+    "read_only": "solo lectura"
+  },
+  "meta": {
+    "name": "Traducciones",
+    "description": "Traduce el sitio: traducción automática y correcciones manuales."
   }
 }

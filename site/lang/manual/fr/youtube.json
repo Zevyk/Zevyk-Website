@@ -76,5 +76,9 @@
       "network": "problème de connexion",
       "unknown": "erreur inattendue"
     }
+  },
+  "meta": {
+    "name": "YouTube",
+    "description": "Télécharge une vidéo ou seulement son audio."
   }
 }

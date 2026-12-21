@@ -3,6 +3,22 @@
   var paOrigin = body.dataset.paOrigin || "";
   var paUrl = body.dataset.paUrl || "/";
 
+  // Icônes SVG pour les écrans construits en JavaScript (les pages du serveur utilisent {{ icon('nom') }}).
+  // Zevyk.icon("close") → core/static/icons/close.svg ; Zevyk.asset("cloud", "icons/folder.svg") → static/ d'un service.
+  function iconImg(url, cls) {
+    var i = document.createElement("img");
+    i.src = url; i.alt = ""; i.className = "ic" + (cls ? " " + cls : ""); i.draggable = false; i.setAttribute("aria-hidden", "true");
+    return i;
+  }
+  window.Zevyk = {
+    icon: function (name, cls) { return iconImg("/_assets/core/icons/" + name + ".svg", cls); },
+    asset: function (service, path, cls) { return iconImg("/_assets/" + service + "/" + path, cls); },
+    // Texte de langue sans le symbole qui le précède (« ⬆ Envoyer » → « Envoyer ») : l'icône SVG le remplace.
+    plain: function (text) { return String(text).replace(/^[\s\u2190-\u21FF\u2300-\u23FF\u25A0-\u27BF\u2B00-\u2BFF]+/, ""); },
+    // Met une icône au début d'un élément (bouton, lien, ligne).
+    prepend: function (node, icon) { node.insertBefore(icon, node.firstChild); return node; }
+  };
+
   function framed() { try { return window.parent !== window; } catch (e) { return true; } }
   function notify(type) {
     if (framed() && paOrigin) { window.parent.postMessage({ type: type }, paOrigin); return true; }

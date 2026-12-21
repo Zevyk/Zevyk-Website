@@ -3,7 +3,6 @@
   "port": 5110,
   "access": "guest",
   "order": 20,
-  "icon": "📊",
   "color": "#4f6df5",
   "rescue": "moderator",
   "max_body_mb": 100,

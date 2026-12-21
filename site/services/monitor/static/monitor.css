@@ -5,6 +5,7 @@
 .live { font-size: .8rem; padding: .1rem .6rem; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); }
 .live.on { color: var(--success); border-color: var(--success); }
 .live.off { color: var(--danger); border-color: var(--danger); }
+.live .ic { width: .7em; height: .7em; vertical-align: .02em; margin-inline-end: .35em; }   /* le point prend la couleur de l'état */
 .small { font-size: .85rem; }
 .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: .85rem; }
 .grow { flex: 1 1 16rem; }

@@ -12,6 +12,10 @@ import types
 import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, ".."))
+from core import i18n  # noqa: E402
+
+i18n.reset()                                   # les vrais textes de lang/ : les noms de catégories en viennent
 spec = importlib.util.spec_from_file_location("quiz_api", os.path.join(HERE, "..", "services", "games", "games", "quiz", "api.py"))
 api = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(api)
@@ -44,7 +48,7 @@ class FakeArgos:
         return "AR " + text
 
 
-api._argos_engine = lambda: FakeArgos() if state["argos"] else None
+api._argos_engine = lambda lang="fr": FakeArgos() if state["argos"] else None
 
 
 def fake_http(url, timeout=20, max_bytes=2_000_000, data=None, headers=None):
@@ -70,7 +74,8 @@ def fake_http(url, timeout=20, max_bytes=2_000_000, data=None, headers=None):
         text = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)["q"][0]
         if state["quota"]:
             return json.dumps({"responseData": {"translatedText": "MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY"}, "responseStatus": 429, "quotaFinished": True}).encode()
-        return json.dumps({"responseData": {"translatedText": "FR " + text.replace("&", "&amp;")}, "responseStatus": 200}).encode()
+        target = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)["langpair"][0].split("|")[1].upper()
+        return json.dumps({"responseData": {"translatedText": target + " " + text.replace("&", "&amp;")}, "responseStatus": 200}).encode()
     raise AssertionError(url)
 
 
@@ -81,7 +86,7 @@ submitted = []
 
 def ctx(uid=1, lang="fr"):
     return types.SimpleNamespace(user=types.SimpleNamespace(id=uid, pseudo="t", is_guest=False), lang=lang, gid="quiz", data_dir=tmp, max_score=6000,
-                                 submit_score=lambda n: submitted.append(n) or n)
+                                 submit_score=lambda n: submitted.append(n) or n, t=lambda key: i18n.get(key, lang))
 
 
 def call(c, action, **data):
@@ -204,7 +209,7 @@ check("réserve périmée + panne : on sert quand même la vieille réserve", st
 state["code"] = 0
 
 print("traduction : MyMemory seul (quota, panne)")
-api._pools.clear(); api._tr.update(cache=None, dirty=False); api._cool.clear()
+api._pools.clear(); api._tr.update(cache={}, dirty=set()); api._cool.clear()
 shutil.rmtree(tmp); os.makedirs(tmp)
 state["quota"] = True
 r, st = call(ctx(uid=6), "start", **settings())
@@ -219,7 +224,7 @@ r, st = call(ctx(uid=6), "start", **settings())
 check("le quota revient : traduction de nouveau", not r["en"] and r["q"].startswith("FR "))
 r, st = call(ctx(uid=6, lang="en"), "start", **settings())
 check("langue anglaise : aucune traduction demandée", not r["en"] and r["q"].startswith("Question number"))
-shutil.rmtree(tmp); os.makedirs(tmp); api._tr.update(cache=None, dirty=False); api._cool.clear()     # cache vide : rien à relire
+shutil.rmtree(tmp); os.makedirs(tmp); api._tr.update(cache={}, dirty=set()); api._cool.clear()     # cache vide : rien à relire
 state["tr_fail"] = True
 api._sessions.clear()
 r, st = call(ctx(uid=7), "start", **settings(category=0, difficulty="easy"))
@@ -227,7 +232,7 @@ check("traduction en panne (réseau) : anglais, partie jouable", st == 200 and r
 state["tr_fail"] = False
 api._cool.clear()
 call(ctx(uid=7), "start", **settings(category=0, difficulty="easy"))
-api._tr.update(cache=None)
+api._tr.update(cache={})
 check("cache disque relu après redémarrage", len(api._cache(ctx())) > 0)
 check("nombres et années non traduits", api._worth("1984") is False and api._worth("Paris") is True)
 
@@ -236,7 +241,7 @@ print("traduction : la chaîne Lingva -> MyMemory -> Argos")
 
 def fresh(chain="lingva,mymemory,argos", lingva="https://l1.test,https://l2.test", **st_):
     shutil.rmtree(tmp); os.makedirs(tmp)
-    api._tr.update(cache=None, dirty=False); api._cool.clear(); api._pools.clear(); api._sessions.clear(); calls.clear()
+    api._tr.update(cache={}, dirty=set()); api._cool.clear(); api._pools.clear(); api._sessions.clear(); calls.clear()
     os.environ["QUIZ_TR_CHAIN"], os.environ["QUIZ_LINGVA_URLS"] = chain, lingva
     state.update(quota=False, tr_fail=False, argos=True, lingva_down=set())
     state.update(st_)
@@ -261,7 +266,7 @@ fresh(lingva_down={"https://l1.test", "https://l2.test"})
 st, qs, prefix = play()
 check("tous les Lingva en panne : MyMemory prend le relais", prefix == {"FR "})
 lg_before = sum(u.startswith("lingva") for u in calls)
-shutil.rmtree(tmp); os.makedirs(tmp); api._tr.update(cache=None, dirty=False)                  # mêmes textes à retraduire
+shutil.rmtree(tmp); os.makedirs(tmp); api._tr.update(cache={}, dirty=set())                  # mêmes textes à retraduire
 st, qs, prefix = play(uid=21)
 check("Lingva mis de côté : les textes suivants ne l'attendent plus", prefix == {"FR "} and sum(u.startswith("lingva") for u in calls) == lg_before)
 check("serveurs Lingva en échec mis de côté 2 min", all(0 < api._cool["lingva:" + h] - time.time() <= 121 for h in ("https://l1.test", "https://l2.test")))
@@ -289,7 +294,7 @@ check("QUIZ_TR_CHAIN : rien de valable = chaîne par défaut", api._chain() == [
 fresh(chain="libre,argos")
 st, qs, prefix = play()
 check("« libre » sans QUIZ_LIBRE_URL : sauté sans bruit", prefix == {"AR "})
-check("Argos absent ou modèle pas installé : None, sans planter ni télécharger", real_argos_engine() is None or hasattr(real_argos_engine(), "translate"))
+check("Argos absent ou modèle pas installé : None, sans planter ni télécharger", real_argos_engine("fr") is None or hasattr(real_argos_engine("fr"), "translate"))
 
 fresh(chain="lingva", lingva="ftp://nope, javascript:alert(1)")
 st, qs, prefix = play()
@@ -300,6 +305,17 @@ check("pas de partie : actions refusées", call(ctx(uid=99), "answer", n=1, choi
 check("action inconnue", call(ctx(uid=6), "nope")[1] == 404)
 check("choix hors limites traité comme « passé »", call(ctx(uid=8), "start", **settings())[1] == 200 and call(ctx(uid=8), "answer", n=1, choice=9)[0]["skipped"])
 check("score maximal borné", api.MAX_SCORE == 6000)
+
+print("une autre langue : l'espagnol")
+os.environ["QUIZ_TR_CHAIN"] = "mymemory"; os.environ.pop("QUIZ_LINGVA_URLS", None)
+api._pools.clear(); api._cool.clear(); api._sessions.clear(); calls.clear()
+r, st = call(ctx(uid=30, lang="es"), "start", **settings())
+check("espagnol : question traduite vers l'espagnol, catégorie dans sa langue", st == 200 and not r["en"] and r["q"].startswith("ES ") and r["cat"] == "Geografía")
+check("espagnol : cache disque à part (tr_es.json)", os.path.exists(os.path.join(tmp, "tr_es.json")))
+r = call(ctx(lang="es"), "config")[0]
+check("espagnol : catégories traduites et traduction annoncée", r["categories"][0]["name"] == "Cultura general" and r["translated"])
+check("langue sans texte de catégorie : le nom anglais de l'API", call(ctx(lang="de"), "config")[0]["categories"][0]["name"] in ("General Knowledge", "Allgemeinwissen"))
+check("anglais : pas de traduction", not call(ctx(lang="en"), "config")[0]["translated"])
 
 shutil.rmtree(tmp, ignore_errors=True)
 print("\n" + ("TOUT EST BON" if not fails else f"{len(fails)} ÉCHEC(S) : " + ", ".join(fails)))

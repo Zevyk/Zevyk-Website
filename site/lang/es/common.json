@@ -9,7 +9,7 @@
     "fx_off": "Apagado",
     "fx_slow": "Animación desactivada: este dispositivo parece tener problemas.",
     "fx_force": "Forzar Animación",
-    "fx_keep": "Mantenerlo desactivado",
+    "fx_keep": "Mantenerla desactivada",
     "fx_device": "EN ESTE DISPOSITIVO",
     "fx_device_enable": "Habilitar",
     "fx_device_disable": "Desactivar",
@@ -23,7 +23,7 @@
     "terms_changed": "Las condiciones de uso han cambiado. Se está volviendo a cargar el sitio para que puedas revisarlas.",
     "expired": {
       "title": "Sesión caducada",
-      "text": "Tu sesión ha finalizado. Volviendo a cargar el sitio...",
+      "text": "Tu sesión ha finalizado. Volviendo a cargar el sitio…",
       "open_site": "Abrir el sitio"
     },
     "banned": {
@@ -31,7 +31,7 @@
       "text": "Tu cuenta ha sido suspendida: no puedes usar esta parte del sitio web.",
       "reason": "Motivo:",
       "contact": "Contactar con el servicio de asistencia",
-      "until": "Fin del bloqueo:",
+      "until": "La prohibición finaliza el:",
       "permanent": "Permanente, a menos que el equipo decida lo contrario",
       "reasons": {
         "spam": "Spam",
@@ -45,7 +45,7 @@
     "enter_failed": {
       "title": "No se pudo iniciar sesión",
       "text": "El enlace ha caducado o ya se ha utilizado. Vuelve a abrir el sitio para obtener uno nuevo.",
-      "unavailable": "No se puede acceder al servicio de cuentas en este momento. Vuelve a intentarlo dentro de un momento.",
+      "unavailable": "El servicio de cuentas no está disponible en este momento. Vuelve a intentarlo dentro de un momento.",
       "retry": "Abrir el sitio"
     },
     "http": {

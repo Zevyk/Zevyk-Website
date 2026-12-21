@@ -6,9 +6,9 @@ par question (ou pas de chrono). Le serveur :
   1. garde en RAM une réserve de 50 questions par couple (catégorie, difficulté), tirée d'Open Trivia DB (gratuit, sans clé, CC BY-SA 4.0) ;
      l'API limite à 1 requête / 5 s par adresse IP : les requêtes sont donc espacées, et la réserve évite d'y retourner à chaque partie ;
   2. tire N questions au hasard (en évitant celles déjà vues par ce joueur), mélange les quatre choix et NE ENVOIE JAMAIS la bonne réponse ;
-  3. en français, traduit les questions et les réponses avec une CHAÎNE de traducteurs gratuits, essayés dans l'ordre : Lingva (serveurs publics de bénévoles),
+  3. dans une autre langue que l'anglais, traduit les questions et les réponses avec une CHAÎNE de traducteurs gratuits, essayés dans l'ordre : Lingva (serveurs publics de bénévoles),
      puis MyMemory, puis Argos Translate (bibliothèque locale, hors ligne, sans quota). Un traducteur qui échoue est mis de côté 2 min (15 min si son quota est
-     atteint) : les textes suivants passent directement au suivant. Chaque texte traduit est gardé sur disque (data/games/quiz/tr_fr.json) : une question déjà
+     atteint) : les textes suivants passent directement au suivant. Chaque texte traduit est gardé sur disque (data/games/quiz/tr_<langue>.json) : une question déjà
      traduite ne coûte plus rien. Si toute la chaîne échoue, la question est servie en anglais plutôt que de bloquer la partie ;
   4. reçoit la réponse, calcule les points et révèle la bonne réponse. Le client n'envoie jamais de score : le total est calculé ici
      et enregistré par ctx.submit_score() à la fin de la partie.
@@ -48,22 +48,22 @@ SITE = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 OPENTDB = "https://opentdb.com/api.php"
 MYMEMORY = "https://api.mymemory.translated.net/get"
 
-# (id Open Trivia DB, nom anglais exact renvoyé par l'API, nom français)
+# (id Open Trivia DB, nom anglais exact renvoyé par l'API) ; le nom affiché est dans lang/ (games.json, s.quiz.cats.c<id>)
 CATS = [
-    (9, "General Knowledge", "Culture générale"), (10, "Entertainment: Books", "Divertissement : Livres"),
-    (11, "Entertainment: Film", "Divertissement : Cinéma"), (12, "Entertainment: Music", "Divertissement : Musique"),
-    (13, "Entertainment: Musicals & Theatres", "Divertissement : Comédies musicales et théâtre"),
-    (14, "Entertainment: Television", "Divertissement : Télévision"), (15, "Entertainment: Video Games", "Divertissement : Jeux vidéo"),
-    (16, "Entertainment: Board Games", "Divertissement : Jeux de société"), (17, "Science & Nature", "Sciences et nature"),
-    (18, "Science: Computers", "Sciences : Informatique"), (19, "Science: Mathematics", "Sciences : Mathématiques"),
-    (20, "Mythology", "Mythologie"), (21, "Sports", "Sports"), (22, "Geography", "Géographie"), (23, "History", "Histoire"),
-    (24, "Politics", "Politique"), (25, "Art", "Art"), (26, "Celebrities", "Célébrités"), (27, "Animals", "Animaux"),
-    (28, "Vehicles", "Véhicules"), (29, "Entertainment: Comics", "Divertissement : Bandes dessinées"),
-    (30, "Science: Gadgets", "Sciences : Gadgets"), (31, "Entertainment: Japanese Anime & Manga", "Divertissement : Animés et mangas"),
-    (32, "Entertainment: Cartoon & Animations", "Divertissement : Dessins animés"),
+    (9, "General Knowledge"), (10, "Entertainment: Books"),
+    (11, "Entertainment: Film"), (12, "Entertainment: Music"),
+    (13, "Entertainment: Musicals & Theatres"),
+    (14, "Entertainment: Television"), (15, "Entertainment: Video Games"),
+    (16, "Entertainment: Board Games"), (17, "Science & Nature"),
+    (18, "Science: Computers"), (19, "Science: Mathematics"),
+    (20, "Mythology"), (21, "Sports"), (22, "Geography"), (23, "History"),
+    (24, "Politics"), (25, "Art"), (26, "Celebrities"), (27, "Animals"),
+    (28, "Vehicles"), (29, "Entertainment: Comics"),
+    (30, "Science: Gadgets"), (31, "Entertainment: Japanese Anime & Manga"),
+    (32, "Entertainment: Cartoon & Animations"),
 ]
 CAT_IDS = {c[0] for c in CATS}
-CAT_FR = {en: fr for _id, en, fr in CATS}
+CAT_BY_EN = {en: _id for _id, en in CATS}      # les noms français ne sont plus ici : ils sont dans lang/ (games.json, s.quiz.cats)
 DIFFS = ("any", "easy", "medium", "hard")
 COUNTS = (5, 10, 15, 20)
 TIMERS = (0, 10, 20, 30)
@@ -99,9 +99,9 @@ _seen = {}                                         # id du joueur -> questions r
 _last_start = {}
 _last_api = 0.0
 _tr_lock = threading.Lock()
-_tr = {"cache": None, "dirty": False}
+_tr = {"cache": {}, "dirty": set()}                # par langue : {langue: {empreinte du texte anglais: traduction}} et les langues à réécrire sur disque
 _cool = {}                                         # traducteur (ou « lingva:<serveur> ») -> heure où on le réessaie
-_argos = {"tr": None, "installing": False, "retry_at": 0.0, "lock": threading.Lock()}
+_argos = {"tr": {}, "installing": set(), "retry_at": {}, "lock": threading.Lock()}      # par langue cible
 
 
 # ── Réseau (une seule porte : les tests la remplacent) ───────────────────────
@@ -234,23 +234,23 @@ def _worth(text):
 
 
 def _cache_path(ctx):
-    return os.path.join(ctx.data_dir, "tr_fr.json")
+    return os.path.join(ctx.data_dir, "tr_%s.json" % ctx.lang)
 
 
 def _cache(ctx):
-    if _tr["cache"] is None:
+    if ctx.lang not in _tr["cache"]:
         try:
             with open(_cache_path(ctx), encoding="utf-8") as f:
                 data = json.load(f)
-            _tr["cache"] = data["t"] if isinstance(data, dict) and isinstance(data.get("t"), dict) else {}
+            _tr["cache"][ctx.lang] = data["t"] if isinstance(data, dict) and isinstance(data.get("t"), dict) else {}
         except (OSError, ValueError, KeyError):
-            _tr["cache"] = {}
-    return _tr["cache"]
+            _tr["cache"][ctx.lang] = {}
+    return _tr["cache"][ctx.lang]
 
 
 def _save_cache(ctx):
-    cache = _tr["cache"]
-    if not cache or not _tr["dirty"]:
+    cache = _tr["cache"].get(ctx.lang)
+    if not cache or ctx.lang not in _tr["dirty"]:
         return
     while len(cache) > TR_CACHE_MAX:
         cache.pop(next(iter(cache)))                                      # les plus anciennes d'abord
@@ -260,13 +260,13 @@ def _save_cache(ctx):
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump({"v": 1, "t": cache}, f, ensure_ascii=False)
         os.replace(tmp, _cache_path(ctx))
-        _tr["dirty"] = False
+        _tr["dirty"].discard(ctx.lang)
     except OSError:
         log.exception("écriture du cache de traduction")
 
 
-def _mymemory(text):
-    params = {"q": text, "langpair": "en|fr"}
+def _mymemory(text, lang):
+    params = {"q": text, "langpair": "en|" + lang}
     mail = _env("QUIZ_MAIL")
     if "@" in mail:
         params["de"] = mail
@@ -284,11 +284,11 @@ def _mymemory(text):
     return html.unescape(out).strip()
 
 
-def _libre(text):
+def _libre(text, lang):
     base = _env("QUIZ_LIBRE_URL")
     if not base:
         raise QuizError("tr_unavail", 503)
-    body = {"q": text, "source": "en", "target": "fr", "format": "text"}
+    body = {"q": text, "source": "en", "target": lang, "format": "text"}
     if _env("QUIZ_LIBRE_KEY"):
         body["api_key"] = _env("QUIZ_LIBRE_KEY")
     raw = _http(base.rstrip("/") + "/translate", timeout=15, max_bytes=200_000, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
@@ -301,7 +301,7 @@ def _libre(text):
     return html.unescape(out).strip()
 
 
-def _lingva(text):
+def _lingva(text, lang):
     """Lingva : des serveurs publics tenus par des bénévoles (ils relaient Google Translate). Un serveur en panne est laissé tranquille 2 min ;
     on les prend dans le désordre pour ne pas faire payer toujours le même bénévole."""
     listed = _env("QUIZ_LINGVA_URLS")
@@ -312,7 +312,7 @@ def _lingva(text):
     random.shuffle(usable)
     for base in usable[:LINGVA_TRIES]:
         try:
-            raw = _http(base + "/api/v1/en/fr/" + urllib.parse.quote(text, safe=""), timeout=7, max_bytes=100_000)
+            raw = _http(base + "/api/v1/en/" + lang + "/" + urllib.parse.quote(text, safe=""), timeout=7, max_bytes=100_000)
             out = json.loads(raw).get("translation")
             if not isinstance(out, str) or not out.strip():
                 raise QuizError("tr", 502)                                     # {"error": ...} ou réponse vide
@@ -322,53 +322,53 @@ def _lingva(text):
     raise QuizError("tr", 502)
 
 
-def _argos_engine():
-    """La traduction locale (Argos Translate, hors ligne), ou None : bibliothèque absente, ou modèle anglais -> français pas encore installé
-    (il se télécharge alors tout seul en arrière-plan, une fois, ~100 Mo ; QUIZ_ARGOS_AUTO=0 l'interdit)."""
-    if _argos["tr"] is not None:
-        return _argos["tr"]
+def _argos_engine(lang):
+    """La traduction locale (Argos Translate, hors ligne), ou None : bibliothèque absente, ou modèle anglais -> langue cible pas encore installé
+    (il se télécharge alors tout seul en arrière-plan, une fois, ~100 Mo ; QUIZ_ARGOS_AUTO=0 l'interdit). Argos n'a pas toutes les langues."""
+    if _argos["tr"].get(lang) is not None:
+        return _argos["tr"][lang]
     try:
         import argostranslate.translate as at
     except ImportError:
         return None
     try:
         langs = at.get_installed_languages()
-        en, fr = next((x for x in langs if x.code == "en"), None), next((x for x in langs if x.code == "fr"), None)
-        found = en.get_translation(fr) if en and fr else None
+        en, dst = next((x for x in langs if x.code == "en"), None), next((x for x in langs if x.code == lang), None)
+        found = en.get_translation(dst) if en and dst else None
     except Exception:                                                      # noqa: BLE001
         log.exception("Argos Translate")
         return None
     if found is None:
-        _argos_install()
+        _argos_install(lang)
         return None
-    _argos["tr"] = found
+    _argos["tr"][lang] = found
     return found
 
 
-def _argos_install():
+def _argos_install(lang):
     with _lock:
-        if _argos["installing"] or time.time() < _argos["retry_at"] or _env("QUIZ_ARGOS_AUTO") == "0":
+        if lang in _argos["installing"] or time.time() < _argos["retry_at"].get(lang, 0) or _env("QUIZ_ARGOS_AUTO") == "0":
             return
-        _argos["installing"] = True
-    threading.Thread(target=_argos_install_run, daemon=True, name="quiz-argos").start()
+        _argos["installing"].add(lang)
+    threading.Thread(target=_argos_install_run, args=(lang,), daemon=True, name="quiz-argos").start()
 
 
-def _argos_install_run():
+def _argos_install_run(lang):
     try:
         import argostranslate.package as ap
         ap.update_package_index()
-        pkg = next(p for p in ap.get_available_packages() if p.from_code == "en" and p.to_code == "fr")
+        pkg = next(p for p in ap.get_available_packages() if p.from_code == "en" and p.to_code == lang)
         ap.install_from_path(pkg.download())
-        log.info("Argos Translate : modèle anglais -> français installé")
+        log.info("Argos Translate : modèle anglais -> %s installé", lang)
     except Exception:                                                      # noqa: BLE001
         log.exception("installation du modèle Argos Translate (nouvel essai dans 30 min)")
-        _argos["retry_at"] = time.time() + 1800
+        _argos["retry_at"][lang] = time.time() + 1800
     finally:
-        _argos["installing"] = False
+        _argos["installing"].discard(lang)
 
 
-def _argos_translate(text):
-    engine = _argos_engine()
+def _argos_translate(text, lang):
+    engine = _argos_engine(lang)
     if engine is None:
         raise QuizError("tr_unavail", 503)
     try:
@@ -403,14 +403,14 @@ def _chain():
     return [n for n in dict.fromkeys(names) if n in PROVIDERS] or list(CHAIN_DEFAULT)
 
 
-def _translate_one(text):
+def _translate_one(text, lang):
     """(traduction, nom du traducteur) : chaque traducteur de la chaîne est essayé à son tour ; celui qui vient d'échouer est mis de côté un moment
     (2 min, 15 min si son quota est atteint) pour que les textes suivants passent directement au suivant, sans attendre un délai d'attente de plus."""
     for name in _chain():
         if _cooling(name):
             continue
         try:
-            return PROVIDERS[name](text), name
+            return PROVIDERS[name](text, lang), name
         except QuizError as e:
             _cool_down(name, e.code)
         except Exception:                                                  # noqa: BLE001
@@ -434,7 +434,7 @@ def _translate_texts(ctx, texts):
     if not todo:
         return out
     ex = concurrent.futures.ThreadPoolExecutor(max_workers=TR_WORKERS)
-    futs = {ex.submit(_translate_one, t): t for t in todo}
+    futs = {ex.submit(_translate_one, t, ctx.lang): t for t in todo}
     done, _pending = concurrent.futures.wait(futs, timeout=TR_BUDGET_S)
     ex.shutdown(wait=False, cancel_futures=True)
     used = {}
@@ -451,23 +451,23 @@ def _translate_texts(ctx, texts):
             _cache(ctx)[_key(futs[f])] = fr
             used[name] = used.get(name, 0) + 1
         if used:
-            _tr["dirty"] = True
+            _tr["dirty"].add(ctx.lang)
             log.info("traduction : %s", ", ".join(f"{n} {k}" for n, k in used.items()))
         _save_cache(ctx)
     return out
 
 
 def _localise(ctx, picked):
-    """Les questions tirées, en français si possible : [{q, choices (la bonne en premier), en (True = servie en anglais)}]."""
-    fr = ctx.lang == "fr"
-    tr = _translate_texts(ctx, [t for q in picked for t in [q["q"], q["right"], *q["wrong"]]]) if fr else {}
+    """Les questions tirées, dans la langue du joueur si possible : [{q, choices (la bonne en premier), en (True = servie en anglais)}]."""
+    foreign = ctx.lang != "en"
+    tr = _translate_texts(ctx, [t for q in picked for t in [q["q"], q["right"], *q["wrong"]]]) if foreign else {}
     out = []
     for q in picked:
         texts = [q["q"], q["right"], *q["wrong"]]
-        if fr and all(t in tr for t in texts) and len({tr[t].lower() for t in texts[1:]}) == 4:
+        if foreign and all(t in tr for t in texts) and len({tr[t].lower() for t in texts[1:]}) == 4:
             texts, en = [tr[t] for t in texts], False
         else:
-            en = fr                                                           # français demandé mais pas obtenu : on le signale au joueur
+            en = foreign                                                      # traduction demandée mais pas obtenue : on le signale au joueur
         out.append({"q": texts[0], "right": texts[1], "wrong": texts[2:], "en": en, "diff": q["diff"], "cat": q["cat"]})
     return out
 
@@ -484,7 +484,9 @@ def _sweep():
 
 
 def _cat_name(ctx, en):
-    return CAT_FR.get(en, en) if ctx.lang == "fr" else en
+    """Nom de la catégorie dans la langue du joueur (ctx.t lit lang/<langue>/games.json, « s.quiz.cats.c<id> »), sinon le nom anglais de l'API."""
+    cid, look = CAT_BY_EN.get(en), getattr(ctx, "t", None)
+    return (look("games.s.quiz.cats.c%d" % cid) if look and cid else None) or en
 
 
 def _ask(ctx, sess):
@@ -524,9 +526,8 @@ def _handle(ctx, action, data):
     if action not in ("config", "start", "ready", "answer", "next"):
         raise QuizError("not_found", 404)
     if action == "config":
-        names = (lambda c: c[2]) if ctx.lang == "fr" else (lambda c: c[1])
-        return {"categories": [{"id": c[0], "name": names(c)} for c in CATS], "counts": list(COUNTS), "timers": list(TIMERS), "difficulties": list(DIFFS),
-                "translated": ctx.lang == "fr"}
+        return {"categories": [{"id": c[0], "name": _cat_name(ctx, c[1])} for c in CATS], "counts": list(COUNTS), "timers": list(TIMERS), "difficulties": list(DIFFS),
+                "translated": ctx.lang != "en"}
     with _lock:
         _sweep()
     now = time.time()

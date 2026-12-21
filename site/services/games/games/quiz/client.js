@@ -1,35 +1,9 @@
 // Quiz : le navigateur n'affiche que ce que le serveur lui donne (api.py) ; la bonne réponse n'arrive qu'après le choix.
 GameHub.ready(function (game) {
   "use strict";
-  var EN = {
-    title: "Quiz", intro: "Multiple-choice questions on every subject. Pick a category, a difficulty, how many questions and, if you want a challenge, a timer.",
-    cat: "Category", all_cats: "All categories", diff: "Difficulty", d_any: "Any", d_easy: "Easy", d_medium: "Medium", d_hard: "Hard",
-    count: "Number of questions", timer: "Timer per question", t_none: "No timer", t_s: "{n} s", start: "Start", quit: "Quit", again: "Play again", retry: "Try again",
-    loading: "Looking for questions… (it can take a few seconds)", points: "Easy 100 points, medium 150, hard 200. With a timer, answering fast adds up to 50 % more.",
-    qn: "Question {n} / {of}", score: "Score {n}", next: "Next question", result: "See the result", skip: "Skip", left: "{n} s",
-    ok: "Correct!", bad: "Wrong", timeout: "Time's up", skipped: "Skipped", pts: "+{n} points", speed: "including {n} for speed",
-    en_note: "Not translated", tr_note: "The questions are translated automatically and may contain mistakes.",
-    final: "Game over", total: "{n} points", correct_of: "{a} correct out of {b}", best: "Your best: {n}", missed: "To review", right: "Answer: {a}", mine: "You said: {a}",
-    credits: "Questions: Open Trivia DB (CC BY-SA 4.0).", credits_tr: " Automatic translation: Lingva, MyMemory or Argos Translate.", sorry: "Something went wrong.",
-    e_busy: "Slow down a little, then try again.", e_net: "The question service did not answer. Try again in a moment.",
-    e_no_questions: "Not enough questions for this choice. Try another category or difficulty.", e_game: "The game was interrupted. Start a new one.", e_bad_request: "The game was interrupted. Start a new one."
-  };
-  var FR = {
-    title: "Quiz", intro: "Des QCM sur tous les sujets. Choisis une catégorie, une difficulté, le nombre de questions et, si tu veux du défi, un chrono.",
-    cat: "Catégorie", all_cats: "Toutes les catégories", diff: "Difficulté", d_any: "Toutes", d_easy: "Facile", d_medium: "Moyenne", d_hard: "Difficile",
-    count: "Nombre de questions", timer: "Chrono par question", t_none: "Sans chrono", t_s: "{n} s", start: "Commencer", quit: "Quitter", again: "Rejouer", retry: "Réessayer",
-    loading: "Recherche des questions… (ça peut prendre quelques secondes)", points: "Facile 100 points, moyenne 150, difficile 200. Avec un chrono, répondre vite ajoute jusqu'à 50 % de plus.",
-    qn: "Question {n} / {of}", score: "Score {n}", next: "Question suivante", result: "Voir le résultat", skip: "Passer", left: "{n} s",
-    ok: "Bonne réponse !", bad: "Raté", timeout: "Temps écoulé", skipped: "Question passée", pts: "+{n} points", speed: "dont {n} de rapidité",
-    en_note: "Non traduite", tr_note: "Les questions sont traduites automatiquement : elles peuvent contenir des erreurs.",
-    final: "Partie terminée", total: "{n} points", correct_of: "{a} bonne(s) réponse(s) sur {b}", best: "Ton meilleur score : {n}", missed: "À revoir", right: "Réponse : {a}", mine: "Ta réponse : {a}",
-    credits: "Questions : Open Trivia DB (CC BY-SA 4.0).", credits_tr: " Traduction automatique : Lingva, MyMemory ou Argos Translate.", sorry: "Une erreur est survenue.",
-    e_busy: "Doucement, réessaie dans un instant.", e_net: "Le service de questions ne répond pas. Réessaie dans un instant.",
-    e_no_questions: "Pas assez de questions pour ce choix. Essaie une autre catégorie ou difficulté.", e_game: "La partie a été interrompue. Lance-en une nouvelle.", e_bad_request: "La partie a été interrompue. Lance-en une nouvelle."
-  };
-  var T = game.lang === "fr" ? FR : EN, KEY = "quiz.settings";
-  function tr(k, v) { var s = T[k] || EN[k] || k; for (var i in (v || {})) { s = s.split("{" + i + "}").join(v[i]); } return s; }
-  function fmt(n) { return Number(n).toLocaleString(game.lang === "fr" ? "fr-FR" : "en-US"); }
+  var T = game.s, KEY = "quiz.settings";
+  function tr(k, v) { var s = T[k] || k; for (var i in (v || {})) { s = s.split("{" + i + "}").join(v[i]); } return s; }
+  function fmt(n) { return Number(n).toLocaleString(game.lang); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
   function btn(text, cls, fn) { var b = el("button", cls || "btn", text); b.type = "button"; b.addEventListener("click", fn); return b; }
   function errText(r) { return tr(r && r.error && T["e_" + r.error] ? "e_" + r.error : "e_net"); }

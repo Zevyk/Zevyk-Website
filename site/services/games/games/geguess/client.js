@@ -1,41 +1,16 @@
 // Quel pays ? : le navigateur n'affiche que ce que le serveur lui donne (api.py) ; la bonne réponse n'arrive qu'après le choix.
 GameHub.ready(function (game) {
   "use strict";
-  var EN = {
-    title: "GeGuess", round: "Round {n} / {of}", score: "Score {n}", loading: "Preparing the world map (first launch only, it can take a minute)…",
-    finding: "Looking for a place…", retry: "Try again", quit: "Quit", start: "Start", again: "Play again",
-    intro: "{of} rounds. Each one shows a landmark somewhere in the world: find the country.",
-    points: "The closer your country is to the landmark, the more points you get. Bonuses for the right continent, for a neighbouring country, and for the right country (plus a speed bonus if you find it fast).",
-    wait: "Loading the picture…", alt: "Mystery picture: which country is it?",
-    pick: "Or search the list", search: "Search a country", none: "No country found", click: "Click a country on the map", validate: "Confirm: {n}",
-    zin: "Zoom in", zout: "Zoom out", zreset: "Whole world", bravo: "Well done!", almost: "Almost!", miss: "Missed",
-    yours: "Your answer", right: "Right answer", dist: "Distance to your country", pts: "Points", b_country: "Right country", b_border: "Neighbouring country",
-    b_cont: "Continent: {n}", b_dist: "Distance", b_speed: "Speed ({s} s)", total_round: "Total",
-    cont_eu: "Europe", cont_as: "Asia", cont_af: "Africa", cont_na: "North America", cont_sa: "South America", cont_oc: "Oceania",
-    next: "Next round", result: "See the result", unknown: "Unknown place", photo: "Photo", source: "Source",
-    final: "Game over", total: "{n} points", best: "Your best: {n}", sorry: "Something went wrong.",
-    e_busy: "Slow down a little, then try again.", e_no_place: "No picture available right now. Try again in a moment.", e_net: "The picture servers did not answer. Try again in a moment.",
-    e_world_failed: "The world map could not be downloaded. Try again later.", e_img: "The picture could not be loaded.", e_game: "The game was interrupted. Start a new one."
-  };
-  var FR = {
-    title: "GéGuess", round: "Manche {n} / {of}", score: "Score {n}", loading: "Préparation de la carte du monde (première fois seulement, ça peut prendre une minute)…",
-    finding: "Recherche d'un lieu…", retry: "Réessayer", quit: "Quitter", start: "Commencer", again: "Rejouer",
-    intro: "{of} manches. Chacune montre un monument quelque part dans le monde : trouve le pays.",
-    points: "Plus ton pays est proche du monument, plus tu gagnes de points. Bonus pour le bon continent, pour un pays frontalier et pour le bon pays (avec un bonus de rapidité si tu le trouves vite).",
-    wait: "Chargement de l'image…", alt: "Image mystère : dans quel pays est-ce ?",
-    pick: "Ou cherche dans la liste", search: "Rechercher un pays", none: "Aucun pays trouvé", click: "Clique un pays sur la carte", validate: "Valider : {n}",
-    zin: "Zoomer", zout: "Dézoomer", zreset: "Monde entier", bravo: "Bravo !", almost: "Presque !", miss: "Raté",
-    yours: "Ta réponse", right: "Bonne réponse", dist: "Distance jusqu'à ton pays", pts: "Points", b_country: "Bon pays", b_border: "Pays frontalier",
-    b_cont: "Continent : {n}", b_dist: "Distance", b_speed: "Rapidité ({s} s)", total_round: "Total",
-    cont_eu: "Europe", cont_as: "Asie", cont_af: "Afrique", cont_na: "Amérique du Nord", cont_sa: "Amérique du Sud", cont_oc: "Océanie",
-    next: "Manche suivante", result: "Voir le résultat", unknown: "Lieu inconnu", photo: "Photo", source: "Source",
-    final: "Partie terminée", total: "{n} points", best: "Ton meilleur score : {n}", sorry: "Une erreur est survenue.",
-    e_busy: "Doucement, réessaie dans un instant.", e_no_place: "Aucune image disponible pour l'instant. Réessaie dans un instant.", e_net: "Les serveurs d'images ne répondent pas. Réessaie dans un instant.",
-    e_world_failed: "La carte du monde n'a pas pu être téléchargée. Réessaie plus tard.", e_img: "L'image n'a pas pu être chargée.", e_game: "La partie a été interrompue. Lance-en une nouvelle."
-  };
-  var T = game.lang === "fr" ? FR : EN, NS = "http://www.w3.org/2000/svg";
-  function tr(k, v) { var s = T[k] || EN[k] || k; for (var i in (v || {})) { s = s.split("{" + i + "}").join(v[i]); } return s; }
-  function fmt(n) { return Number(n).toLocaleString(game.lang === "fr" ? "fr-FR" : "en-US"); }
+  var T = game.s, NS = "http://www.w3.org/2000/svg";
+  function tr(k, v) { var s = T[k] || k; for (var i in (v || {})) { s = s.split("{" + i + "}").join(v[i]); } return s; }
+  var RN = null;
+  try { RN = new Intl.DisplayNames([game.lang], { type: "region" }); } catch (e) { RN = null; }
+  function regionName(c) {          // nom du pays dans la langue du joueur (le navigateur le connaît), sinon celui du serveur
+    var n = null;
+    try { n = RN && RN.of(String(c.c).toUpperCase()); } catch (e) { n = null; }
+    return (n && n !== String(c.c).toUpperCase() ? n : c[game.lang]) || c.en;
+  }
+  function fmt(n) { return Number(n).toLocaleString(game.lang); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
   function svgEl(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in (attrs || {})) { e.setAttribute(k, attrs[k]); } return e; }
   function norm(s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
@@ -74,7 +49,7 @@ GameHub.ready(function (game) {
       }
       if (!r || !r.countries) { return problem(errText(r), function () { loadWorld(0); }); }
       world = r; W = r.w; H = r.h;
-      r.countries.forEach(function (c) { byCode[c.c] = c; names[c.c] = game.lang === "fr" ? c.fr : c.en; });
+      r.countries.forEach(function (c) { byCode[c.c] = c; names[c.c] = regionName(c); });
       intro();
     }).catch(function () { problem(tr("e_net"), function () { loadWorld(0); }); });
   }
@@ -149,8 +124,8 @@ GameHub.ready(function (game) {
       if (p) { pick(p.getAttribute("data-c"), false); }
     });
     var zoom = el("div", "geo-zoom");
-    [["+", "zin", function () { zoomAt(0.7, vb.x + vb.w / 2, vb.y + vb.h / 2); }], ["−", "zout", function () { zoomAt(1.4, vb.x + vb.w / 2, vb.y + vb.h / 2); }], ["⌂", "zreset", function () { setVB(0, 0, W); }]]
-      .forEach(function (d) { var b = btn(d[0], "", d[2]); b.setAttribute("aria-label", tr(d[1])); b.title = tr(d[1]); zoom.appendChild(b); });
+    [["+", "zin", function () { zoomAt(0.7, vb.x + vb.w / 2, vb.y + vb.h / 2); }], ["−", "zout", function () { zoomAt(1.4, vb.x + vb.w / 2, vb.y + vb.h / 2); }], ["", "zreset", function () { setVB(0, 0, W); }]]
+      .forEach(function (d) { var b = btn(d[0], "", d[2]); if (!d[0]) { b.appendChild(game.icon("home")); } b.setAttribute("aria-label", tr(d[1])); b.title = tr(d[1]); zoom.appendChild(b); });
     wrap.appendChild(svg); wrap.appendChild(zoom); wrap.appendChild(el("span", "geo-hint", tr("click")));
     return wrap;
   }

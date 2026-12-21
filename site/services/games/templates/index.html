@@ -27,7 +27,7 @@
         <span class="gh-chips">{% for m in it.modes %}<span class="badge">{{ t('games.mode_short_' ~ m.id) }}</span>{% endfor %}</span>
         <span class="tile-desc gh-grow">{{ game.description(lang) }}</span>
         {% if it.status == 'locked' %}
-        <span class="gh-lk">🔒 {{ t('games.lock_user') if it.lock == 'user' else t('games.lock_role', role=t('roles.' ~ it.lock)) }}</span>
+        <span class="gh-lk">{{ icon('lock') }}{{ t('games.lock_user') if it.lock == 'user' else t('games.lock_role', role=t('roles.' ~ it.lock)) }}</span>
         {% elif direct %}
         <a class="btn gh-cta" href="{{ url_for('game_page', gid=game.id) }}">{{ t('games.play') }}</a>
         {% else %}
@@ -41,20 +41,20 @@
         {% for m in it.modes %}
           {% if m.status == 'open' %}
           <a class="gh-mode" data-tab="{{ game.id }}-{{ m.id }}" title="{{ t('games.mode_hint_' ~ m.id) if m.id != 'online' else t('games.rooms_open', n=it.rooms) }}" href="{{ url_for('game_page', gid=game.id) if m.id == 'online' else url_for('play', gid=game.id, mode=m.id) }}">
-            <span class="gh-mode-ico">{{ {'solo': '🎯', 'bot': '🤖', 'local': '👥', 'online': '🌐'}[m.id] }}</span>
+            <span class="gh-mode-ico">{{ icon(m.id) }}</span>
             <strong>{{ t('games.mode_' ~ m.id) }}</strong>
             {% if m.id == 'online' %}<small class="muted gh-mode-note">{{ t('games.rooms_open', n=it.rooms) }}</small>{% endif %}
           </a>
           {% else %}
           <span class="gh-mode gh-mode-lock" aria-disabled="true">
-            <span class="gh-mode-ico">🔒</span>
+            <span class="gh-mode-ico">{{ icon('lock') }}</span>
             <strong>{{ t('games.mode_' ~ m.id) }}</strong>
             <small class="muted gh-mode-note">{{ t('games.lock_user') if m.role == 'user' else t('games.lock_role', role=t('roles.' ~ m.role)) }}</small>
           </span>
           {% endif %}
         {% endfor %}
         </div>
-        <button type="button" class="btn ghost gh-cta" data-act="close">← {{ t('games.back_card') }}</button>
+        <button type="button" class="btn ghost gh-cta" data-act="close">{{ icon('back') }}{{ t('games.back_card') }}</button>
       </section>
       {% endif %}
     </div>

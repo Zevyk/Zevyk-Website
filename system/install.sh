@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh v1.3.0 — installateur unique (Arch Linux, Pi OS Lite / Debian).
+# install.sh v1.4.0 — installateur unique (Arch Linux, Pi OS Lite / Debian).
 # À lancer depuis la clé du site (le dossier system/ est à côté de site-version) :
 #   sudo bash /chemin/de/la/cle/system/install.sh [options]
 set -euo pipefail
@@ -108,6 +108,23 @@ elif command -v apt-get >/dev/null 2>&1; then
 else
   die "gestionnaire de paquets non géré (pacman ou apt requis)"
 fi
+
+# LibreOffice (conversion de documents du convertisseur) : installé sur le système, pas sur la clé.
+# Les polices évitent qu'un DOCX fait avec Arial, Times, Calibri ou Cambria soit mis en page de travers.
+install_office() {
+  say "LibreOffice et ses polices ($PM)…"
+  local pk has=0
+  if command -v soffice >/dev/null 2>&1 || command -v libreoffice >/dev/null 2>&1; then has=1; fi
+  if [[ $PM == pacman ]]; then
+    pk=(ttf-dejavu ttf-liberation ttf-carlito ttf-caladea)
+    (( has )) || pk+=(libreoffice-still)
+    pacman -S --needed --noconfirm "${pk[@]}" || warn "LibreOffice non installé : les documents ne seront pas convertibles"
+  else
+    pk=(fonts-dejavu fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea)
+    (( has )) || pk+=(libreoffice-writer-nogui)
+    DEBIAN_FRONTEND=noninteractive apt-get install -y "${pk[@]}" || warn "LibreOffice non installé : les documents ne seront pas convertibles"
+  fi
+}
 
 install_packages() {
   say "Paquets système ($PM)…"
@@ -291,6 +308,7 @@ setup_ram() {
 
 # ---------------------------------------------------------------------------
 install_packages
+install_office
 configure_git
 if (( ! NO_TOOLS )); then
   install_cloudflared

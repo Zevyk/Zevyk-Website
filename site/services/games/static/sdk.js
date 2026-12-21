@@ -4,6 +4,8 @@
 
    game.root          élément où dessiner le jeu              game.me      {id, pseudo, role}
    game.lang          "fr", "en"...                           game.solo    vrai pour un jeu solo
+   game.s             les textes du jeu dans la langue du joueur : {clé: texte}, lus dans lang/<langue>/games.json (s.<jeu>.client,
+                      ou s.<jeu>.<mode> si le mode a son propre client_<mode>.js). Ne jamais écrire un texte en dur dans un jeu.
    game.players       joueurs de la partie (multijoueur)      game.id      identifiant du jeu
    game.on(k, fn)     reçoit un message du serveur (k) ; événements spéciaux : "players", "ended", "restart" (revanche lancée), "closed"
    game.send(k, d)    envoie un message aux règles du jeu (server.py > on_message)
@@ -33,7 +35,7 @@
   }
 
   var game = {
-    root: document.getElementById("game"), me: cfg.me, lang: cfg.lang, id: cfg.game, room: cfg.room,
+    root: document.getElementById("game"), me: cfg.me, lang: cfg.lang, s: cfg.s || {}, id: cfg.game, room: cfg.room,
     solo: !cfg.room, mode: cfg.mode, players: [],
     on: function (k, fn) { (handlers[k] = handlers[k] || []).push(fn); },
     send: function (k, d) {
@@ -42,6 +44,10 @@
     submitScore: function (n) { return post("/api/scores/" + cfg.game, { score: n }); },
     api: function (action, body) { return post("/api/g/" + cfg.game + "/" + action, body); },
     base: cfg.base,
+    icon: function (name) {                                                          // une icône commune du site (SVG en couleurs), en <img>
+      var i = document.createElement("img"); i.src = "/_assets/core/icons/" + name + ".svg"; i.alt = ""; i.className = "ic"; return i;
+    },
+    file: function (name) { return cfg.base + "/files/" + cfg.game + "/" + name; },      // un fichier du dossier du jeu (ex. une image .svg)
     quit: quit
   };
   document.getElementById("gh-quit").addEventListener("click", quit);

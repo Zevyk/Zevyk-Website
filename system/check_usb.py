@@ -396,7 +396,9 @@ def fix_root_owned(root: Path) -> None:
 
 
 def lock_pa(root: Path) -> None:
-    """pa/ (code envoyé à PythonAnywhere + ses secrets) : à root, jamais modifiable par le site, .env illisible pour lui."""
+    """pa/ (code envoyé à PythonAnywhere + ses secrets) : à root, jamais modifiable par le site, .env illisible pour lui.
+    Exception : pa/lang (sauf pa/lang/en, la source) reste au compte « site », qui y écrit les traductions du service
+    « traduction ». Ce ne sont que des textes (JSON) : le code et les secrets de pa/ restent à root."""
     pa = root / "pa"
     if not pa.is_dir() or pa.is_symlink():
         return
@@ -405,6 +407,14 @@ def lock_pa(root: Path) -> None:
             continue
         os.chown(p, 0, 0)
         os.chmod(p, (p.stat().st_mode & 0o7777) & ~0o022)
+    lang = pa / "lang"
+    if lang.is_dir() and not lang.is_symlink():
+        uid, gid = site_ids()
+        for p in [lang, *lang.rglob("*")]:
+            if p.is_symlink() or p.relative_to(lang).parts[:1] == ("en",):
+                continue
+            os.chown(p, uid, gid)
+            os.chmod(p, ((p.stat().st_mode & 0o7777) & ~0o022) | 0o200)
     env = pa / ".env"
     if env.is_file() and not env.is_symlink():
         os.chmod(env, 0o600)

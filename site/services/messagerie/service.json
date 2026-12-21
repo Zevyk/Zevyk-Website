@@ -1,0 +1,11 @@
+{
+  "id": "messagerie",
+  "port": 5530,
+  "access": "guest",
+  "order": 40,
+  "color": "#3b82f6",
+  "name": {"en": "Messages", "fr": "Messagerie"},
+  "description": {"en": "Public chat, groups and private conversations.", "fr": "Salon public, groupes et conversations privées."},
+  "perms": {"msg.moderate": "moderator"},
+  "max_body_mb": 1
+}

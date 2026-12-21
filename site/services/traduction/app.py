@@ -30,7 +30,7 @@ JS_KEYS = (
     "st_auto", "st_missing", "st_unsent", "no_rows", "same_lang", "approve", "reject", "approve_all", "current", "proposed",
     "by_user", "stale", "empty", "no_user", "expires_on", "no_expiry", "all_langs", "revoke", "none", "granted", "revoked",
     "pick_user", "err_busy", "err_lang", "err_trees", "err_same_language", "err_placeholders", "err_empty", "err_too_long",
-    "err_not_found", "err_past", "err_pa_unavailable", "err_user", "err_forbidden", "err_file", "err_tree", "err_key",
+    "err_not_found", "err_past", "err_pa_unavailable", "err_user", "err_forbidden", "err_file", "err_tree", "err_key", "err_not_writable", "read_only",
 )
 
 
@@ -66,13 +66,16 @@ def _sources():
 
 def _apply(tree, lang, file, changes):
     """Écrit des corrections manuelles : changes = {clé: (texte, empreinte de l'anglais)}."""
-    layers.ensure_meta(tree, lang)
     data, st_all = layers.flat(tree, lang, file, True), layers.state(tree, lang, True)
     st = st_all.setdefault(file, {})
     for key, (text, hh) in changes.items():
         data[key], st[key] = text, hh
-    layers.save_flat(tree, lang, file, True, data)
-    layers.save_state(tree, lang, True, st_all)
+    try:
+        layers.ensure_meta(tree, lang)
+        layers.save_flat(tree, lang, file, True, data)
+        layers.save_state(tree, lang, True, st_all)
+    except OSError:
+        raise store.TrError("not_writable", 409)
     i18n.reset()
     if tree == "pa":
         layers.request_pa_push()
@@ -152,7 +155,7 @@ def register(app, svc):
         for code, m in _site_langs().items():
             todo = engine.counts(code) if code != "en" and m["status"] != "disabled" else {}
             out.append({"code": code, "name": m["name"], "status": m["status"], "pending": todo, "proposals": per.get(code, 0)})
-        return jsonify(languages=out, trees=layers.trees(), job=engine.status())
+        return jsonify(languages=out, trees=layers.trees(), job=engine.status(), writable={t: engine.writable(t) for t in layers.trees()})
 
     @app.get("/api/auto/status")
     @require("translate.auto")
@@ -167,6 +170,8 @@ def register(app, svc):
             engine.start(str(d.get("lang", "")), [str(t) for t in (d.get("trees") or [])])
         except engine.Busy:
             return _err("busy", 409)
+        except engine.NotWritable as e:
+            return _err("not_writable", 409, key=e.tree + "/lang")
         except ValueError as e:
             return _err(str(e))
         return jsonify(ok=True)

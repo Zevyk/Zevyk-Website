@@ -144,5 +144,9 @@
     "select_row": "Seleccione «{name}»",
     "select_all": "Seleccionar todo",
     "sending": "Enviando"
+  },
+  "meta": {
+    "name": "Soporte",
+    "description": "Pide ayuda al equipo y sigue tus solicitudes."
   }
 }

@@ -14,7 +14,7 @@
 <body class="app" data-pa-origin="{{ pa_origin }}" data-pa-url="{{ pa_url }}">
   {% if theme_fx or theme_fx_image %}<div class="fx{% if theme_fx %} fx-{{ theme_fx }}{% endif %}{% if fx_mode == 'off' %} fx-still{% endif %}" data-mode="{{ fx_mode }}" data-msg="{{ t('core.fx_slow') }}" data-force="{{ t('core.fx_force') }}" data-keep="{{ t('core.fx_keep') }}" aria-hidden="true">{% if theme_fx_image %}<b></b>{% endif %}{% if theme_fx %}<i></i><i></i><i></i>{% endif %}</div>{% endif %}
   <header class="topbar">
-    <button type="button" class="icon-btn" data-toggle-sidebar aria-label="{{ t('core.menu') }}">☰</button>
+    <button type="button" class="icon-btn" data-toggle-sidebar aria-label="{{ t('core.menu') }}">{{ icon('menu') }}</button>
     <strong>{{ site_name }}</strong>
   </header>
   <div class="backdrop" data-toggle-sidebar></div>

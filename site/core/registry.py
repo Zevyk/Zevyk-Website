@@ -2,11 +2,12 @@
 """Découverte des services : services/<id>/service.json + services/<id>/app.py (fonction register(app, svc)).
 
 service.json :
-  {"id": "logs", "port": 5102, "access": "vip", "nav": true, "order": 20, "icon": "📜", "color": "#4f6df5",
+  {"id": "logs", "port": 5102, "access": "vip", "nav": true, "order": 20, "color": "#4f6df5",
    "allow_banned": false,
    "name": {"en": "Logs", "fr": "Journaux"}, "description": {"en": "...", "fr": "..."},
    "perms": {"logs.clear": "admin"}, "rescue": "moderator", "max_body_mb": 8}
 
+L'icône du service est le fichier services/<id>/icon.svg (SVG en couleurs, voir core/icons.py).
 `access` = rôle minimum pour ouvrir le service. `perms` = droits plus fins, chacun avec son rôle minimum.
 `rescue` (facultatif) = rôle minimum pouvant redémarrer le service depuis la page de secours, affichée à la place d'une
 erreur quand le service est arrêté ou planté. `max_body_mb` (facultatif, 8 par défaut) = taille maximale d'une requête.
@@ -25,7 +26,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 
-from . import auth, config, i18n
+from . import auth, config, i18n, icons
 
 log = logging.getLogger("registry")
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
@@ -46,7 +47,6 @@ class Service:
     allow_banned: bool = False
     nav: bool = True
     order: int = 100
-    icon: str = "▫️"
     color: str = "#4f6df5"
     names: dict = field(default_factory=dict)
     descriptions: dict = field(default_factory=dict)
@@ -58,11 +58,21 @@ class Service:
     style_inline: bool = False
     module: object = None
 
+    @property
+    def icon(self):
+        """SVG en ligne de services/<id>/icon.svg (icône par défaut si le fichier manque)."""
+        return icons.of_folder(self.path)
+
     def name(self, lang):
-        return self.names.get(lang) or self.names.get("en") or self.id
+        """Nom du service : lang/<langue>/<id>.json (« meta.name », traduit par le service de traduction), sinon le manifeste."""
+        key = f"{self.id}.meta.name"
+        return (i18n.get(key, lang, False) or self.names.get(lang) or i18n.get(key, "en", False)
+                or self.names.get("en") or self.id)
 
     def description(self, lang):
-        return self.descriptions.get(lang) or self.descriptions.get("en") or ""
+        key = f"{self.id}.meta.description"
+        return (i18n.get(key, lang, False) or self.descriptions.get(lang) or i18n.get(key, "en", False)
+                or self.descriptions.get("en") or "")
 
     def can_open(self, user):
         if user is None:
@@ -184,7 +194,7 @@ def discover(directory=None):
             svc = Service(
                 id=sid, path=folder, port=port, access=access,
                 allow_banned=bool(raw.get("allow_banned", False)), nav=bool(raw.get("nav", True)),
-                order=int(raw.get("order", 100)), icon=str(raw.get("icon", "▫️"))[:8], color=color,
+                order=int(raw.get("order", 100)), color=color,
                 names=_text_dict(raw.get("name"), "name"),
                 descriptions=_text_dict(raw.get("description"), "description"), perms=perms,
                 rescue=rescue, max_body_mb=max_body, ws_port=ws_port or 0,

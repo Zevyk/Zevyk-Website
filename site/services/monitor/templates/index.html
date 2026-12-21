@@ -5,7 +5,7 @@
 <div id="mon" data-strings="{{ strings }}" data-flags="{{ flags }}" data-csrf="{{ csrf_token() }}" data-me="{{ user.id }}" data-self="{{ svc.id }}">
   <div class="mon-head">
     <h1>{{ svc.name(lang) }}</h1>
-    <span id="live" class="live" role="status">● {{ t('monitor.live') }}</span>
+    <span id="live" class="live" role="status">{{ icon('dot') }}{{ t('monitor.live') }}</span>
   </div>
 
   <div class="tabs" role="tablist">

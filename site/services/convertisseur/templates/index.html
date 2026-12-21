@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% block head %}<link rel="stylesheet" href="{{ asset('convertisseur.css') }}">{% endblock %}
+{% block content %}
+<div id="cv" data-config="{{ data }}" data-csrf="{{ csrf_token() }}">
+  <h1>{{ svc.name(lang) }}</h1>
+  <p class="muted" id="cv-quota"></p>
+  <label class="cv-drop" id="cv-drop"><input type="file" id="cv-file"><strong></strong><span class="muted"></span></label>
+  <form class="card cv-form" id="cv-form" hidden>
+    <strong id="cv-name"></strong>
+    <label><span></span><select id="cv-target"></select></label>
+    <label><span></span><select id="cv-quality"></select></label>
+    <button class="btn" id="cv-go"></button>
+  </form>
+  <p id="cv-msg" role="status"></p>
+  <h2></h2>
+  <ul id="cv-jobs"></ul>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('convertisseur.js') }}"></script>{% endblock %}

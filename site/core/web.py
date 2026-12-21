@@ -11,7 +11,7 @@ from functools import wraps
 from flask import (Blueprint, Flask, abort, current_app, g, jsonify, redirect, render_template, request)
 from markupsafe import Markup
 
-from . import config, control, fxprefs, i18n, pa, registry, sessions, themes
+from . import config, control, fxprefs, i18n, icons, pa, registry, sessions, themes
 
 _PREFIX_RE = re.compile(r"^/s/[A-Za-z0-9_-]{20,64}/[a-z0-9][a-z0-9_-]{0,31}$")
 _NEXT_RE = re.compile(r"^[A-Za-z0-9_\-./~%+:,@=&?]*$")
@@ -88,6 +88,8 @@ def base_context():
         "theme_fx": "" if fx_mode == "off" else theme.get("background", ""),
         "theme_fx_image": theme.get("background_image", ""),
         "core_asset": lambda name: f"/_assets/core/{name}",
+        "icon": icons.ui,                                     # {{ icon('menu') }} : SVG commun en ligne
+        "plain": icons.plain,                                 # texte de langue sans le symbole qui le précède
         "asset": lambda name, service=None: f"/_assets/{service or (svc.id if svc else 'core')}/{name}",
     }
 

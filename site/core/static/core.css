@@ -33,11 +33,20 @@ body.app { display: block; }
 .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .side-terms { flex: 1 0 100%; text-align: center; }
 .av.xl { width: 7.5rem; height: 7.5rem; font-size: 3rem; }
-.nav { display: flex; flex-direction: column; gap: .15rem; flex: 1; }
+.nav { display: flex; flex-direction: column; gap: .15rem; flex: 1 1 0; min-height: 7rem; overflow-y: auto; overscroll-behavior: contain; }
+.sidebar > .brand, .side-foot { flex-shrink: 0; }
 .nav-item { display: flex; gap: .65rem; align-items: center; padding: .55rem .65rem; border-radius: 8px; color: var(--text); text-decoration: none; }
 .nav-item:hover { background: var(--bg-hover); }
 .nav-item.active { background: var(--primary-bg); color: var(--primary); font-weight: 600; }
-.nav-item .ico { width: 1.4rem; text-align: center; }
+.nav-item .ico { width: 1.4rem; display: inline-flex; justify-content: center; }
+/* Icônes SVG en couleurs (core/icons.py) : la taille suit le texte, les couleurs ne dépendent pas du thème */
+.ic { width: 1.15em; height: 1.15em; vertical-align: -.2em; flex: none; margin-inline-end: .4em; }
+.ico .ic, .tile-ico .ic, .icon-btn .ic, .gh-mode-ico .ic, .cl-big .ic, .sp-big .ic, .yt-bigicon .ic { margin: 0; vertical-align: 0; }
+.nav-item .ico .ic { width: 1.4rem; height: 1.4rem; }
+.tile-ico .ic { width: 2.2rem; height: 2.2rem; }
+.icon-btn .ic { width: 1.25rem; height: 1.25rem; }
+.cl-big .ic, .sp-big .ic, .yt-bigicon .ic { width: 3.5rem; height: 3.5rem; }
+.ic-sep { width: .95em; height: .95em; margin-inline: .35em; vertical-align: -.15em; }
 .nav-item.down, .tile.down { opacity: .55; }
 .rescue-nav { display: flex; flex-direction: column; gap: .25rem; margin-top: 1.25rem; }
 .rescue-nav .btn { align-self: flex-start; margin-bottom: .5rem; }
@@ -65,7 +74,7 @@ body.app { display: block; }
   body.sidebar-open .sidebar { transform: none; }
   .content { margin-left: 0; padding: 1rem; }
   .topbar { display: flex; align-items: center; gap: .75rem; padding: .6rem .9rem; background: var(--bg-nav); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
-  .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 2.3rem; height: 1.8rem; background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-size: 1.1rem; padding: 0; cursor: pointer; }   /* même taille pour ouvrir (☰) et fermer (✕) */
+  .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 2.3rem; height: 1.8rem; background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-size: 1.1rem; padding: 0; cursor: pointer; }   /* même taille pour ouvrir le menu et le fermer */
   .backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .5); z-index: 25; }
   body.sidebar-open .backdrop { display: block; }
 }

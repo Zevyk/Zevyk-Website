@@ -65,7 +65,8 @@ def _skip(rel):
 def build_zip(root):
     """Zip reproductible (ordre et dates fixes) : mêmes fichiers = même empreinte. Retourne (octets, noms)."""
     root = Path(root)
-    names = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
+    # pas de lien symbolique : pa/lang est modifiable par le site, un lien ne doit pas faire partir un fichier de la machine
+    names = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file() and not p.is_symlink())
     names = [n for n in names if not _skip(n)]
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:

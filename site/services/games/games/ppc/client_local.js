@@ -1,17 +1,15 @@
 // Pierre-papier-ciseaux local : deux joueurs sur le même écran. Chacun choisit à son tour, l'écran est masqué entre les deux
 // choix (« passe l'appareil »), puis le résultat est révélé. Premier à deux manches.
 GameHub.ready(function (game) {
-  var EN = { round: "Round", score: "Player 1: {a} – Player 2: {b}", pick: "Player {p}, choose", pass: "Player {p}: your turn. Player {o}, look away!", ready: "I'm ready", reveal: "Player 1 played {x}, player 2 played {y}.",
-             win: "Player {p} wins the round!", tie: "Round tied.", next: "Next round", gwin: "Player {p} wins the game!", replay: "Play again" };
-  var L = ({ fr: { round: "Manche", score: "Joueur 1 : {a} – Joueur 2 : {b}", pick: "Joueur {p}, choisis", pass: "Joueur {p}, à toi. Joueur {o}, détourne les yeux !", ready: "Je suis prêt", reveal: "Le joueur 1 a joué {x}, le joueur 2 a joué {y}.",
-             win: "Le joueur {p} gagne la manche !", tie: "Manche nulle.", next: "Manche suivante", gwin: "Le joueur {p} gagne la partie !", replay: "Rejouer" }, en: EN })[game.lang] || EN;
-  var ICON = { rock: "✊", paper: "✋", scissors: "✌️" }, BEATS = { rock: "scissors", paper: "rock", scissors: "paper" };
+  var L = game.s;
+  var HANDS = ["rock", "paper", "scissors"], BEATS = { rock: "scissors", paper: "rock", scissors: "paper" };
   var box = document.createElement("div"), info = document.createElement("p"), res = document.createElement("p"), pick = document.createElement("div"), action = document.createElement("button");
   var score, round, picks, phase;               // phase : "p1" | "pass" | "p2" | "result" | "over"
   box.className = "ppc"; pick.className = "ppc-pick";
   action.type = "button"; action.className = "btn";
-  var buttons = Object.keys(ICON).map(function (k) {
-    var b = document.createElement("button"); b.type = "button"; b.textContent = ICON[k]; b.setAttribute("aria-label", k);
+  function hand(k, cls) { var i = document.createElement("img"); i.src = game.file(k + ".svg"); i.alt = k; i.className = cls || "ppc-hand"; return i; }
+  var buttons = HANDS.map(function (k) {
+    var b = document.createElement("button"); b.type = "button"; b.appendChild(hand(k)); b.setAttribute("aria-label", k);
     b.addEventListener("click", function () { choose(k); }); pick.appendChild(b); return b;
   });
   box.appendChild(info); box.appendChild(pick); box.appendChild(res); box.appendChild(action); game.root.appendChild(box);
@@ -25,8 +23,10 @@ GameHub.ready(function (game) {
     else if (phase === "pass") { res.textContent = L.pass.replace("{p}", 2).replace("{o}", 1); action.textContent = L.ready; }
     else {
       var a = picks[0], b = picks[1], w = BEATS[a] === b ? 1 : BEATS[b] === a ? 2 : 0;
-      res.textContent = L.reveal.replace("{x}", ICON[a]).replace("{y}", ICON[b]) + " " + (w ? L.win.replace("{p}", w) : L.tie);
-      if (phase === "over") { res.textContent += " " + L.gwin.replace("{p}", score[0] > score[1] ? 1 : 2); action.textContent = L.replay; }
+      res.textContent = "";                                       // « {x} » et « {y} » du texte deviennent les deux mains
+      L.reveal.split(/(\{[xy]\})/).forEach(function (part) { res.appendChild(part === "{x}" ? hand(a) : part === "{y}" ? hand(b) : document.createTextNode(part)); });
+      res.appendChild(document.createTextNode(" " + (w ? L.win.replace("{p}", w) : L.tie)));
+      if (phase === "over") { res.appendChild(document.createTextNode(" " + L.gwin.replace("{p}", score[0] > score[1] ? 1 : 2))); action.textContent = L.replay; }
       else { action.textContent = L.next; }
     }
   }

@@ -1,9 +1,13 @@
 {
- "title": "Profil",
- "down": "Le profil est momentanément indisponible. Réessaie dans un instant.",
- "missing": "Ce profil n'existe pas.",
- "private": "Ce profil est privé.",
- "note_self_private": "Ton profil est privé : tu es la seule personne à le voir, avec les admins.",
- "note_admin_private": "Ce profil est privé : tu le vois parce que tu es admin.",
- "edit": "Modifier mon profil"
+  "title": "Profil",
+  "down": "Le profil est momentanément indisponible. Réessaie dans un instant.",
+  "missing": "Ce profil n'existe pas.",
+  "private": "Ce profil est privé.",
+  "note_self_private": "Ton profil est privé : tu es la seule personne à le voir, avec les admins.",
+  "note_admin_private": "Ce profil est privé : tu le vois parce que tu es admin.",
+  "edit": "Modifier mon profil",
+  "meta": {
+    "name": "Profil",
+    "description": "Le profil d'un membre."
+  }
 }

@@ -1,7 +1,5 @@
 GameHub.ready(function (game) {
-  var L = { fr: { score: "Score", best: "Record", over: "Perdu ! Entrée ou toucher pour rejouer.", hint: "Flèches, ZQSD/WASD ou glisser." },
-            en: { score: "Score", best: "Best", over: "Game over! Press Enter or tap to replay.", hint: "Arrows, WASD or swipe." } }[game.lang] || {};
-  L = L.score ? L : { score: "Score", best: "Best", over: "Game over! Press Enter or tap to replay.", hint: "Arrows, WASD or swipe." };
+  var L = game.s;
   var N = 20, PX = 22, box = document.createElement("div"), info = document.createElement("div"), hint = document.createElement("div");
   var canvas = document.createElement("canvas"), ctx = canvas.getContext("2d"), css = getComputedStyle(document.body);
   function color(name, fallback) { return css.getPropertyValue(name).trim() || fallback; }

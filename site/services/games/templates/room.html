@@ -3,7 +3,7 @@
 {% block head %}<link rel="stylesheet" href="{{ asset('games.css') }}">{% endblock %}
 {% block content %}
 <div id="gh-page" data-page="room">
-<p><a href="{{ url_for('game_page', gid=game.id) }}">← {{ t('games.back_rooms') }}</a></p>
+<p><a href="{{ url_for('game_page', gid=game.id) }}">{{ icon('back') }}{{ t('games.back_rooms') }}</a></p>
 <div class="gh-head">
   <div>
     <h1 id="r-name">…</h1>

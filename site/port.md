@@ -22,6 +22,8 @@ Tout écoute sur `127.0.0.1`. Seul le tunnel Cloudflare sort, et il pointe sur n
 | 5500 | cloud |
 | 5510 | youtube |
 | 5520 – 5521 | games (HTTP, WebSocket) |
+| 5530 | messagerie |
+| 5540 | convertisseur |
 
 **Règles** : un port = un service (le démarrage refuse les doublons) ; un nouveau service prend le prochain port libre de sa plage.
 

@@ -2,7 +2,8 @@
 
 1. Copie ce dossier : `cp -r services/_template services/monservice` (le nom du dossier = l'`id`).
 2. Dans `service.json`, mets le même `id`, un **port libre** (5102, 5103…), le rôle minimum (`access`),
-   un nom et une description par langue, une icône (emoji) et une couleur.
+   un nom et une description par langue, une couleur. L'icône est le fichier `icon.svg` à la racine du dossier (SVG en couleurs, indépendantes des thèmes ;
+   une icône par défaut s'affiche tant qu'il n'existe pas).
 3. Écris tes routes dans `app.py`, dans la fonction `register(app, svc)`.
 4. Relance `start_server.py` : la tuile apparaît toute seule dans l'accueil et dans la sidebar,
    pour les rôles qui y ont accès.

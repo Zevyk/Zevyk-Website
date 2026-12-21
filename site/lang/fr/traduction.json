@@ -126,6 +126,7 @@
     "err_file": "Fichier inconnu",
     "err_tree": "Type de dossier inconnu",
     "err_key": "Clé inconnue",
-    "stopped": "Arrêté : aucun moteur de traduction n'est disponible actuellement ({reason}). Veuillez réessayer plus tard."
+    "stopped": "Arrêté : aucun moteur de traduction n'est disponible actuellement ({reason}). Veuillez réessayer plus tard.",
+    "err_not_writable": "Le service ne peut pas écrire dans ce dossier de langue. Vérifiez qu'il appartient au compte du site."
   }
 }

@@ -1,6 +1,7 @@
 # coding: utf-8
 """Catalogue des jeux. Un jeu = un dossier games/<id>/ :
     game.json   manifeste (obligatoire) ; « modes » = les façons d'y jouer (solo, bot, local, online), chacune avec son rôle minimum
+    icon.svg    l'icône du jeu, en couleurs (SVG ; une icône par défaut sinon)
     client.js   le jeu côté navigateur (obligatoire) ; client_<mode>.js pour un mode qui a son propre client ;
                 client.css et autres fichiers (images, sons) en option
     server.py   les règles côté serveur (mode « online » uniquement) : class Game, voir README.md
@@ -14,7 +15,7 @@ import os
 import re
 import threading
 
-from core import auth, config
+from core import auth, config, i18n, icons
 
 log = logging.getLogger("games")
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -59,7 +60,7 @@ class Game:
         self.type = "multi" if self.online else "solo"
         self.base_published = bool(raw.get("published", True))
         self.names, self.descriptions = dict(raw.get("name") or {}), dict(raw.get("description") or {})
-        self.icon, self.order = str(raw.get("icon", "🎲"))[:8], int(raw.get("order", 100))
+        self.order = int(raw.get("order", 100))
         self.scores, self.max_score = bool(raw.get("scores", False)), int(raw.get("max_score", 1000000))
         self.server_scores = bool(raw.get("server_scores", False))      # le score vient de api.py (ctx.submit_score) : le client ne peut pas en envoyer
         players = raw.get("players") or {}
@@ -89,6 +90,11 @@ class Game:
             if not isinstance(getattr(self.module, "Game", None), type):
                 raise ValueError("server.py doit définir class Game")
 
+    @property
+    def icon(self):
+        """SVG en ligne de games/<id>/icon.svg (icône par défaut si le fichier manque)."""
+        return icons.of_folder(self.path)
+
     def client_js(self, mode):
         """Fichier navigateur d'un mode : client_<mode>.js s'il existe, sinon client.js."""
         specific = f"client_{mode}.js"
@@ -104,10 +110,15 @@ class Game:
         return self.base_access.get(mode, "user")
 
     def name(self, lang):
-        return self.names.get(lang) or self.names.get("en") or self.id
+        """Nom du jeu : lang/<langue>/games.json (« g.<id>.name »), sinon le manifeste game.json."""
+        key = f"games.g.{self.id}.name"
+        return (i18n.get(key, lang, False) or self.names.get(lang) or i18n.get(key, "en", False)
+                or self.names.get("en") or self.id)
 
     def description(self, lang):
-        return self.descriptions.get(lang) or self.descriptions.get("en") or ""
+        key = f"games.g.{self.id}.description"
+        return (i18n.get(key, lang, False) or self.descriptions.get(lang) or i18n.get(key, "en", False)
+                or self.descriptions.get("en") or "")
 
     @property
     def published(self):

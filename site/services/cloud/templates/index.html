@@ -19,14 +19,14 @@
 
   <section class="card" data-panel="files" hidden>
     <div class="cl-bar-row">
-      <button type="button" class="btn ghost small" id="up">{{ t('cloud.parent') }}</button>
+      <button type="button" class="btn ghost small" id="up">{{ icon('up') }}{{ plain(t('cloud.parent')) }}</button>
       <nav class="cl-path" id="path" aria-label="{{ t('cloud.path') }}"></nav>
     </div>
     <div class="cl-bar-row">
       <input class="cl-inp grow" id="search" type="search" placeholder="{{ t('cloud.search') }}">
-      <span class="cl-seg"><button type="button" class="btn ghost small" data-view="list">{{ t('cloud.list') }}</button><button type="button" class="btn ghost small" data-view="grid">{{ t('cloud.grid') }}</button></span>
+      <span class="cl-seg"><button type="button" class="btn ghost small" data-view="list">{{ icon('list') }}{{ plain(t('cloud.list')) }}</button><button type="button" class="btn ghost small" data-view="grid">{{ icon('grid') }}{{ plain(t('cloud.grid')) }}</button></span>
       <button type="button" class="btn ghost small" id="mkdir">{{ t('cloud.new_folder') }}</button>
-      <button type="button" class="btn small" id="pick">{{ t('cloud.upload') }}</button>
+      <button type="button" class="btn small" id="pick">{{ icon('upload') }}{{ plain(t('cloud.upload')) }}</button>
       <input type="file" id="file" multiple hidden>
     </div>
     <div class="cl-drop" id="drop">{{ t('cloud.drop') }}</div>

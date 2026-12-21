@@ -63,11 +63,11 @@
     if (!st.tickets.length) { listEl.appendChild(el("div", "sp-empty", S.empty_list)); return; }
     st.tickets.forEach(function (t) {
       var b = el("button", "sp-row" + (st.mode === "view" && t.id === st.sel ? " sel" : "")); b.type = "button";
-      var left = el("span"), parts = [];
+      var left = el("span"), small = el("small", null, (STAFF ? t.owner.pseudo + " · " : "") + S.cat[t.category]);
       left.appendChild(el("b", null, t.subject));
-      if (STAFF) { parts.push(t.owner.pseudo); }
-      parts.push(S.cat[t.category] + (t.target ? " → " + t.target : "")); parts.push(stateText(t));
-      left.appendChild(el("small", null, parts.join(" · ")));
+      if (t.target) { small.appendChild(Zevyk.icon("forward", "ic-sep")); small.appendChild(document.createTextNode(t.target)); }
+      small.appendChild(document.createTextNode(" · " + stateText(t)));
+      left.appendChild(small);
       b.appendChild(left);
       if (STAFF && t.restricted && !ADMIN && t.status !== "resolved") { b.appendChild(el("span", "badge sp-role-admin", S.roles.admin)); } else { b.appendChild(stBadge(t)); }
       b.addEventListener("click", function () { openTicket(t.id); });
@@ -138,7 +138,7 @@
   function renderEmpty() { stopThread(); st.sel = 0; st.mode = ""; clear(paneEl); paneEl.appendChild(el("div", "sp-empty", S.select_hint)); setGrid(); renderList(); }
   function closePane() { if (BANNED) { return; } renderEmpty(); }
   function backBtn() {
-    var b = el("button", "btn ghost small sp-back", S.back); b.type = "button";
+    var b = Zevyk.prepend(el("button", "btn ghost small sp-back", Zevyk.plain(S.back)), Zevyk.icon("back")); b.type = "button";
     b.addEventListener("click", closePane); return b;
   }
 
@@ -284,7 +284,7 @@
     var tr = P.tr, id = P.id;
     if (!tr.hidden) { tr.hidden = true; return; }
     clear(tr); tr.hidden = false;
-    var sel = el("select"), q = el("option", null, S.to_queue); q.value = ""; sel.appendChild(q);
+    var sel = el("select"), q = el("option", null, Zevyk.plain(S.to_queue)); q.value = ""; sel.appendChild(q);
     sel.setAttribute("aria-label", S.transfer_title);
     tr.appendChild(el("strong", null, S.transfer_title)); tr.appendChild(sel);
     tr.appendChild(button(S.transfer_ok, "btn small", function () {

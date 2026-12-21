@@ -38,9 +38,10 @@ games/<id>/
   client_<mode>.js le client d'un autre mode (bot, local, solo), s'il en a un propre   (facultatif)
   client.css       styles du jeu (tous modes), images, sons...                          (facultatif)
   server.py        les règles                                                           (mode « online » uniquement)
+  icon.svg         l'icône du jeu, en couleurs (SVG ; une icône par défaut sinon)
   api.py           partie serveur d'un jeu hors ligne (réponse secrète, images...)      (facultatif, voir plus bas)
 ```
-`game.json` : `id`, `modes`, `published`, `name` / `description` (`{fr, en}`), `icon`, `order`, `scores` + `max_score` (mode solo avec classement),
+`game.json` : `id`, `modes`, `published`, `name` / `description` (`{fr, en}`), `order`, `scores` + `max_score` (mode solo avec classement),
 `players` (`{min, max}`, mode en ligne).
 `modes` : `{"bot": {"access": "guest"}, "local": {"access": "guest"}, "online": {"access": "user"}}`, avec parmi `solo`, `bot`, `local`, `online`.
 Chaque mode a son rôle minimum (`access`, `user` par défaut si absent). Un mode sans `client_<mode>.js` utilise `client.js`.
@@ -56,6 +57,7 @@ Contraintes du site (CSP) : pas de script ni de style *inline*, pas de CDN : tou
 GameHub.ready(function (game) {
   game.root            // élément où dessiner          game.me   {id, pseudo, role}
   game.lang            // "fr", "en"...                game.solo // vrai hors ligne (solo, bot, local)
+  game.s               // les textes du jeu dans la langue du joueur : {clé: texte} (voir « Textes d'un jeu » plus bas)
   game.mode            // "solo" | "bot" | "local" | "online"
   game.on("state", fn) // message du serveur (k)       game.send("play", 4) // message aux règles
   game.submitScore(n)  // jeu solo : promesse {ok, best}
@@ -117,7 +119,7 @@ qu'**après** le choix ; « Passer » est permis (0 point) et l'écran de fin li
 - **Questions** : [Open Trivia DB](https://opentdb.com) (gratuit, sans clé, licence CC BY-SA 4.0, d'où la mention affichée en fin de partie). Leur règle est de **1 requête / 5 s / IP** : le serveur
   garde en RAM une réserve de 50 questions par couple (catégorie, difficulté) pendant 12 h et espace ses requêtes de 5,5 s. Une catégorie peu fournie refuse un gros lot : on réessaie avec 15 puis 5
   (la partie est alors plus courte). Si Open Trivia DB tombe, une réserve périmée est servie plutôt que rien. Un joueur ne revoit pas les 150 dernières questions tant que la réserve suffit.
-- **Français** : Open Trivia DB est en anglais seulement. Questions et réponses passent par une **chaîne de traducteurs gratuits**, essayés dans l'ordre ; le premier qui répond gagne :
+- **Autre langue que l'anglais** (français, espagnol...) : Open Trivia DB est en anglais seulement. Questions et réponses passent par une **chaîne de traducteurs gratuits**, essayés dans l'ordre ; le premier qui répond gagne :
   1. **Lingva** : serveurs publics tenus par des bénévoles, qui relaient Google Translate (sans clé, sans quota affiché). Le jeu en a 8 en liste (`LINGVA_DEFAULT` dans `api.py`, à tenir à jour :
      ces serveurs vont et viennent), en essaie jusqu'à 3 par texte, **dans le désordre** pour ne pas user toujours le même bénévole, et laisse 2 min tranquille un serveur qui vient d'échouer ;
   2. **MyMemory** : quota de **5 000 caractères/jour** (**50 000** si `QUIZ_MAIL` est réglé) ;
@@ -132,7 +134,7 @@ qu'**après** le choix ; « Passer » est permis (0 point) et l'écran de fin li
 - **Réglages** (facultatifs, dans `site/.env`, relus à chaque partie) : `QUIZ_TR_CHAIN` (ordre des traducteurs parmi `lingva`, `mymemory`, `libre`, `argos` ; défaut `lingva,mymemory,argos` ;
   `argos` seul = tout en local), `QUIZ_LINGVA_URLS` (serveurs Lingva, séparés par des virgules), `QUIZ_MAIL` (adresse de contact : User-Agent + quota MyMemory relevé),
   `QUIZ_LIBRE_URL` et `QUIZ_LIBRE_KEY` (un serveur LibreTranslate, à ajouter dans la chaîne sous le nom `libre`), `QUIZ_ARGOS_AUTO`.
-- **Données créées** dans `data/games/quiz/` : `tr_fr.json` (traductions déjà faites, 20 000 textes au plus). On peut le supprimer sans risque.
+- **Données créées** dans `data/games/quiz/` : `tr_<langue>.json`, un par langue (traductions déjà faites, 20 000 textes au plus chacun). On peut le supprimer sans risque.
 - **Tests** : `python tests/test_quiz.py` (sans réseau).
 
 ## Notes techniques
@@ -141,3 +143,13 @@ qu'**après** le choix ; « Passer » est permis (0 point) et l'écran de fin li
 - Salons et parties vivent en mémoire (perdus au redémarrage). Un joueur sans signe de vie depuis 25 s est retiré du salon.
 - `ws_port` (service.json) est une capacité du noyau : tout service peut déclarer `ws_port` et `start_realtime(svc)` dans `app.py`.
 - Tests : `python tests/test_games.py`.
+
+## Textes d'un jeu (toutes les langues du site)
+
+Aucun texte n'est écrit en dur dans un jeu : tout est dans les fichiers de langue, donc le service de traduction les voit et les traduit.
+
+- **Nom et description** (liste des jeux, fiche, accueil) : `lang/en/games.json`, clés `g.<id du jeu>.name` et `g.<id du jeu>.description` (le `name` / `description` de `game.json` ne sert plus qu'en dernier recours).
+- **Textes du client** : `lang/en/games.json`, clés `s.<id du jeu>.client.<clé>`, ou `s.<id du jeu>.<mode>.<clé>` pour un mode qui a son propre `client_<mode>.js` (`bot`, `local`...). Dans le client : `game.s.<clé>` (les `{variables}` se remplacent à la main : `game.s.score.replace("{n}", 12)`).
+- **Messages d'`api.py`** : jamais de phrase, seulement des codes d'erreur ; le client les affiche avec ses textes. Pour un nom à afficher, `ctx.t("games.s.<jeu>.<...>")` rend le texte dans la langue du joueur.
+- **Français** : tes corrections vont dans `lang/manual/fr/games.json` (mêmes clés). Les autres langues sont traduites à partir de l'anglais par le service de traduction.
+- Un chiffre ou une date se met en forme avec `Number(n).toLocaleString(game.lang)` (le navigateur connaît toutes les langues).

@@ -252,5 +252,9 @@
   "err": {
     "already_banned": "This account is already banned.",
     "not_banned": "This account is not banned."
+  },
+  "meta": {
+    "name": "Monitor",
+    "description": "Live server status, journal logs, terminal, accounts and files."
   }
 }

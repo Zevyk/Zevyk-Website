@@ -1,8 +1,5 @@
 GameHub.ready(function (game) {
-  var EN = { you: "Your turn", ai: "The AI is thinking…", win: "You won!", lose: "The AI won.", draw: "Draw.", replay: "Play again",
-             level: "Level", easy: "Easy", hard: "Hard (unbeatable)", tally: "Wins {w} · Draws {d} · Losses {l}" };
-  var L = ({ fr: { you: "À toi de jouer", ai: "L'IA réfléchit…", win: "Tu as gagné !", lose: "L'IA a gagné.", draw: "Égalité.", replay: "Rejouer",
-                   level: "Niveau", easy: "Facile", hard: "Difficile (imbattable)", tally: "Victoires {w} · Nuls {d} · Défaites {l}" }, en: EN })[game.lang] || EN;
+  var L = game.s;
 
   // ── L'IA ──────────────────────────────────────────────────────────────
   // Pour mettre la tienne : remplace aiMove(). Elle reçoit le plateau (9 cases : "", "X" ou "O"), la marque à jouer

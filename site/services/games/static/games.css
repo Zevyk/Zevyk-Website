@@ -46,7 +46,8 @@
   background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
 a.gh-mode:hover, a.gh-mode:focus-visible { border-color: var(--primary); }
 .gh-mode-lock { opacity: .6; border-style: dashed; cursor: default; }
-.gh-mode-ico { font-size: 1.1rem; }
+.gh-mode-ico { display: inline-flex; }
+.gh-mode-ico .ic { width: 1.5rem; height: 1.5rem; }
 .gh-mode-note { margin-left: auto; font-size: .75rem; }
 .gh-back { gap: .4rem; padding: .7rem .8rem; }
 @media (prefers-reduced-motion: reduce) { .gh-g-in, .gh-back, .gh-front { transition: none !important; } }

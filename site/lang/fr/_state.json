@@ -113,7 +113,8 @@
       "js.err_file": "f975be302745",
       "js.err_tree": "02641cfc53e1",
       "js.err_key": "6dff7b88a97d",
-      "js.stopped": "47933f3e59f4"
+      "js.stopped": "47933f3e59f4",
+      "js.err_not_writable": "7d8b420dcbfb"
     }
   }
 }

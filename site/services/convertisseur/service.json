@@ -1,0 +1,11 @@
+{
+  "id": "convertisseur",
+  "port": 5540,
+  "access": "user",
+  "order": 45,
+  "color": "#f59e0b",
+  "name": {"en": "Converter", "fr": "Convertisseur"},
+  "description": {"en": "Convert images, audio, video and documents.", "fr": "Convertis images, sons, vidéos et documents."},
+  "perms": {},
+  "max_body_mb": 100
+}

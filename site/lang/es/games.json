@@ -113,5 +113,245 @@
   "mode_hint_local": "Dos jugadores, una pantalla",
   "choose_mode": "Elegir un modo",
   "back_card": "Atrás",
-  "col_modes": "Modos y rol mínimo"
+  "col_modes": "Modos y rol mínimo",
+  "meta": {
+    "name": "Juegos",
+    "description": "Juegos programados en casa: solo y multijugador."
+  },
+  "g": {
+    "geguess": {
+      "name": "GeGuess",
+      "description": "Un monumento en algún lugar del mundo: encuentra el país. (No tengo los derechos para llamarlo GeoGuessr)"
+    },
+    "morpion": {
+      "name": "Tres en raya",
+      "description": "Contra el bot, dos en la misma pantalla o en línea."
+    },
+    "ppc": {
+      "name": "Piedra, papel o tijera",
+      "description": "El primero en ganar dos rondas. El modo en línea es solo para cuentas."
+    },
+    "quiz": {
+      "name": "Quiz",
+      "description": "Preguntas de cultura general de opción múltiple: elige la categoría, la dificultad, el número de preguntas y un temporizador."
+    },
+    "snake": {
+      "name": "Snake",
+      "description": "Come, crece, bate tu récord."
+    }
+  },
+  "s": {
+    "geguess": {
+      "client": {
+        "title": "GeGuess",
+        "round": "Ronda {n} / {of}",
+        "score": "Puntuación {n}",
+        "loading": "Preparando el mapa del mundo (solo la primera vez, puede tardar un minuto)…",
+        "finding": "Buscando un lugar…",
+        "retry": "Reintentar",
+        "quit": "Salir",
+        "start": "Empezar",
+        "again": "Jugar de nuevo",
+        "intro": "{of} rondas. Cada una muestra un monumento en algún lugar del mundo: encuentra el país.",
+        "points": "Cuanto más cerca esté tu país del monumento, más puntos ganas. Hay bonificaciones por el continente correcto, por un país vecino y por el país correcto (y una bonificación de velocidad si lo encuentras rápido).",
+        "wait": "Cargando la imagen…",
+        "alt": "Imagen misteriosa: ¿en qué país está?",
+        "pick": "O busca en la lista",
+        "search": "Buscar un país",
+        "none": "No se encontró ningún país",
+        "click": "Haz clic en un país del mapa",
+        "validate": "Confirmar: {n}",
+        "zin": "Acercar",
+        "zout": "Alejar",
+        "zreset": "Todo el mundo",
+        "bravo": "¡Bien hecho!",
+        "almost": "¡Casi!",
+        "miss": "Fallaste",
+        "yours": "Tu respuesta",
+        "right": "Respuesta correcta",
+        "dist": "Distancia hasta tu país",
+        "pts": "Puntos",
+        "b_country": "País correcto",
+        "b_border": "País vecino",
+        "b_cont": "Continente: {n}",
+        "b_dist": "Distancia",
+        "b_speed": "Velocidad ({s} s)",
+        "total_round": "Total",
+        "cont_eu": "Europa",
+        "cont_as": "Asia",
+        "cont_af": "África",
+        "cont_na": "Norteamérica",
+        "cont_sa": "Sudamérica",
+        "cont_oc": "Oceanía",
+        "next": "Siguiente ronda",
+        "result": "Ver el resultado",
+        "unknown": "Lugar desconocido",
+        "photo": "Foto",
+        "source": "Fuente",
+        "final": "Fin de la partida",
+        "total": "{n} puntos",
+        "best": "Tu mejor puntuación: {n}",
+        "sorry": "Algo salió mal.",
+        "e_busy": "Más despacio, inténtalo de nuevo en un momento.",
+        "e_no_place": "No hay ninguna imagen disponible por ahora. Inténtalo de nuevo en un momento.",
+        "e_net": "Los servidores de imágenes no respondieron. Inténtalo de nuevo en un momento.",
+        "e_world_failed": "No se pudo descargar el mapa del mundo. Inténtalo más tarde.",
+        "e_img": "No se pudo cargar la imagen.",
+        "e_game": "La partida se interrumpió. Empieza una nueva."
+      }
+    },
+    "morpion": {
+      "client": {
+        "you": "Tu turno",
+        "them": "Turno del rival",
+        "win": "¡Ganaste!",
+        "lose": "Perdiste.",
+        "draw": "Empate.",
+        "wait": "Esperando el tablero…"
+      },
+      "bot": {
+        "you": "Tu turno",
+        "ai": "La IA está pensando…",
+        "win": "¡Ganaste!",
+        "lose": "Ganó la IA.",
+        "draw": "Empate.",
+        "replay": "Jugar de nuevo",
+        "level": "Nivel",
+        "easy": "Fácil",
+        "hard": "Difícil (imbatible)",
+        "tally": "Victorias {w} · Empates {d} · Derrotas {l}"
+      },
+      "local": {
+        "turn": "Turno del jugador {p} ({m})",
+        "win": "¡El jugador {p} gana!",
+        "draw": "Empate.",
+        "replay": "Jugar de nuevo",
+        "tally": "Jugador 1: {a} · Empates: {d} · Jugador 2: {b}"
+      }
+    },
+    "ppc": {
+      "client": {
+        "round": "Ronda",
+        "score": "Tú {a} – {b} Rival",
+        "choose": "Elige",
+        "wait": "Esperando al rival…",
+        "win": "¡Ganaste la ronda!",
+        "lose": "Perdiste la ronda.",
+        "tie": "Ronda empatada.",
+        "gwin": "¡Ganaste la partida!",
+        "glose": "Perdiste la partida."
+      },
+      "bot": {
+        "round": "Ronda",
+        "score": "Tú {a} – {b} Bot",
+        "choose": "Elige",
+        "win": "¡Ganaste la ronda!",
+        "lose": "El bot ganó la ronda.",
+        "tie": "Ronda empatada.",
+        "gwin": "¡Ganaste la partida!",
+        "glose": "El bot ganó la partida.",
+        "replay": "Jugar de nuevo",
+        "bot": "El bot jugó"
+      },
+      "local": {
+        "round": "Ronda",
+        "score": "Jugador 1: {a} – Jugador 2: {b}",
+        "pick": "Jugador {p}, elige",
+        "pass": "Jugador {p}: es tu turno. ¡Jugador {o}, mira hacia otro lado!",
+        "ready": "Estoy listo",
+        "reveal": "El jugador 1 jugó {x}, el jugador 2 jugó {y}.",
+        "win": "¡El jugador {p} gana la ronda!",
+        "tie": "Ronda empatada.",
+        "next": "Siguiente ronda",
+        "gwin": "¡El jugador {p} gana la partida!",
+        "replay": "Jugar de nuevo"
+      }
+    },
+    "quiz": {
+      "client": {
+        "title": "Quiz",
+        "intro": "Preguntas de opción múltiple sobre todos los temas. Elige una categoría, una dificultad, el número de preguntas y, si quieres un reto, un temporizador.",
+        "cat": "Categoría",
+        "all_cats": "Todas las categorías",
+        "diff": "Dificultad",
+        "d_any": "Cualquiera",
+        "d_easy": "Fácil",
+        "d_medium": "Media",
+        "d_hard": "Difícil",
+        "count": "Número de preguntas",
+        "timer": "Temporizador por pregunta",
+        "t_none": "Sin temporizador",
+        "t_s": "{n} s",
+        "start": "Empezar",
+        "quit": "Salir",
+        "again": "Jugar de nuevo",
+        "retry": "Reintentar",
+        "loading": "Buscando preguntas… (puede tardar unos segundos)",
+        "points": "Fácil 100 puntos, media 150, difícil 200. Con temporizador, responder rápido suma hasta un 50 % más.",
+        "qn": "Pregunta {n} / {of}",
+        "score": "Puntuación {n}",
+        "next": "Siguiente pregunta",
+        "result": "Ver el resultado",
+        "skip": "Saltar",
+        "left": "{n} s",
+        "ok": "¡Correcto!",
+        "bad": "Incorrecto",
+        "timeout": "Se acabó el tiempo",
+        "skipped": "Saltada",
+        "pts": "+{n} puntos",
+        "speed": "incluidos {n} por rapidez",
+        "en_note": "Sin traducir",
+        "tr_note": "Las preguntas se traducen automáticamente y pueden contener errores.",
+        "final": "Fin de la partida",
+        "total": "{n} puntos",
+        "correct_of": "{a} correctas de {b}",
+        "best": "Tu mejor puntuación: {n}",
+        "missed": "Para repasar",
+        "right": "Respuesta: {a}",
+        "mine": "Tú dijiste: {a}",
+        "credits": "Preguntas: Open Trivia DB (CC BY-SA 4.0).",
+        "credits_tr": "Traducción automática: Lingva, MyMemory o Argos Translate.",
+        "sorry": "Algo salió mal.",
+        "e_busy": "Más despacio, inténtalo de nuevo en un momento.",
+        "e_net": "El servicio de preguntas no respondió. Inténtalo de nuevo en un momento.",
+        "e_no_questions": "No hay suficientes preguntas para esta elección. Prueba otra categoría o dificultad.",
+        "e_game": "La partida se interrumpió. Empieza una nueva.",
+        "e_bad_request": "La partida se interrumpió. Empieza una nueva."
+      },
+      "cats": {
+        "c9": "Cultura general",
+        "c10": "Entretenimiento: Libros",
+        "c11": "Entretenimiento: Cine",
+        "c12": "Entretenimiento: Música",
+        "c13": "Entretenimiento: Musicales y teatro",
+        "c14": "Entretenimiento: Televisión",
+        "c15": "Entretenimiento: Videojuegos",
+        "c16": "Entretenimiento: Juegos de mesa",
+        "c17": "Ciencias y naturaleza",
+        "c18": "Ciencias: Informática",
+        "c19": "Ciencias: Matemáticas",
+        "c20": "Mitología",
+        "c21": "Deportes",
+        "c22": "Geografía",
+        "c23": "Historia",
+        "c24": "Política",
+        "c25": "Arte",
+        "c26": "Famosos",
+        "c27": "Animales",
+        "c28": "Vehículos",
+        "c29": "Entretenimiento: Cómics",
+        "c30": "Ciencias: Gadgets",
+        "c31": "Entretenimiento: Anime y manga japoneses",
+        "c32": "Entretenimiento: Dibujos animados"
+      }
+    },
+    "snake": {
+      "client": {
+        "score": "Puntuación",
+        "best": "Récord",
+        "over": "¡Fin del juego! Pulsa Intro o toca para volver a jugar.",
+        "hint": "Flechas, WASD o desliza."
+      }
+    }
+  }
 }

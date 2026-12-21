@@ -89,6 +89,26 @@ def is_valid(code):
     return code in _langs
 
 
+def get(key, lang=None, fallback=True):
+    """Le texte de la clé dans cette langue (sinon en anglais si fallback) ; None si la clé n'existe pas."""
+    lang = lang if lang in _langs else config.DEFAULT_LANG
+    text = _langs.get(lang, {}).get("strings", {}).get(key)
+    if not text and fallback:
+        text = _langs.get("en", {}).get("strings", {}).get(key)
+    return text or None
+
+
+def section(prefix, lang=None):
+    """Toutes les clés « prefix.xxx » sous la forme {xxx: texte} : l'anglais d'abord, puis la langue demandée par-dessus."""
+    lang = lang if lang in _langs else config.DEFAULT_LANG
+    out, head = {}, prefix + "."
+    for code in dict.fromkeys(("en", lang)):
+        for key, text in _langs.get(code, {}).get("strings", {}).items():
+            if key.startswith(head) and text:
+                out[key[len(head):]] = text
+    return out
+
+
 def t(key, lang=None, **kw):
     lang = lang if lang in _langs else config.DEFAULT_LANG
     text = (_langs.get(lang, {}).get("strings", {}).get(key)

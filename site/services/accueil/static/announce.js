@@ -146,7 +146,7 @@
     if (p.body) { c.appendChild(el("p", "ann-body", p.body)); }
     if (p.state === "active") {
       if (!MEMBER) { c.appendChild(el("p", "ann-foot", S.guest_answer)); }
-      else if (p.answered) { c.appendChild(el("p", "ann-ok", "✓ " + S.answered)); }
+      else if (p.answered) { c.appendChild(Zevyk.prepend(el("p", "ann-ok", S.answered), Zevyk.icon("check"))); }
       else {
         var lbl = el("label", "ann-lbl", S.answer_lbl), ta = el("textarea", "ann-inp");
         ta.maxLength = 500; ta.rows = 3; ta.placeholder = S.answer_ph; lbl.appendChild(ta); c.appendChild(lbl);

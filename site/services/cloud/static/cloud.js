@@ -71,17 +71,20 @@
     }).catch(function (e) { fail(e); if (e.message === "not_found" && st.parent) { st.parent = 0; load(); } });
   }
   function openDir(id) { st.parent = id; st.q = ""; $("#search").value = ""; load(); }
-  function icon(it) { return it.dir ? "📁" : ({ image: "🖼️", video: "🎞️", audio: "🎵", pdf: "📄", text: "📝", archive: "🗜️" }[it.kind] || "📦"); }
+  // Icône du type de fichier (services/cloud/static/icons/) : un dossier, ou image, vidéo, audio, pdf, texte, archive, sinon un fichier quelconque.
+  var KINDS = { image: 1, video: 1, audio: 1, pdf: 1, text: 1, archive: 1 };
+  function icon(it, cls) { return Zevyk.asset("cloud", "icons/" + (it.dir ? "folder" : KINDS[it.kind] ? it.kind : "file") + ".svg", cls); }
   function previewable(it) { return !it.dir && ["image", "video", "audio", "pdf", "text"].indexOf(it.kind) >= 0; }
 
   function renderPath() {
     var nav = $("#path"); clear(nav);
     if (st.search) { nav.appendChild(el("strong", null, fmt(S.results, { q: st.q }))); return; }
-    var crumbs = [{ id: 0, name: "🏠 " + S.root }].concat(st.path);
+    var crumbs = [{ id: 0, name: S.root }].concat(st.path);
     crumbs.forEach(function (c, i) {
       if (i) { nav.appendChild(el("i", null, "/")); }
-      if (i === crumbs.length - 1) { nav.appendChild(el("strong", null, c.name)); return; }
-      var b = el("button", null, c.name); b.type = "button"; b.addEventListener("click", function () { openDir(c.id); }); nav.appendChild(b);
+      var home = c.id === 0 ? Zevyk.icon("home") : null;
+      if (i === crumbs.length - 1) { var cur = el("strong", null, c.name); if (home) { Zevyk.prepend(cur, home); } nav.appendChild(cur); return; }
+      var b = el("button", null, c.name); b.type = "button"; if (home) { Zevyk.prepend(b, home); } b.addEventListener("click", function () { openDir(c.id); }); nav.appendChild(b);
     });
   }
   function render() {
@@ -96,7 +99,7 @@
   }
   function open(it) { if (it.dir) { openDir(it.id); } else if (previewable(it)) { preview(it); } else { go("api/file/" + it.id); } }
   function nameLink(it) {
-    var b = el("button", "cl-link", icon(it) + " " + it.name); b.type = "button"; b.addEventListener("click", function () { open(it); });
+    var b = Zevyk.prepend(el("button", "cl-link", it.name), icon(it)); b.type = "button"; b.addEventListener("click", function () { open(it); });
     return b;
   }
   function row(it) {
@@ -114,7 +117,7 @@
   }
   function tile(it) {
     var d = el("div", "cl-tile"), b = el("button", "cl-link"), more = btn("⋯", "ghost", function (e) { menu(e, it); });
-    b.type = "button"; b.appendChild(el("div", "t", icon(it))); b.appendChild(el("span", "n", it.name));
+    b.type = "button"; var th = el("div", "t"); th.appendChild(icon(it)); b.appendChild(th); b.appendChild(el("span", "n", it.name));
     b.appendChild(el("span", "small muted", it.dir ? S.folder : bytes(it.size)));
     b.style.width = "100%"; b.addEventListener("click", function () { open(it); });
     more.className += " m"; more.title = S.more; d.appendChild(b); d.appendChild(more);
@@ -172,9 +175,9 @@
       api("api/list?parent=" + cur).then(function (d) {
         crumb.textContent = "/" + d.path.map(function (p) { return p.name; }).join("/");
         clear(list);
-        if (cur) { var up = el("button", "cl-link", "↑ .."); up.type = "button"; up.addEventListener("click", function () { cur = d.path.length > 1 ? d.path[d.path.length - 2].id : 0; show(); }); list.appendChild(up); list.appendChild(el("br")); }
+        if (cur) { var up = Zevyk.prepend(el("button", "cl-link", ".."), Zevyk.icon("up")); up.type = "button"; up.addEventListener("click", function () { cur = d.path.length > 1 ? d.path[d.path.length - 2].id : 0; show(); }); list.appendChild(up); list.appendChild(el("br")); }
         d.items.filter(function (x) { return x.dir && x.id !== it.id; }).forEach(function (x) {
-          var b = el("button", "cl-link", "📁 " + x.name); b.type = "button"; b.addEventListener("click", function () { cur = x.id; show(); });
+          var b = Zevyk.prepend(el("button", "cl-link", x.name), icon({ dir: true })); b.type = "button"; b.addEventListener("click", function () { cur = x.id; show(); });
           list.appendChild(b); list.appendChild(el("br"));
         });
       }).catch(fail);
@@ -221,11 +224,13 @@
     uploadOne(queue.shift()).catch(fail).then(function () { busy = false; pump(); });
   }
   function uploadRow(job) {
-    var box = el("div", "cl-up"), label = el("div"), bar = el("div", "cl-bar"), fill = el("i"), cancel = btn("✕", "ghost", function () {
+    var box = el("div", "cl-up"), label = el("div"), bar = el("div", "cl-bar"), fill = el("i"), cancel = btn("", "ghost", function () {
       job.cancelled = true; if (job.id) { api("api/upload/" + job.id, { method: "DELETE" }).catch(function () {}); }
     });
+    cancel.appendChild(Zevyk.icon("close")); cancel.setAttribute("aria-label", S.cancel || ""); cancel.title = S.cancel || "";
+    var txt = el("span"); label.appendChild(Zevyk.icon("upload")); label.appendChild(txt);
     bar.appendChild(fill); box.appendChild(label); box.appendChild(bar); box.appendChild(cancel); $("#uploads").appendChild(box);
-    function set(p) { label.textContent = "⬆ " + fmt(S.uploading, { name: job.file.name, pct: Math.round(p * 100) }); fill.style.width = Math.round(p * 100) + "%"; }
+    function set(p) { txt.textContent = fmt(S.uploading, { name: job.file.name, pct: Math.round(p * 100) }); fill.style.width = Math.round(p * 100) + "%"; }
     set(0);
     return { set: set, done: function () { box.remove(); } };
   }
@@ -281,7 +286,7 @@
       $("#shares-empty").hidden = d.items.length > 0; $("#shares-empty").textContent = S.no_share;
       d.items.forEach(function (s) {
         var tr = el("tr"), a = el("td", "act");
-        tr.appendChild(el("td", null, icon(s) + " " + s.name));
+        tr.appendChild(Zevyk.prepend(el("td", null, s.name), icon(s)));
         tr.appendChild(el("td", "muted", s.expires ? fmt(S.expires, { d: date(s.expires) }) : S.never));
         tr.appendChild(el("td", null, s.protected ? S.yes : S.no));
         a.appendChild(btn(S.copy_code, "ghost", function () { copy(s.token); })); a.appendChild(document.createTextNode(" "));
@@ -295,7 +300,7 @@
     if (!code) { return; }
     api("api/shared/" + encodeURIComponent(code)).then(function (d) {
       out.className = "cl-card-in";
-      out.appendChild(el("div", null, (d.dir ? "📁 " : "📄 ") + fmt(S.shared_info, { name: d.name, size: d.dir ? S.folder : bytes(d.size) })));
+      out.appendChild(Zevyk.prepend(el("div", null, fmt(S.shared_info, { name: d.name, size: d.dir ? S.folder : bytes(d.size) })), icon(d)));
       var pw = el("input", "cl-inp"); pw.type = "password"; pw.placeholder = S.password; pw.autocomplete = "off"; pw.hidden = !d.locked;
       out.appendChild(pw);
       out.appendChild(btn(S.unlock, "primary", function () {
@@ -313,7 +318,7 @@
       $("#trash-empty").hidden = d.items.length > 0; $("#trash-empty").textContent = S.empty_trash;
       d.items.forEach(function (it) {
         var tr = el("tr"), a = el("td", "act");
-        tr.appendChild(el("td", null, icon(it) + " " + it.name)); tr.appendChild(el("td", "muted", it.dir ? "—" : bytes(it.size))); tr.appendChild(el("td", "muted", date(it.trashed)));
+        tr.appendChild(Zevyk.prepend(el("td", null, it.name), icon(it))); tr.appendChild(el("td", "muted", it.dir ? "—" : bytes(it.size))); tr.appendChild(el("td", "muted", date(it.trashed)));
         a.appendChild(btn(S.restore, "ghost", function () { api("api/restore", { json: { id: it.id } }).then(loadTrash).catch(fail); })); a.appendChild(document.createTextNode(" "));
         a.appendChild(btn(S.purge, "danger", function () {
           if (window.confirm(fmt(S.confirm_purge, { name: it.name }))) { api("api/purge", { json: { id: it.id } }).then(refreshQuota).then(loadTrash).catch(fail); }

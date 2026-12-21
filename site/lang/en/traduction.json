@@ -126,6 +126,12 @@
     "err_file": "Unknown file.",
     "err_tree": "Unknown folder.",
     "err_key": "Unknown key.",
-    "stopped": "Stopped: no translation engine is available right now ({reason}). Try again later."
+    "stopped": "Stopped: no translation engine is available right now ({reason}). Try again later.",
+    "err_not_writable": "The service cannot write in this language folder. Check that it belongs to the site account.",
+    "read_only": "read-only"
+  },
+  "meta": {
+    "name": "Translations",
+    "description": "Translate the site: automatic translation and manual corrections."
   }
 }

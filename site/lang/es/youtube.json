@@ -60,7 +60,7 @@
       "bad_format": "Formato o calidad no válidos.",
       "limit": "Se ha alcanzado el límite de análisis diarios",
       "too_fast": "Más despacio. Inténtalo de nuevo dentro de un minuto.",
-      "not_found": "No se ha encontrado el archivo o ha caducado.",
+      "not_found": "Archivo no encontrado o caducado.",
       "bad_request": "Valores no válidos",
       "busy": "Hay descargas en curso. Inténtalo de nuevo más tarde."
     },
@@ -76,5 +76,9 @@
       "network": "Problema de la conexción",
       "unknown": "error no esperado@info"
     }
+  },
+  "meta": {
+    "name": "YouTube",
+    "description": "Descarga un vídeo o solo su audio."
   }
 }

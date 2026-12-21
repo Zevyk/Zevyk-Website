@@ -45,7 +45,7 @@
     if (!code) { return; }
     api(base).then(function (d) {
       out.className = "cl-card-in";
-      out.appendChild(el("div", null, (d.dir ? "📁 " : "📄 ") + fmt(S.shared_info, { name: d.name, size: d.dir ? S.folder : bytes(d.size) })));
+      out.appendChild(Zevyk.prepend(el("div", null, fmt(S.shared_info, { name: d.name, size: d.dir ? S.folder : bytes(d.size) })), Zevyk.asset("cloud", "icons/" + (d.dir ? "folder" : "file") + ".svg")));
       var pw = el("input", "cl-inp"); pw.type = "password"; pw.placeholder = S.password; pw.autocomplete = "off"; pw.hidden = !d.locked;
       var b = el("button", "btn small", S.unlock); b.type = "button";
       function go() { receive(base, pw.value).catch(function (e) { error(e); }); }

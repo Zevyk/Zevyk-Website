@@ -104,6 +104,7 @@ label { display: block; margin: 0 0 .35rem; font-size: .9rem; color: var(--text-
 
 /* Accueil hors ligne */
 .hero { width: 100%; max-width: 1120px; margin: 0 auto; padding: 4rem 2rem 2.5rem; }
+.pill .dot { margin-inline-end: .45rem; vertical-align: .05em; }
 .pill { display: inline-block; padding: .35rem .9rem; border-radius: 999px; font-size: .875rem; font-weight: 600; background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-line); }
 .hero h1 { font-size: 2.75rem; line-height: 1.15; margin: 1.25rem 0 1rem; max-width: 760px; }
 .lead { font-size: 1.125rem; line-height: 1.5; max-width: 680px; margin: 0 0 1.75rem; color: var(--muted); }

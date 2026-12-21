@@ -1,1 +1,249 @@
-{}
+{
+  "nav": {
+    "language": "Lenguaje",
+    "back": "Atrás",
+    "logout": "Cerrar sesión",
+    "home": "Volviendo al sitio...",
+    "home_short": "Home"
+  },
+  "login": {
+    "title": "Iniciar sesión",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submit": "Iniciar sesión",
+    "forgot": "¿Has olvidado tu contraseña?",
+    "heading": "Bienvenido/a de nuevo",
+    "subtitle": "Inicia sesión para acceder a tus servicios.",
+    "tab": "Iniciar sesión",
+    "or": "o",
+    "guest_back": "Volver al sitio como invitado",
+    "guest_note": "Sin una cuenta, se abre automáticamente una sesión de invitado: nunca tendrás que volver aquí."
+  },
+  "register": {
+    "title": "Crear una cuenta",
+    "convert_title": "Convierte tu cuenta de invitado en una cuenta real",
+    "convert_text": "Tus datos permanecen vinculados a tu cuenta.",
+    "email": "Correo electrónico",
+    "pseudo": "Nombre de usuario",
+    "pseudo_hint": "De 3 a 20 caracteres: letras, números, puntos, guiones o guiones bajos.",
+    "password": "Contraseña",
+    "password_hint": "Límite mínimo 10 caracteres",
+    "tab": "Regístrate",
+    "subtitle": "Gratis, con un código de verificación enviado por correo electrónico.",
+    "code": "Código de verificación",
+    "send_code": "Enviar el código",
+    "create": "Crear una cuenta",
+    "change_email": "Cambiar correo electrónico"
+  },
+  "verify": {
+    "title": "Compruebe su buzón de correo",
+    "text": "Hemos enviado un código de 6 dígitos al {email}. Es válido durante 10 minutos.",
+    "submit": "Confirmar",
+    "resend": "Enviar un nuevo código"
+  },
+  "forgot": {
+    "title": "¿Has olvidado tu contraseña?",
+    "text": "Introduce tu dirección de correo electrónico. Si existe una cuenta, le enviaremos un código.",
+    "submit": "Mandame un codigo"
+  },
+  "reset": {
+    "title": "Elija una nueva contraseña",
+    "text": "Introduce el código que has recibido y tu nueva contraseña.",
+    "new_password": "Nueva contraseña",
+    "submit": "Cambiar mi contraseña"
+  },
+  "account": {
+    "title": "Mi cuenta",
+    "no_email": "Sin dirección de correo electrónico (invitado)",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "guest_banner": "Estás usando una cuenta de invitado. Se eliminará después de 30 días sin actividad.",
+    "guest_convert": "Crear una cuenta",
+    "section_lang": "Lenguaje",
+    "section_fx": "Animaciones de fondo",
+    "fx_text": "Para los temas que tienen una (nieve, brasas…). «Automático» desactiva la animación si tu dispositivo tiene problemas; «Forzado» nunca la desactiva; «Desactivado» la elimina. El botón «En este dispositivo» del menú del nombre de usuario sigue siendo específico de cada dispositivo.",
+    "fx_auto": "Automático",
+    "fx_on": "Forzado",
+    "fx_off": "Apagado",
+    "section_pseudo": "Nombre de usuario",
+    "section_password": "Contraseña",
+    "current_password": "Contraseña actual",
+    "new_password": "Nueva contraseña",
+    "section_email": "Correo electrónico",
+    "new_email": "Nuevo correo electrónico",
+    "change_email": "Enviar código de confirmación",
+    "section_sessions": "Sesiones",
+    "sessions_text": "Cierra sesión en todos los dispositivos, incluido el propio sitio web.",
+    "logout_all": "Cerrar sesión en todas partes",
+    "section_danger": "Eliminar mi cuenta",
+    "delete_text": "Esto es permanente: tu cuenta y sus datos se eliminarán.",
+    "delete_submit": "Eliminar mi cuenta",
+    "back_to_site": "Volviendo al sitio...",
+    "section_profile": "Perfil",
+    "profile_public": "Public",
+    "profile_private": "Privada",
+    "avatar": "Imagen de perfil",
+    "avatar_choose": "Elija una imagen",
+    "avatar_remove": "Eliminar foto",
+    "avatar_save": "Guardar imagen",
+    "crop_label": "Área de recorte: arrastra la imagen o usa las teclas de flecha",
+    "zoom": "Zoom",
+    "crop_hint": "Arrastra la imagen para ajustarla al círculo.",
+    "bio": "Breve biografía",
+    "private": "Perfil privado",
+    "private_hint": "Nadie puede verlo, excepto los administradores y el propietario."
+  },
+  "terms": {
+    "link": "Términos de uso",
+    "page_title": "Términos de uso",
+    "version": "Versión {version}",
+    "accept": "Acepto las condiciones de uso",
+    "full": "Leer el texto completo:",
+    "accept_title": "Los términos han cambiado",
+    "accept_text": "Revisa y acepta las condiciones de uso actuales para seguir utilizando el sitio web.",
+    "accept_submit": "Aceptar y continuar",
+    "short": {
+      "title": "En resumen:",
+      "1": "Este es un proyecto personal, ofrecido tal cual, sin ninguna garantía.",
+      "2": "Sé respetuoso: nada de contenido ilegal, nada de abusos, nada de intentos de dañar el sitio web.",
+      "3": "Almacenamos tu correo electrónico, tu nombre de usuario y una contraseña cifrada únicamente para gestionar tu cuenta.",
+      "4": "Los moderadores pueden limitar o bloquear una cuenta que infrinja estas normas.",
+      "5": "Puedes eliminar tu cuenta en cualquier momento."
+    },
+    "accept_pre": "Acepto el",
+    "accept_link": "los términos de uso"
+  },
+  "banned": {
+    "title": "Cuenta suspendida",
+    "text": "Tu cuenta ha sido suspendida y, por ahora, no puedes utilizar el sitio web.",
+    "reason": "Motivo:",
+    "contact": "Contactar con el servicio de asistencia",
+    "contact_email": "Para contactar con el servicio de asistencia, escribe a",
+    "until": "Fin del bloqueo:",
+    "permanent": "La prohibición es permanente, a menos que el equipo decida lo contrario.",
+    "reasons": {
+      "spam": "Spam",
+      "abuse": "Insultos o acoso",
+      "cheating": "Engañando",
+      "content": "Contenido prohibido",
+      "fraud": "Cuenta fraudulenta",
+      "other": "Otros"
+    }
+  },
+  "shell": {
+    "offline_title": "El servidor no está disponible temporalmente",
+    "pill_offline": "El servidor está desconectado",
+    "pill_check": "Error de conexión",
+    "intro": "{site} reúne varios servicios. Volverán a estar disponibles en cuanto el servidor vuelva a estar operativo. Tu cuenta sigue estando disponible aquí.",
+    "why": "¿Por qué?",
+    "reason_default": "El servidor no responde en este momento.",
+    "reason_check": "El servidor aparece como conectado, pero no se ha podido verificar la conexión.",
+    "reason_limit": "Se han abierto demasiadas sesiones de invitado desde tu dirección. Inicia sesión o inténtalo de nuevo un poco más tarde.",
+    "reason_cookies": "Su navegador rechaza las cookies, que son necesarias para abrir su sesión. Permítalas e inténtelo de nuevo.",
+    "reason_offline": "El servidor acaba de detenerse.",
+    "causes": "Posibles causas: actualización, mantenimiento o fallo.",
+    "eta": "Rendimiento estimado: {eta}",
+    "brief_title": "El sitio en pocas palabras",
+    "brief": {
+      "1": {
+        "t": "Un sitio, varios servicios",
+        "d": "Todo en un solo lugar, con una única cuenta."
+      },
+      "2": {
+        "t": "No es necesario registrarse",
+        "d": "Se abre automáticamente una sesión de invitado. Crea una cuenta cuando quieras."
+      },
+      "3": {
+        "t": "En cuanto el servidor esté encendido",
+        "d": "Si ves esta página, el sitio volverá a estar disponible. Vuelve más tarde o escríbenos."
+      }
+    },
+    "check_title": "Conectando con el servidor...",
+    "check_text": "La interfaz solo aparece cuando todo está correcto.",
+    "step": {
+      "reach": "El servidor no está accesible.",
+      "identity": "Comprobando la identidad del sitio",
+      "session": "Iniciar sesión (invitado automático si no has iniciado sesión)",
+      "load": "Cargando la interfaz"
+    },
+    "check_fail_note": "Si un paso falla, se le redirigirá a la página de presentación.",
+    "terms_note": "Al continuar estás aceptando automáticamente",
+    "noscript": "Se necesita JavaScript para abrir el sitio web.",
+    "come_back": "Vuelve un poco más tarde: el sitio volverá a estar disponible en cuanto el servidor esté en línea."
+  },
+  "roles": {
+    "guest": "Invitado",
+    "user": "Usuario",
+    "vip": "VIP",
+    "moderator": "Moderador",
+    "admin": "Administrador",
+    "owner": "Propietario",
+    "banned": "Expulsado"
+  },
+  "msg": {
+    "code_sent": "Se ha enviado un nuevo código.",
+    "reset_ok": "Se ha cambiado la contraseña. Ya puedes iniciar sesión.",
+    "pseudo_changed": "Usuario actualizado",
+    "password_changed": "Contraseña cambiada.",
+    "email_changed": "Dirección de correo electrónico actualizada",
+    "sessions_closed": "Todas las demás sesiones se han cerrado.",
+    "profile_saved": "Perfil actualizado.",
+    "avatar_saved": "Foto de perfil actualizada.",
+    "avatar_removed": "Se ha eliminado la foto de perfil."
+  },
+  "err": {
+    "generic": "Algo salió mal. Inténtalo de nuevo.",
+    "invalid_email": "Esta dirección de correo electrónico no es válida",
+    "invalid_pseudo": "El nombre de usuario debe tener entre 3 y 20 caracteres: letras, números, puntos, guiones o guiones bajos.",
+    "pseudo_reserved": "Este nombre de usuario es una palabra reservada.",
+    "pseudo_taken": "El nombre de usuario ya se encuentra en uso.",
+    "password_short": "Debe tener una extensión mínima de 8 caracteres.",
+    "password_long": "La contraseña es demasiado larga (máximo 128 caracteres).",
+    "credentials": "Correo electrónico o contraseña incorrectos",
+    "wrong_password": "Contraseña incorrecta",
+    "too_many": "Demasiados intentos. Inténtelo de nuevo más tarde.",
+    "code_bad": "Código incorrecto.",
+    "code_expired": "Este código ha caducado. Solicita uno nuevo.",
+    "code_locked": "Demasiados códigos incorrectos. Solicita uno nuevo.",
+    "code_none": "No hay ningún código pendiente. Vuelve a empezar.",
+    "code_wait": "Acabamos de enviar un código. Espere {seconds} s.",
+    "email_taken": "Esta dirección de correo electrónico no se puede utilizar.",
+    "terms_required": "Debes aceptar las condiciones de uso.",
+    "forbidden": "No está permitido hacer esto.",
+    "not_found": "No se ha encontrado.",
+    "http": {
+      "400": "Solicitud no válida",
+      "403": "Domain",
+      "404": "Página no encontrada",
+      "405": "Método no permitido",
+      "413": "(URI Solicitada demasiada grande)",
+      "429": "Demasiadas solicitudes",
+      "500": "Error del servidor"
+    },
+    "bio_too_long": "La biografía es demasiado larga (160 caracteres y 4 líneas como máximo).",
+    "avatar_bad": "Esta imagen es ilegible o no es una imagen válida.",
+    "avatar_too_big": "¡Esta imagen es demasiado grande!",
+    "avatar_unsupported": "El procesamiento de imágenes no está disponible en este momento."
+  },
+  "mail": {
+    "signup": {
+      "subject": "{site}: tu código de confirmación",
+      "body": "Tu código de confirmación para {site} es: {code}\n\nEs válido durante {minutes} minutos. Si no lo ha solicitado, ignore este mensaje."
+    },
+    "reset": {
+      "subject": "{site}: Restablece tu contraseña",
+      "body": "Tu código para restablecer la contraseña de {site} es: {code}\n\nEs válido durante {minutes} minutos. Si no lo ha solicitado, ignore este mensaje y su contraseña permanecerá sin cambios."
+    },
+    "email": {
+      "subject": "{site}: Confirma tu nueva dirección de correo electrónico",
+      "body": "Tu código para confirmar esta dirección de correo electrónico en {site} es: {code}\n\nEs válido durante {minutes} minutos."
+    },
+    "already": {
+      "subject": "{site}: Intento de registro",
+      "body": "Alguien ha intentado crear una cuenta en {site} con esta dirección de correo electrónico, pero ya existe una cuenta. Si has sido tú, inicia sesión o utiliza la opción de restablecimiento de contraseña. De lo contrario, ignore este mensaje."
+    }
+  },
+  "foot": {
+    "contact": "¿Tienes alguna pregunta o quieres enviar un informe? Escríbenos a"
+  }
+}

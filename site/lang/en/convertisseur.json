@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "name": "Converter",
+    "description": "Convert images, audio, video and documents."
+  },
+  "js": {
+    "choose": "Choose or drop a file",
+    "hint": "Image, audio, video or document (DOCX, ODT, TXT), 99 MB max",
+    "mb": "MB",
+    "to": "Convert to",
+    "quality": "Quality",
+    "q_medium": "Medium",
+    "q_high": "High",
+    "q_light": "Light",
+    "convert": "Convert",
+    "mine": "My conversions",
+    "empty": "No conversion yet.",
+    "quota": "{used} of {limit} conversions today",
+    "sending": "Uploading, {n}%",
+    "st_queued": "Waiting in line",
+    "st_running": "Converting, {n}%",
+    "st_done": "Available for {n} more min",
+    "st_error": "Conversion failed (not counted)",
+    "download": "Download",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "e_generic": "Something went wrong.",
+    "e_bad_type": "This file type is not supported.",
+    "e_bad_target": "This conversion is not possible.",
+    "e_too_big": "The file is larger than 99 MB.",
+    "e_quota": "You have reached today’s limit.",
+    "e_pending": "3 conversions are already waiting.",
+    "e_busy": "The server is full, try again later.",
+    "e_unsafe": "This document is invalid or contains external links.",
+    "e_no_office": "Document conversion is not installed on the server.",
+    "e_forbidden": "Members only.",
+    "e_not_found": "This file is no longer available."
+  }
+}

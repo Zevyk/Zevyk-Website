@@ -3,7 +3,7 @@
 {% block head %}<link rel="stylesheet" href="{{ asset('games.css') }}">{% endblock %}
 {% block content %}
 <div id="gh-page" data-page="{{ 'lobby' if game.online else 'solo' }}">
-<p><a href="{{ url_for('index') }}">← {{ t('games.back') }}</a></p>
+<p><a href="{{ url_for('index') }}">{{ icon('back') }}{{ t('games.back') }}</a></p>
 <div class="gh-head">
   <div>
     <h1>{{ game.icon }} {{ game.name(lang) }}</h1>
@@ -44,7 +44,7 @@
   <div class="gh-row">
     <span>{{ loop.index }}. {{ row.pseudo }}{% if row.guest %} <span class="badge">{{ t('roles.guest') }}</span>{% endif %}</span>
     <span><strong>{{ row.score }}</strong>
-    {% if can_mod %}<button type="button" class="btn ghost g-del" data-uid="{{ row.uid }}" aria-label="{{ t('games.del_score') }}">✕</button>{% endif %}</span>
+    {% if can_mod %}<button type="button" class="btn ghost g-del" data-uid="{{ row.uid }}" aria-label="{{ t('games.del_score') }}">{{ icon('close') }}</button>{% endif %}</span>
   </div>
   {% else %}<p class="muted">{{ t('games.no_scores') }}</p>{% endfor %}
   </div>

@@ -5,5 +5,9 @@
   "private": "Este perfil es privado",
   "note_self_private": "Tu perfil es privado: solo tú y los administradores podéis verlo.",
   "note_admin_private": "Este perfil es privado: puedes verlo porque eres administrador.",
-  "edit": "Editar mi perfil"
+  "edit": "Editar mi perfil",
+  "meta": {
+    "name": "Perfil",
+    "description": "El perfil de un miembro."
+  }
 }

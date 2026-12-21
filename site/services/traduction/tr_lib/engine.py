@@ -35,6 +35,22 @@ class Busy(Exception):
     pass
 
 
+class NotWritable(Exception):
+    """Le service ne peut pas écrire dans le dossier de langues (par exemple pa/ appartient à root)."""
+
+    def __init__(self, tree):
+        super().__init__(tree)
+        self.tree = tree
+
+
+def writable(tree, lang=None):
+    """Peut-on écrire les traductions automatiques de cet arbre (et de cette langue, si son dossier existe déjà) ?"""
+    paths = [layers.root(tree)]
+    if lang:
+        paths.append(os.path.join(layers.root(tree), lang))
+    return all(os.access(p, os.W_OK | os.X_OK) for p in paths if os.path.isdir(p))
+
+
 def http_get(url, timeout=12):
     req = urllib.request.Request(url, headers={"User-Agent": "home-server/2 translation", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -228,7 +244,7 @@ def counts(lang):
 
 _lock = threading.Lock()
 _job = {"running": False, "lang": "", "trees": [], "total": 0, "done": 0, "failed": 0, "log": deque(maxlen=40),
-        "started": 0.0, "finished": 0.0, "cancel": False, "pa_push": None, "stopped": ""}
+        "started": 0.0, "finished": 0.0, "cancel": False, "pa_push": None, "stopped": "", "error": ""}
 
 
 def status():
@@ -255,17 +271,20 @@ def start(lang, tree_list):
     tree_list = [t for t in tree_list if t in layers.trees()]
     if not tree_list:
         raise ValueError("trees")
+    for t in tree_list:                                     # avant de dépenser du quota : on vérifie qu'on pourra enregistrer
+        if not writable(t, lang):
+            raise NotWritable(t)
     with _lock:
         if _job["running"]:
             raise Busy()
         _job.update(running=True, lang=lang, trees=tree_list, total=0, done=0, failed=0, started=time.time(), finished=0.0,
-                    cancel=False, pa_push=None, stopped="")
+                    cancel=False, pa_push=None, stopped="", error="")
         _job["log"].clear()
     threading.Thread(target=_run, args=(lang, tree_list), daemon=True, name="traduction-auto").start()
 
 
 def _run(lang, tree_list):
-    touched_pa, abort = False, ""
+    touched_pa, abort, error = False, "", ""
     try:
         plan = {tree: [(f, pending_file(tree, lang, f)) for f in layers.files(tree)] for tree in tree_list}
         with _lock:
@@ -296,9 +315,15 @@ def _run(lang, tree_list):
                     _say(f"{tree}/{file} · {key} · {engine}")
                     time.sleep(DELAY)
                 src = layers.source_flat(tree, file)
-                layers.save_flat(tree, lang, file, False, {k: v for k, v in data.items() if k in src})
-                st_all[file] = {k: v for k, v in st.items() if k in src}
-                layers.save_state(tree, lang, False, st_all)
+                try:
+                    layers.save_flat(tree, lang, file, False, {k: v for k, v in data.items() if k in src})
+                    st_all[file] = {k: v for k, v in st.items() if k in src}
+                    layers.save_state(tree, lang, False, st_all)
+                except OSError as e:                         # droits insuffisants, disque plein… : on le dit, on n'annonce pas « terminé »
+                    error = "not_writable"
+                    _say(f"error · cannot write {tree}/{file}: {type(e).__name__}")
+                    abort = abort or "write failed"
+                    break
                 touched_pa = touched_pa or tree == "pa"
             if abort:
                 break
@@ -309,4 +334,4 @@ def _run(lang, tree_list):
         i18n.reset()
         push = layers.request_pa_push() if touched_pa else None
         with _lock:
-            _job.update(running=False, finished=time.time(), pa_push=push, stopped=abort)
+            _job.update(running=False, finished=time.time(), pa_push=push, stopped="" if error else abort, error=error)

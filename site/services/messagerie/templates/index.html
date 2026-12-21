@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block head %}<link rel="stylesheet" href="{{ asset('messagerie.css') }}">{% endblock %}
+{% block content %}
+<div id="ms" data-strings="{{ strings }}" data-csrf="{{ csrf_token() }}" data-guest="{{ 1 if user.is_guest else 0 }}" data-support="{{ service_url('support') }}">
+  <nav class="card ms-side">
+    <h1>{{ svc.name(lang) }}</h1>
+    <div id="ms-rooms"></div>
+    <div id="ms-new"></div>
+  </nav>
+  <section class="card ms-main">
+    <header id="ms-head"></header>
+    <div id="ms-panel" hidden></div>
+    <div id="ms-log" aria-live="polite"></div>
+    <p id="ms-note" class="muted"></p>
+    <p id="ms-err" role="status"></p>
+    <form id="ms-form" hidden>
+      <textarea id="ms-text" rows="2" maxlength="1000"></textarea>
+      <button class="btn" id="ms-send"></button>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('messagerie.js') }}"></script>{% endblock %}

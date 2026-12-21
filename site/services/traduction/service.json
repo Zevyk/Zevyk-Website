@@ -3,7 +3,6 @@
   "port": 5140,
   "access": "user",
   "order": 60,
-  "icon": "🌐",
   "color": "#06b6d4",
   "name": {
     "en": "Translations",

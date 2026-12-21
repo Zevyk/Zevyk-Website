@@ -1,7 +1,7 @@
 {
   "tabs": {
     "me": "Mes drapeaux",
-    "review": "Éxaminer"
+    "review": "Examiner"
   },
   "auto": {
     "start": "Traduire"
@@ -29,6 +29,11 @@
     "none": "Pas de drapeaux.",
     "granted": "Drapeau donné.",
     "revoked": "Drapeau révoqué.",
-    "err_tree": "dossier inconnu"
+    "err_tree": "dossier inconnu",
+    "read_only": "lecture seule"
+  },
+  "meta": {
+    "name": "Traductions",
+    "description": "Traduire le site : traduction automatique et corrections manuelles."
   }
 }

@@ -78,5 +78,9 @@
     "already_answered": "Ya has respondido.",
     "closed": "Esta publicación ha finalizado.",
     "still_active": "Esta publicación sigue activa: elimínala primero."
+  },
+  "meta": {
+    "name": "Inicio",
+    "description": "Todo lo que tienes a tu disposición, en un solo lugar."
   }
 }

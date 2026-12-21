@@ -268,6 +268,31 @@ MM["mode"] = ""
 del os.environ["LINGVA_URLS"]
 engine._dead.clear()
 
+# ── dossier non inscriptible (pa/ verrouillé pour le compte « site ») ──
+real_access, real_save = os.access, layers.save_flat
+os.access = lambda p, m, *a, **k: False if str(p).startswith(PA_LANG) else real_access(p, m, *a, **k)
+r = post(O, "/api/auto/start", {"lang": "fr", "trees": ["site", "pa"]})
+check("pa/lang non inscriptible : refus avant de dépenser du quota", r.status_code == 409 and r.get_json() == {"error": "not_writable", "key": "pa/lang"}
+      and not engine.status()["running"])
+check("aperçu : pa signalé en lecture seule", jget(O, "/api/overview")[1]["writable"] == {"site": True, "pa": False})
+os.access = real_access
+
+
+def failing_save(tree, *a, **k):
+    if tree == "pa":
+        raise PermissionError("denied")
+    return real_save(tree, *a, **k)
+
+
+layers.save_flat = failing_save
+put(PA_LANG, "en/common.json", {"login": {"title": "Log in", "extra": "Extra"}})
+s = run_job(O, "fr", ["pa"])
+check("tâche : écriture impossible -> erreur claire, pas « terminé »", s["error"] == "not_writable" and s["stopped"] == ""
+      and any(l.startswith("error") for l in s["log"]))
+r = post(O, "/api/editor/save", {"tree": "pa", "file": "common.json", "target": "fr", "items": [{"key": "login.title", "text": "Connexion"}]})
+check("éditeur : écriture impossible -> 409 not_writable (pas d'erreur 500)", r.status_code == 409 and r.get_json()["error"] == "not_writable")
+layers.save_flat = real_save
+
 # ── éditeur : droits ──
 code, d = jget(K, "/api/editor/meta")
 check("membre sans drapeau : aucune langue à traduire", d["targets"] == [] and d["staff"] is False)

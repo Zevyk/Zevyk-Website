@@ -252,5 +252,9 @@
   "err": {
     "already_banned": "Esta cuenta ya está bloqueada.",
     "not_banned": "Esta cuenta no está bloqueada."
+  },
+  "meta": {
+    "name": "Monitor",
+    "description": "Estado del servidor en directo, registros del diario, terminal, cuentas y archivos."
   }
 }

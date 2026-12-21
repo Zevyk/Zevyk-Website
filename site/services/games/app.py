@@ -86,6 +86,7 @@ def _ctx(game):
     """Ce que reçoit api.py d'un jeu : l'utilisateur, un dossier de données à lui, et l'envoi du score (vérifié côté serveur)."""
     user, folder = g.user, os.path.join(config.DATA_DIR, "games", game.id)
     return types.SimpleNamespace(user=user, lang=g.lang, gid=game.id, data_dir=folder, max_score=game.max_score,
+                                 t=lambda key: i18n.get(key, g.lang),          # un texte de lang/ dans la langue du joueur (None s'il n'existe pas)
                                  submit_score=lambda n: store.submit(game.id, user.id, user.pseudo, user.is_guest, n, game.max_score))
 
 
@@ -152,6 +153,8 @@ def register(app, svc):
             code, back = snap["code"], url_for("room_page", code=snap["code"])
         cfg = _cfg(game=game.id, room=code, mode=mode, back=back)
         cfg["t"].update({k: i18n.t("games.js." + k, g.lang) for k in ("connecting", "reconnecting", "lost", "ended")})
+        client = game.client_js(mode)                                   # les textes du jeu : lang/<langue>/games.json, « s.<jeu>.<client|mode> »
+        cfg["s"] = i18n.section("games.s.%s.%s" % (game.id, "client" if client == "client.js" else client[7:-3]), g.lang)
         return render_template("play.html", game=game, cfg=cfg, mode=mode, client=game.client_js(mode))
 
     @app.get("/files/<gid>/<path:name>")

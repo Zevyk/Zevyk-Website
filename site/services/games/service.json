@@ -4,7 +4,6 @@
   "ws_port": 5521,
   "access": "guest",
   "order": 40,
-  "icon": "🎮",
   "color": "#a855f7",
   "name": {"en": "Games", "fr": "Jeux"},
   "description": {"en": "Games coded at home: solo and multiplayer.", "fr": "Jeux codés à la maison : solo et multijoueur."},

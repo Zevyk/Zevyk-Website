@@ -1,10 +1,10 @@
 GameHub.ready(function (game) {
-  var EN = { round: "Round", score: "You {a} – {b} Opponent", choose: "Choose", wait: "Waiting for the opponent…", win: "You won the round!", lose: "You lost the round.", tie: "Round tied.", gwin: "You won the game!", glose: "You lost the game." };
-  var L = ({ fr: { round: "Manche", score: "Toi {a} – {b} Adversaire", choose: "Choisis", wait: "En attente de l'adversaire…", win: "Tu gagnes la manche !", lose: "Tu perds la manche.", tie: "Manche nulle.", gwin: "Tu as gagné la partie !", glose: "Tu as perdu la partie." }, en: EN })[game.lang] || EN;
-  var ICON = { rock: "✊", paper: "✋", scissors: "✌️" }, box = document.createElement("div"), info = document.createElement("p"), res = document.createElement("p"), pick = document.createElement("div");
+  var L = game.s;
+  var HANDS = ["rock", "paper", "scissors"], box = document.createElement("div"), info = document.createElement("p"), res = document.createElement("p"), pick = document.createElement("div");
   box.className = "ppc"; pick.className = "ppc-pick";
-  var buttons = Object.keys(ICON).map(function (k) {
-    var b = document.createElement("button"); b.type = "button"; b.textContent = ICON[k]; b.setAttribute("aria-label", k);
+  function hand(k, cls) { var i = document.createElement("img"); i.src = game.file(k + ".svg"); i.alt = k; i.className = cls || "ppc-hand"; return i; }
+  var buttons = HANDS.map(function (k) {
+    var b = document.createElement("button"); b.type = "button"; b.appendChild(hand(k)); b.setAttribute("aria-label", k);
     b.addEventListener("click", function () { game.send("pick", k); }); pick.appendChild(b); return b;
   });
   box.appendChild(info); box.appendChild(pick); box.appendChild(res); game.root.appendChild(box);

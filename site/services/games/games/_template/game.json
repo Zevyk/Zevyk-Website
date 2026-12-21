@@ -1,4 +1,4 @@
-{"id": "_template", "icon": "🎲", "scores": true, "max_score": 1000,
+{"id": "_template", "scores": true, "max_score": 1000,
  "modes": {"solo": {"access": "user"}},
  "name": {"fr": "Mon jeu", "en": "My game"},
  "description": {"fr": "Ce que fait ce jeu.", "en": "What this game does."}}
