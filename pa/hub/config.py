@@ -39,6 +39,12 @@ SMTP_PORT=587
 SMTP_USER=
 SMTP_PASSWORD=
 SMTP_FROM=
+# Une adresse par fonction (vide : SMTP_FROM). MAIL_CONTACT : affichée sur le site et adresse de réponse.
+MAIL_ACCOUNT=
+MAIL_SECURITY=
+MAIL_NOREPLY=
+MAIL_SUPPORT=
+MAIL_CONTACT=
 
 # Contact affiché aux comptes bannis (SUPPORT_URL est prioritaire sur SUPPORT_EMAIL)
 SUPPORT_EMAIL=
@@ -101,8 +107,13 @@ SMTP_PORT = int(get("SMTP_PORT", "587") or 587)
 SMTP_USER = get("SMTP_USER")
 SMTP_PASSWORD = get("SMTP_PASSWORD")
 SMTP_FROM = get("SMTP_FROM") or SMTP_USER
+MAIL_ACCOUNT = get("MAIL_ACCOUNT") or SMTP_FROM
+MAIL_SECURITY = get("MAIL_SECURITY") or SMTP_FROM
+MAIL_NOREPLY = get("MAIL_NOREPLY") or SMTP_FROM
+MAIL_SUPPORT = get("MAIL_SUPPORT") or SMTP_FROM
+MAIL_CONTACT = get("MAIL_CONTACT")
 
-SUPPORT_EMAIL = get("SUPPORT_EMAIL")
+SUPPORT_EMAIL = get("SUPPORT_EMAIL") or MAIL_CONTACT
 SUPPORT_URL = get("SUPPORT_URL")
 TUNNEL_SUFFIXES = tuple(s.strip().lower() for s in get("TUNNEL_HOST_SUFFIXES", ".trycloudflare.com").split(",") if s.strip())
 

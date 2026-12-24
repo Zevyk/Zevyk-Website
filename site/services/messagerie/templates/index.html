@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 {% block head %}<link rel="stylesheet" href="{{ asset('messagerie.css') }}">{% endblock %}
 {% block content %}
-<div id="ms" data-strings="{{ strings }}" data-csrf="{{ csrf_token() }}" data-guest="{{ 1 if user.is_guest else 0 }}" data-support="{{ service_url('support') }}">
+<div id="ms" data-strings="{{ strings }}" data-csrf="{{ csrf_token() }}" data-guest="{{ 1 if user.is_guest else 0 }}" data-mod="{{ 1 if user.at_least('moderator') else 0 }}" data-admin="{{ 1 if user.at_least('admin') else 0 }}" data-support="{{ service_url('support') }}" data-profile="{{ service_url('profil') }}">
   <nav class="card ms-side">
     <h1>{{ svc.name(lang) }}</h1>
     <div id="ms-rooms"></div>
@@ -13,11 +13,13 @@
     <div id="ms-log" aria-live="polite"></div>
     <p id="ms-note" class="muted"></p>
     <p id="ms-err" role="status"></p>
+    <p id="ms-ctx" class="muted" hidden><span id="ms-ctxt"></span> <button type="button" class="ms-link" id="ms-cancel"></button></p>
     <form id="ms-form" hidden>
       <textarea id="ms-text" rows="2" maxlength="1000"></textarea>
       <button class="btn" id="ms-send"></button>
     </form>
   </section>
+  <dialog id="ms-win" class="card"></dialog>
 </div>
 {% endblock %}
 {% block scripts %}<script src="{{ asset('messagerie.js') }}"></script>{% endblock %}

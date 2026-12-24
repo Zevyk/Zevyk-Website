@@ -2,10 +2,11 @@
 """Statistiques en direct : un thread échantillonne la machine une fois par seconde ; les pages lisent le dernier
 échantillon (le coût ne dépend donc pas du nombre de personnes qui regardent)."""
 import os
+import shutil
 import threading
 import time
 
-from core import control
+from core import config, control
 
 try:
     import psutil
@@ -55,6 +56,11 @@ def _sample():
                  ram={"used": vm.total - vm.available, "total": vm.total,
                       "percent": round((vm.total - vm.available) * 100 / vm.total, 1)},
                  temp=_temperature(), uptime=int(time.time() - psutil.boot_time()))
+    try:
+        du = shutil.disk_usage(config.ROOT)
+        d["disk"] = round(du.used * 100 / du.total, 1)
+    except OSError:
+        d["disk"] = None
     try:
         d["load"] = [round(x, 2) for x in os.getloadavg()]
     except (AttributeError, OSError):

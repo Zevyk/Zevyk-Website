@@ -55,7 +55,8 @@
     "pa": "Mettre à jour PythonAnywhere",
     "git_title": "Dépôt GitHub",
     "git_hint": "Envoie la racine de la clé (system/, site/…) sur GitHub, comme elle est maintenant : les fichiers supprimés ici disparaissent aussi du dépôt. Les .gitignore sont respectés. Réglages dans site/.env (GIT_REPO_URL, GIT_TOKEN).",
-    "git": "Mettre à jour le dépôt GitHub"
+    "git": "Mettre à jour le dépôt GitHub",
+    "updates": "Mises à jour"
   },
   "files": {
     "title": "Fichiers du site",
@@ -194,14 +195,26 @@
     "unban_done": "{name} est débanni.",
     "ban_hist_empty": "Aucun bannissement ne correspond.",
     "ban_until": "jusqu'au {date}",
-    "ban_permanent": "Définitif"
+    "ban_permanent": "Définitif",
+    "net_testing": "Test en cours…",
+    "net_ok": "OK",
+    "net_fail": "Hors service",
+    "net_all_ok": "Tout répond.",
+    "net_no_box": "La box ne répond pas : vérifie le câble ou le Wi-Fi.",
+    "net_no_internet": "La box répond mais pas internet : vérifie la connexion de la box.",
+    "net_no_dns": "Internet répond mais les noms ne sont pas résolus (DNS).",
+    "net_other": "Internet répond : le problème vient du tunnel ou de PythonAnywhere."
   },
   "term": {
     "title": "Terminal",
     "clear": "Effacer",
     "reconnect": "Reconnecter",
     "hint_admin": "Vrai shell sous le compte Unix « admin » (sudo avec mot de passe). Chaque ligne tapée est enregistrée dans le journal avec ton pseudo.",
-    "hint_mod": "Vrai shell sous le compte Unix « moderateur » (sans sudo, sauf les exceptions prévues). Chaque ligne tapée est enregistrée dans le journal avec ton pseudo."
+    "hint_mod": "Vrai shell sous le compte Unix « moderateur » (sans sudo, sauf les exceptions prévues). Chaque ligne tapée est enregistrée dans le journal avec ton pseudo.",
+    "smaller": "Texte plus petit",
+    "bigger": "Texte plus grand",
+    "full": "Plein écran",
+    "keys": "Touches spéciales"
   },
   "ban": {
     "actions": "Actions",
@@ -256,5 +269,16 @@
   "meta": {
     "name": "Moniteur",
     "description": "État du serveur en direct, logs du journal, terminal, comptes et fichiers."
+  },
+  "disk": "Disque du site",
+  "rescue_note": "Mode secours : les comptes et les profils ne sont pas disponibles.",
+  "net": {
+    "title": "État internet",
+    "run": "Tester à nouveau",
+    "box": "Box (réseau local)",
+    "dns": "DNS",
+    "internet": "Internet",
+    "tunnel": "Tunnel Cloudflare",
+    "pa": "PythonAnywhere"
   }
 }

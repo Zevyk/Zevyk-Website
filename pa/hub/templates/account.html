@@ -155,6 +155,21 @@
   </details>
   {% endif %}
 
+  <details class="opt" id="app-box">
+    <summary>{{ t('account.section_app') }}</summary>
+    <div class="inner">
+      <p class="mut">{{ t('account.app_text') }}</p>
+      <button type="button" class="p" id="app-install" hidden>{{ t('account.app_install') }}</button>
+      <p id="app-done" hidden>{{ t('account.app_done') }}</p>
+      <p id="app-ios" hidden>{{ t('account.app_ios') }}</p>
+      <p id="app-other" hidden>{{ t('account.app_other') }}</p>
+      <div id="app-linux" hidden>
+        <p>{{ t('account.app_linux') }}</p>
+        <p>{{ t('account.app_linux_firefox') }}</p>
+      </div>
+    </div>
+  </details>
+
   <details class="opt danger" {% if opened == 'danger' %}open{% endif %}>
     <summary>{{ t('account.section_danger') }}</summary>
     <div class="inner">

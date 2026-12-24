@@ -1,0 +1,46 @@
+{
+  "core": {
+    "rescue": {
+      "title": "Accès de secours",
+      "owner_only": "Réservé au propriétaire du site.",
+      "password": "Mot de passe",
+      "enter": "Entrer",
+      "code": "Code à 6 chiffres reçu par e-mail",
+      "validate": "Valider",
+      "resend": "Renvoyer un code",
+      "usual": "Aller à l’adresse habituelle",
+      "badge": "Mode secours",
+      "locked": "Trop d’essais ratés. Réessaie dans {minutes} min.",
+      "left": "Essais restants avant blocage : {count}",
+      "err_password": "Mot de passe faux.",
+      "err_no_owner": "Le compte propriétaire est inconnu. Entre d’abord une fois par PythonAnywhere.",
+      "err_mail": "Le code n’a pas pu être envoyé. Vérifie les réglages mail ou passe par le réseau local.",
+      "err_bad": "Code faux.",
+      "err_gone": "Ce code n’est plus valable. Recommence.",
+      "err_resent": "Un nouveau code a été envoyé.",
+      "err_resend_wait": "Attends une minute avant de redemander un code (3 codes au plus)."
+    },
+    "mail": {
+      "label": {
+        "account": "Compte",
+        "security": "Sécurité",
+        "noreply": "Notification",
+        "support": "Assistance"
+      },
+      "contact": "Contact",
+      "open": "Ouvrir l’assistance",
+      "received": {
+        "subject": "{site} : demande bien reçue",
+        "body": "Nous avons bien reçu ta demande « {subject} »."
+      },
+      "reply": {
+        "subject": "{site} : tu as une réponse",
+        "body": "L’équipe a répondu à ta demande « {subject} »."
+      },
+      "closed": {
+        "subject": "{site} : demande fermée",
+        "body": "Ta demande « {subject} » a été fermée."
+      }
+    }
+  }
+}

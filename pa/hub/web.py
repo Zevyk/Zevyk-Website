@@ -5,7 +5,7 @@ import time
 from functools import wraps
 from urllib.parse import quote, urlencode
 
-from flask import (Blueprint, Response, abort, flash, g, jsonify, redirect, render_template, request,
+from flask import (current_app, Blueprint, Response, abort, flash, g, jsonify, redirect, render_template, request,
                    session, url_for)
 
 from . import accounts, config, i18n, security
@@ -14,7 +14,8 @@ from .accounts import AccountError
 bp = Blueprint("web", __name__)
 
 # Pages accessibles malgré un ban ou des conditions non acceptées
-_ALWAYS = {"static"}
+_ALWAYS = {"static", "web.service_worker", "web.manifest", "web.offline",
+           "web.robots", "web.google_file", "web.indexnow_key", "web.sitemap"}
 _WHEN_BANNED = _ALWAYS | {"web.banned", "web.logout", "web.terms", "web.session_open"}   # session_open ne laisse passer que /support/ (voir plus bas)
 _WHEN_TERMS_PENDING = _ALWAYS | {"web.terms", "web.terms_accept", "web.logout"}
 
@@ -369,7 +370,7 @@ _OFFLINE_WHY = {"check", "limit", "cookies", "offline"}
 # Chemins « profonds » : /cloud/dossier?x=1 sur PythonAnywhere ouvre le même chemin dans l'iframe.
 # Le premier segment est un service du serveur maison ; ces noms-là restent à la coque.
 _DEEP_RESERVED = {"api", "static", "login", "logout", "session", "register", "forgot",
-                  "reset", "account", "terms", "banned", "offline"}
+                  "reset", "account", "terms", "banned", "offline", "about"}
 _DEEP_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}(/.*)?$")
 
 
@@ -412,13 +413,66 @@ def _render_shell(go):
 
 @bp.get("/offline")
 def offline():
+    if request.args.get("app"):   # copie gardée par l'application : ni compte ni motif (il serait vite périmé)
+        return render_template("offline.html", why="", notice=None, me=None)
     return _offline_page(request.args.get("why"))
+
+
+@bp.get("/sw.js")
+def service_worker():
+    # servi à la racine pour couvrir tout le site
+    return current_app.send_static_file("sw.js")
+
+
+@bp.get("/manifest.webmanifest")
+def manifest():
+    icon = lambda f, s, p="any": {"src": url_for("static", filename=f), "sizes": s, "type": "image/png", "purpose": p}
+    resp = jsonify(id="/", name=config.SITE_NAME, short_name=config.SITE_NAME, start_url="/", scope="/",
+                   display="standalone", background_color="#0B0F19", theme_color="#0B0F19",
+                   icons=[icon("icon-192.png", "192x192"), icon("icon-512.png", "512x512"),
+                          icon("icon-maskable.png", "512x512", "maskable")])
+    resp.mimetype = "application/manifest+json"
+    return resp
+
+
+@bp.get("/about")
+def about():
+    # page publique, lisible même serveur maison éteint (c'est elle qu'on référence)
+    return render_template("about.html")
+
+
+@bp.get("/robots.txt")
+def robots():
+    url = url_for("web.sitemap", _external=True, _scheme="https")
+    return current_app.response_class(f"User-agent: *\nAllow: /\nSitemap: {url}\n", mimetype="text/plain")
+
+
+@bp.get("/googlecda2c705d099f4f8.html")
+def google_file():
+    # preuve de propriété pour Google Search Console (à garder en place)
+    return "google-site-verification: googlecda2c705d099f4f8.html"
+
+
+@bp.get("/f1dbf7e1a3d055e9277f3c74af1fc6cb.txt")
+def indexnow_key():
+    # clé IndexNow (publique) : prouve aux moteurs que le signalement vient de ce site
+    return current_app.response_class("f1dbf7e1a3d055e9277f3c74af1fc6cb", mimetype="text/plain")
+
+
+@bp.get("/sitemap.xml")
+def sitemap():
+    url = url_for("web.about", _external=True, _scheme="https")
+    return current_app.response_class('<?xml version="1.0" encoding="UTF-8"?>'
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{url}</loc></url></urlset>',
+        mimetype="application/xml")
 
 
 @bp.post("/session")
 def session_open():
     """Appelée par la page de vérification, une fois le serveur confirmé : ouvre une session invité si
     le visiteur n'est pas connecté, puis donne l'adresse d'entrée (code à usage unique) de l'iframe."""
+    if re.search(r"bot|crawl|spider|slurp|Google-InspectionTool", request.user_agent.string, re.I):
+        abort(403)   # les robots ne créent pas de comptes invités
     st = accounts.server_status()
     if not st["online"]:
         return jsonify(error="offline"), 503

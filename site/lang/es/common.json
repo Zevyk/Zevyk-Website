@@ -57,14 +57,31 @@
       "500": "Error del servidor"
     },
     "rescue": {
-      "title": "Servicio no disponible",
+      "title": "Acceso automático a las copias de seguridad",
       "stopped": "«{name}» está detenido.",
       "crashed": "«{name}» no responde (probablemente se haya bloqueado).",
       "restart": "Reiniciar",
       "restarting": "Reiniciando",
       "failed": "Error al reiniciar. Comprueba los registros del servidor.",
       "no_right": "Solo los moderadores y los administradores pueden reiniciarlo.",
-      "home": "Volver al inicio"
+      "home": "Volver al inicio",
+      "owner_only": "Solo para el propietario del sitio web.",
+      "password": "Contraseña",
+      "enter": "Iniciar sesión",
+      "code": "Código de 6 dígitos enviado por correo electrónico",
+      "validate": "Confirmar",
+      "resend": "Enviar un nuevo código",
+      "usual": "Ir a la dirección habitual",
+      "badge": "Modo backup",
+      "locked": "Demasiados intentos fallidos. Vuelve a intentarlo dentro de {minutes} min.",
+      "left": "Intentos restantes antes del bloqueo: {count}",
+      "err_password": "Contraseña incorrecta.",
+      "err_no_owner": "Se desconoce la cuenta del propietario. Primero, inicie sesión una vez a través de PythonAnywhere.",
+      "err_mail": "No se ha podido enviar el código. Compruebe la configuración del correo electrónico o utilice la red local.",
+      "err_bad": "Código incorrecto.",
+      "err_gone": "Este código ya no es válido. Empieza de nuevo.",
+      "err_resent": "Se ha enviado un nuevo código.",
+      "err_resend_wait": "Espera un minuto antes de solicitar otro código (3 códigos como máximo)."
     },
     "state": {
       "stopped": "detuve",

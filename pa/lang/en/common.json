@@ -91,7 +91,16 @@
     "crop_hint": "Drag the image to fit it in the circle.",
     "bio": "Short bio",
     "private": "Private profile",
-    "private_hint": "Nobody can see it, except admins and the owner."
+    "private_hint": "Nobody can see it, except admins and the owner.",
+    "section_app": "Application",
+    "app_text": "Install the site as an app: its own icon and window.",
+    "app_install": "Install the app",
+    "app_done": "The app is installed on this device.",
+    "app_ios": "On iPhone or iPad: Share menu, then “Add to Home Screen”.",
+    "app_other": "Use your browser menu: “Install app” or “Add to Dock”.",
+    "app_linux": "On Linux: open the site in Chromium, Chrome, Brave or Edge, then use “Install app”.",
+    "app_linux_firefox": "To keep Firefox: add the “Progressive Web Apps for Firefox” extension (on Arch, it also needs the firefox-pwa package from the AUR).",
+    "app_android": "On Android: open the browser menu (⋮), then “Install” or “Add to Home screen”."
   },
   "terms": {
     "link": "Terms of use",
@@ -105,9 +114,9 @@
     "short": {
       "title": "In short:",
       "1": "This is a personal project, provided as is, without any guarantee.",
-      "2": "Be respectful: no illegal content, no abuse, no attempts to break the site.",
+      "2": "Be respectful and be of legal age (or have a parent’s consent): no illegal content, no abuse, no attempt to break the site.",
       "3": "We store your email, username and a hashed password, only to run your account.",
-      "4": "Moderators can limit or ban an account that breaks these rules.",
+      "4": "You are responsible for your content and downloads. An abusive account can be restricted or banned.",
       "5": "You can delete your account at any time."
     },
     "accept_pre": "I accept the",
@@ -228,22 +237,59 @@
   "mail": {
     "signup": {
       "subject": "{site}: your confirmation code",
-      "body": "Your confirmation code for {site} is: {code}\n\nIt is valid for {minutes} minutes. If you did not ask for it, ignore this message."
+      "body": "Your confirmation code for {site} is: {code}\n\nIt is valid for {minutes} minutes. If you did not ask for it, ignore this message.",
+      "lead": "Here is the code to finish signing up."
     },
     "reset": {
       "subject": "{site}: reset your password",
-      "body": "Your password reset code for {site} is: {code}\n\nIt is valid for {minutes} minutes. If you did not ask for it, ignore this message and your password stays unchanged."
+      "body": "Your password reset code for {site} is: {code}\n\nIt is valid for {minutes} minutes. If you did not ask for it, ignore this message and your password stays unchanged.",
+      "lead": "Here is the code to reset your password. If you did not ask for it, ignore this message."
     },
     "email": {
       "subject": "{site}: confirm your new email address",
-      "body": "Your code to confirm this email address on {site} is: {code}\n\nIt is valid for {minutes} minutes."
+      "body": "Your code to confirm this email address on {site} is: {code}\n\nIt is valid for {minutes} minutes.",
+      "lead": "Here is the code to confirm your new email address."
     },
     "already": {
       "subject": "{site}: sign-up attempt",
       "body": "Someone tried to create an account on {site} with this email address, but an account already exists. If it was you, log in or use the password reset. Otherwise, ignore this message."
+    },
+    "label": {
+      "account": "Account",
+      "security": "Security",
+      "noreply": "Notification",
+      "support": "Support"
+    },
+    "contact": "Contact",
+    "valid": "Valid for {minutes} minutes. Never share it.",
+    "password_changed": {
+      "subject": "{site}: your password was changed",
+      "body": "The password of your account was just changed.\n\nIf it was not you, use \"Forgot password\" now and contact us."
+    },
+    "banned": {
+      "subject": "{site}: your account is suspended",
+      "body": "Your account has been suspended. Log in to see the reason and how long it lasts."
+    },
+    "unbanned": {
+      "subject": "{site}: your account is active again",
+      "body": "The suspension of your account has been lifted. You can log in again."
+    },
+    "role": {
+      "subject": "{site}: your role has changed",
+      "body": "Your role is now: {role}."
     }
   },
   "foot": {
     "contact": "A question or a report? Write to"
+  },
+  "about": {
+    "lead": "Free services gathered in one place, hosted at home on a Raspberry Pi.",
+    "enter": "Enter the site",
+    "c1t": "Free",
+    "c1d": "No payment asked.",
+    "c2t": "No sign-up needed",
+    "c2d": "Start as a guest, then create an account.",
+    "c3t": "Installable",
+    "c3d": "Add the site to your device like an app."
   }
 }

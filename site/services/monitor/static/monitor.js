@@ -155,6 +155,12 @@
     }
     if (pingMs != null) { setStat("ping", Math.round(pingMs) + " ms", pingMs / 3, level(pingMs, 150, 400), S.ping_sub); }
     renderUnits(d.units, $("#ov-units"), false);
+    if (panels.services && d.psutil) {
+      $("#sv-cpu").textContent = d.cpu + " %";
+      $("#sv-ram").textContent = gb(d.ram.used) + " / " + gb(d.ram.total) + " " + S.gb;
+      $("#sv-temp").textContent = d.temp == null ? "—" : d.temp + " °C";
+      $("#sv-disk").textContent = d.disk == null ? "—" : d.disk + " %";
+    }
     if (panels.services) { renderUnits(d.units, $("#svc-units"), true); }
   }
 
@@ -276,15 +282,65 @@
     var tsend = function (data) { if (ws && ws.readyState === 1) { ws.send(data); } };
     var tctrl = function (obj) { tsend(JSON.stringify(obj)); };
 
+    // ── Confort sur téléphone : barre de touches, plein écran, taille du texte ──
+    var tcard = $("#term-card"), ctrlOn = false, coarse = window.matchMedia("(pointer: coarse)"), small = window.matchMedia("(max-width: 800px)");
+    var fontSize = function () {
+      var n = 0;
+      try { n = parseInt(localStorage.getItem("term-font"), 10); } catch (e) { /* stockage indisponible */ }
+      return n >= 1 && n <= 40 ? n : (small.matches ? 13 : 14);
+    };
+    var setFont = function (delta) {
+      if (!term) { return; }
+      var n = Math.max(1, Math.min(40, term.options.fontSize + delta));
+      term.options.fontSize = n;
+      try { localStorage.setItem("term-font", String(n)); } catch (e) { /* tant pis */ }
+      refit(); focusTerm();
+    };
+    // Sur écran tactile on ne donne jamais le focus de force : ça ouvrirait le clavier à chaque bouton.
+    var focusTerm = function () { if (term && !coarse.matches) { term.focus(); } };
+    var setCtrl = function (on) { ctrlOn = on; var b = $("#term-ctrl"); b.setAttribute("aria-pressed", on ? "true" : "false"); };
+    var setFull = function (on) {
+      tcard.classList.toggle("full", on);
+      document.body.classList.toggle("termfull", on);
+      setTimeout(function () { refit(); focusTerm(); }, 50);
+    };
+    var cursorKey = function (letter) { return (term && term.modes.applicationCursorKeysMode ? "\x1bO" : "\x1b[") + letter; };
+    var KEYS = { esc: "\x1b", tab: "\t" };
+    var pressKey = function (k) {
+      if (k === "ctrl") { setCtrl(!ctrlOn); return; }
+      var out = { up: "A", down: "B", right: "C", left: "D" }[k];
+      out = out ? cursorKey(out) : KEYS[k] || k;
+      if (ctrlOn && out.length === 1) { setCtrl(false); out = String.fromCharCode(out.toUpperCase().charCodeAt(0) & 31); }
+      tsend(enc.encode(out));
+    };
+    [].forEach.call(document.querySelectorAll("#term-keys button"), function (b) {
+      var done = false;
+      b.setAttribute("tabindex", "-1");
+      b.addEventListener("pointerdown", function (e) { e.preventDefault(); done = true; pressKey(b.dataset.k); });   // sans voler le focus : le clavier reste ouvert
+      b.addEventListener("click", function () { if (!done) { pressKey(b.dataset.k); } done = false; });             // clavier physique, lecteur d'écran
+    });
+    $("#term-smaller").addEventListener("click", function () { setFont(-1); });
+    $("#term-bigger").addEventListener("click", function () { setFont(1); });
+    $("#term-full").addEventListener("click", function () { setFull(!tcard.classList.contains("full")); });
+
     var ensureTerm = function () {
       if (term) { return true; }
       if (typeof Terminal === "undefined") { flash(tMsg, S.term_assets, true); tState_("crashed", S.term_disconnected); return false; }
-      term = new Terminal({ cursorBlink: true, fontSize: 14, scrollback: 5000,
+      term = new Terminal({ cursorBlink: true, fontSize: fontSize(), scrollback: 5000,
         fontFamily: "ui-monospace, 'JetBrains Mono', Consolas, monospace",
         theme: { background: "#05070d", foreground: "#e5e7eb", cursor: "#22d3ee", selectionBackground: "#1e3a8a" } });
       if (typeof FitAddon !== "undefined") { fit = new FitAddon.FitAddon(); term.loadAddon(fit); }
       term.open(tbox);
-      term.onData(function (d) { tsend(enc.encode(d)); });
+      var ta = tbox.querySelector("textarea");                    // clavier du téléphone : ni correction, ni majuscule auto
+      if (ta) { ta.setAttribute("autocapitalize", "none"); ta.setAttribute("autocorrect", "off"); ta.setAttribute("autocomplete", "off"); ta.setAttribute("spellcheck", "false"); ta.setAttribute("enterkeyhint", "enter"); }
+      term.onData(function (d) {
+        if (ctrlOn && d.length === 1) {                          // bouton Ctrl enfoncé : la touche suivante devient Ctrl+touche
+          var code = d.toUpperCase().charCodeAt(0);
+          if (code >= 64 && code <= 95) { d = String.fromCharCode(code & 31); }
+          setCtrl(false);
+        }
+        tsend(enc.encode(d));
+      });
       term.onBinary(function (d) {
         var b = new Uint8Array(d.length);
         for (var i = 0; i < d.length; i++) { b[i] = d.charCodeAt(i) & 255; }
@@ -310,7 +366,7 @@
         url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
         var opened = false, sock = ws = new WebSocket(url.href);
         sock.binaryType = "arraybuffer";
-        sock.onopen = function () { opened = true; refit(); tctrl({ resize: [term.cols, term.rows] }); term.focus(); };
+        sock.onopen = function () { opened = true; refit(); tctrl({ resize: [term.cols, term.rows] }); focusTerm(); };
         sock.onmessage = function (e) {
           if (typeof e.data === "string") {
             var c = JSON.parse(e.data);
@@ -333,13 +389,14 @@
       }).catch(function (e) { tState_("crashed", S.term_disconnected); flash(tMsg, errText(e), true); });
     };
 
-    $("#term-clear").addEventListener("click", function () { if (term) { term.clear(); term.focus(); } });
+    $("#term-clear").addEventListener("click", function () { if (term) { term.clear(); focusTerm(); } });
     $("#term-reconnect").addEventListener("click", connect);
     hooks.terminal = {
       show: function () {
         if (!ws || ws.readyState > 1) { connect(); }
-        setTimeout(function () { refit(); if (term) { term.focus(); } }, 60);
-      }
+        setTimeout(function () { refit(); focusTerm(); }, 60);
+      },
+      hide: function () { setFull(false); }
     };
   }
 
@@ -584,8 +641,27 @@
           .catch(function (e) { flash($("#svc-msg"), errText(e), true); gitPoll(); });
       });
     }
+    // État internet : testé à l'ouverture de l'onglet et au bouton
+    var netBtn = $("#net-run"), netIds = ["box", "dns", "internet", "tunnel", "pa"];
+    var netRun = function () {
+      if (netBtn.disabled) { return; }
+      netBtn.disabled = true;
+      $("#net-msg").textContent = S.net_testing;
+      api("api/network").then(function (d) {
+        netIds.forEach(function (id) {
+          var cell = $("#net-" + id);
+          cell.textContent = d[id] ? S.net_ok : S.net_fail;
+          cell.classList.toggle("bad", !d[id]);
+        });
+        var key = !d.box ? "net_no_box" : !d.internet ? "net_no_internet" : !d.dns ? "net_no_dns" : (d.tunnel && d.pa) ? "net_all_ok" : "net_other";
+        $("#net-msg").textContent = S[key];
+      }).catch(function (e) { $("#net-msg").textContent = errText(e); })
+        .then(function () { netBtn.disabled = false; });
+    };
+    netBtn.addEventListener("click", netRun);
+
     hooks.services = {
-      show: function () { paPoll(); if (gitBtn) { gitPoll(); } },
+      show: function () { netRun(); paPoll(); if (gitBtn) { gitPoll(); } },
       hide: function () { clearTimeout(paTimer); clearTimeout(gitTimer); }
     };
   }

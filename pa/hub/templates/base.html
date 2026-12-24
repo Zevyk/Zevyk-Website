@@ -3,10 +3,15 @@
 <html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta name="referrer" content="same-origin">
   <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <meta name="google-site-verification" content="6yjQn1BbgK05hzYxrNiDcBv1myrljEwAvGeEyUfpxMk">
+  {% block head %}{% endblock %}
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="manifest" href="{{ url_for('web.manifest') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+  <meta name="theme-color" content="#0B0F19">
   <link rel="stylesheet" href="{{ url_for('static', filename='hub.css') }}">
 </head>
 <body class="{% block bodyclass %}{% endblock %}" {% block bodyattrs %}{% endblock %}>
@@ -42,5 +47,6 @@
   </footer>
 </div>
 {% block scripts %}{% endblock %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

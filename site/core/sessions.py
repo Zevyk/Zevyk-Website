@@ -14,14 +14,15 @@ SID_RE = re.compile(r"^[A-Za-z0-9_-]{20,64}$")
 
 
 class Session:
-    __slots__ = ("sid", "token", "user", "created", "fetched", "next_try", "lock")
+    __slots__ = ("sid", "token", "user", "created", "fetched", "next_try", "lock", "channel")
 
-    def __init__(self, sid, token, user):
+    def __init__(self, sid, token, user, channel=None):
         now = time.time()
         self.sid, self.token, self.user = sid, token, user
         self.created = self.fetched = now
         self.next_try = 0.0
         self.lock = threading.Lock()
+        self.channel = channel                  # None : session normale ; « lan » ou « web » : accès de secours
 
 
 _store = {}
@@ -29,12 +30,16 @@ _lock = threading.Lock()
 _last_purge = 0.0
 
 
-def create(token, user_dict):
+def create(token, user_dict, channel=None):
     sid = secrets.token_urlsafe(24)
     with _lock:
-        _store[sid] = Session(sid, token, auth.User.from_api(user_dict))
+        _store[sid] = Session(sid, token, auth.User.from_api(user_dict), channel)
     _purge()
     return sid
+
+
+def create_rescue(user_dict, channel):
+    return create(pa.RESCUE_TOKEN, user_dict, channel)
 
 
 def drop(sid):
@@ -57,9 +62,11 @@ def get(sid):
     if not s:
         return None
     now = time.time()
-    if now - s.created > config.SESSION_MAX_AGE:
+    if now - s.created > (config.RESCUE_MAX_AGE if s.channel else config.SESSION_MAX_AGE):
         drop(sid)
         return None
+    if s.channel:                                # secours : PythonAnywhere n'est jamais interrogé
+        return s
     if now - s.fetched > config.SESSION_REFRESH and now >= s.next_try:
         with s.lock:
             if time.time() - s.fetched > config.SESSION_REFRESH:

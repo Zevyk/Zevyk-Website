@@ -57,14 +57,31 @@
       "500": "Server error"
     },
     "rescue": {
-      "title": "Service unavailable",
+      "title": "Backup access",
       "stopped": "“{name}” is stopped.",
       "crashed": "“{name}” is not responding (it probably crashed).",
       "restart": "Restart",
       "restarting": "Restarting…",
       "failed": "Restart failed. Check the server logs.",
       "no_right": "Only moderators and administrators can restart it.",
-      "home": "Back to home"
+      "home": "Back to home",
+      "owner_only": "For the site owner only.",
+      "password": "Password",
+      "enter": "Sign in",
+      "code": "6-digit code sent by email",
+      "validate": "Confirm",
+      "resend": "Send a new code",
+      "usual": "Go to the usual address",
+      "badge": "Backup mode",
+      "locked": "Too many failed attempts. Try again in {minutes} min.",
+      "left": "Attempts left before lockout: {count}",
+      "err_password": "Wrong password.",
+      "err_no_owner": "The owner account is unknown. Sign in once through PythonAnywhere first.",
+      "err_mail": "The code could not be sent. Check the mail settings or use the local network.",
+      "err_bad": "Wrong code.",
+      "err_gone": "This code is no longer valid. Start again.",
+      "err_resent": "A new code has been sent.",
+      "err_resend_wait": "Wait a minute before asking for another code (3 codes at most)."
     },
     "state": {
       "stopped": "stopped",
@@ -72,7 +89,29 @@
     },
     "service_down": "This service is stopped for now.",
     "close_menu": "Close menu",
-    "my_profile": "My profile"
+    "my_profile": "My profile",
+    "mail": {
+      "label": {
+        "account": "Account",
+        "security": "Security",
+        "noreply": "Notification",
+        "support": "Support"
+      },
+      "contact": "Contact",
+      "open": "Open support",
+      "received": {
+        "subject": "{site}: request received",
+        "body": "We received your request \"{subject}\"."
+      },
+      "reply": {
+        "subject": "{site}: you have a reply",
+        "body": "The team replied to your request \"{subject}\"."
+      },
+      "closed": {
+        "subject": "{site}: request closed",
+        "body": "Your request \"{subject}\" has been closed."
+      }
+    }
   },
   "roles": {
     "guest": "Guest",

@@ -19,7 +19,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from core import config, control, devproxy, gateway, nginx, pa, registry, web  # noqa: E402
+from core import config, control, devproxy, gateway, nginx, pa, registry, rescue, web  # noqa: E402
 
 log = logging.getLogger("hub")
 _URL_RE = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
@@ -62,6 +62,8 @@ def _start_front(services, force_proxy):
     nginx_bin = None if force_proxy else shutil.which("nginx")
     if nginx_bin:
         conf = nginx.write(services)
+        if rescue.enabled():
+            log.info("Accès de secours : réseau local sur le port %d, internet sur l'adresse du tunnel", config.RESCUE_LAN_PORT)
         proc = subprocess.Popen([nginx_bin, "-p", config.RUN_DIR, "-c", conf])
         _children.append(proc)
         state["front"] = "nginx"
@@ -134,6 +136,7 @@ def main():
     if config.problems():
         sys.exit("Complète le fichier .env puis relance.")
 
+    rescue.setup()                                  # avant nginx : il n'ouvre le port local que si l'accès est activé
     services = registry.discover()
     log.info("%d service(s) : %s", len(services), ", ".join(s.id for s in services) or "aucun")
     if args.check:

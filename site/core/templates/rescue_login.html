@@ -1,0 +1,26 @@
+{% extends "bare.html" %}
+{% block title %}{{ t('core.rescue.title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('core.rescue.title') }}</h1>
+<p class="muted">{{ t('core.rescue.owner_only') }}</p>
+{% if locked %}
+  <p role="alert">{{ t('core.rescue.locked', minutes=locked) }}</p>
+{% else %}
+  {% if error %}<p role="alert">{{ t('core.rescue.err_' ~ error) }}</p>{% endif %}
+  <form method="post" action="/_pa/rescue" class="rescue-form">
+    {% if step == 'code' %}
+      <input type="hidden" name="ticket" value="{{ ticket }}">
+      <label for="code">{{ t('core.rescue.code') }}</label>
+      <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" autofocus>
+      <button type="submit" class="btn block">{{ t('core.rescue.validate') }}</button>
+      <button type="submit" class="btn ghost block" name="resend" value="1">{{ t('core.rescue.resend') }}</button>
+    {% else %}
+      <label for="password">{{ t('core.rescue.password') }}</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+      <button type="submit" class="btn block">{{ t('core.rescue.enter') }}</button>
+    {% endif %}
+  </form>
+  {% if left < 5 %}<p class="muted">{{ t('core.rescue.left', count=left) }}</p>{% endif %}
+{% endif %}
+<p><a href="{{ pa_url }}/">{{ t('core.rescue.usual') }}</a></p>
+{% endblock %}

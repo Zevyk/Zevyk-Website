@@ -1,0 +1,26 @@
+{
+  "disk": "Disque du site",
+  "rescue_note": "Mode secours : les comptes et les profils ne sont pas disponibles.",
+  "net": {
+    "title": "État internet",
+    "run": "Tester à nouveau",
+    "box": "Box (réseau local)",
+    "dns": "DNS",
+    "internet": "Internet",
+    "tunnel": "Tunnel Cloudflare",
+    "pa": "PythonAnywhere"
+  },
+  "srv": {
+    "updates": "Mises à jour"
+  },
+  "js": {
+    "net_testing": "Test en cours…",
+    "net_ok": "OK",
+    "net_fail": "Hors service",
+    "net_all_ok": "Tout répond.",
+    "net_no_box": "La box ne répond pas : vérifie le câble ou le Wi-Fi.",
+    "net_no_internet": "La box répond mais pas internet : vérifie la connexion de la box.",
+    "net_no_dns": "Internet répond mais les noms ne sont pas résolus (DNS).",
+    "net_other": "Internet répond : le problème vient du tunnel ou de PythonAnywhere."
+  }
+}

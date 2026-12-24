@@ -59,7 +59,9 @@ class Store:
             if "target" not in [r[1] for r in c.execute("PRAGMA table_info(tickets)")]:      # base créée avant « signaler un utilisateur »
                 c.execute("ALTER TABLE tickets ADD COLUMN target TEXT NOT NULL DEFAULT ''")
             have = [r[1] for r in c.execute("PRAGMA table_info(tickets)")]
-            for col, ddl in (("archived", "INTEGER NOT NULL DEFAULT 0"), ("archived_at", "REAL"), ("close_req", "REAL")):
+            for col, ddl in (("archived", "INTEGER NOT NULL DEFAULT 0"), ("archived_at", "REAL"), ("close_req", "REAL"),
+                             ("scope", "TEXT NOT NULL DEFAULT ''"), ("people", "TEXT NOT NULL DEFAULT ''"),
+                             ("mail", "TEXT NOT NULL DEFAULT ''"), ("mail_lang", "TEXT NOT NULL DEFAULT ''"), ("mail_at", "REAL NOT NULL DEFAULT 0")):
                 if col not in have:                                # archivage et « demande de fermeture » (ajoutés après coup)
                     c.execute("ALTER TABLE tickets ADD COLUMN %s %s" % (col, ddl))
 
@@ -169,7 +171,8 @@ class Store:
         ids = [int(i) for i in ids]
         if not ids:
             return 0
-        return c.execute("UPDATE tickets SET archived=1, archived_at=? WHERE archived=0 AND id IN (%s)" % ",".join("?" * len(ids)),
+        erased = self._erase_restricted(c, "id IN (%s)" % ",".join("?" * len(ids)), ids)
+        return erased + c.execute("UPDATE tickets SET archived=1, archived_at=? WHERE archived=0 AND id IN (%s)" % ",".join("?" * len(ids)),
                          [time.time()] + ids).rowcount
 
     def restore(self, c, ids):
@@ -192,8 +195,21 @@ class Store:
     def archive_old(self, c, days):
         """Archive les demandes résolues depuis plus de `days` jours."""
         now = time.time()
-        return c.execute("UPDATE tickets SET archived=1, archived_at=? WHERE archived=0 AND status='resolved' AND updated<?",
+        erased = self._erase_restricted(c, "status='resolved' AND updated<?", [now - days * 86400])
+        return erased + c.execute("UPDATE tickets SET archived=1, archived_at=? WHERE archived=0 AND status='resolved' AND updated<?",
                          (now, now - days * 86400)).rowcount
+
+    def restrict(self, c, tid, scope, people):
+        """Signalement venu de la messagerie : réservé aux admins (scope 'admin') ou au propriétaire ('owner')."""
+        c.execute("UPDATE tickets SET scope=?, people=? WHERE id=?", (scope, ",%s," % ",".join(str(int(p)) for p in people), tid))
+
+    def _erase_restricted(self, c, where, args):
+        """Ces signalements ne s'archivent pas : la demande et l'export sont détruits."""
+        found = [r[0] for r in c.execute("SELECT id FROM tickets WHERE scope!='' AND " + where, args).fetchall()]
+        for tid in found:
+            c.execute("DELETE FROM messages WHERE ticket=?", (tid,))
+            c.execute("DELETE FROM tickets WHERE id=?", (tid,))
+        return len(found)
 
     def ask_close(self, c, tid):
         return c.execute("UPDATE tickets SET close_req=?, updated=? WHERE id=? AND status='progress' AND close_req IS NULL AND archived=0",

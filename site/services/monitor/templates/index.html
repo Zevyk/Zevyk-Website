@@ -67,17 +67,26 @@
 
   {% if f.terminal %}
   <section data-panel="terminal" hidden>
-    <div class="card">
+    <div class="card" id="term-card">
       <div class="toolbar between">
         <div class="toolbar"><strong>{{ t('monitor.term.title') }}</strong><span id="term-who" class="pill mono"></span><span id="term-state" class="pill"></span></div>
         <div class="toolbar">
+          <button type="button" class="btn ghost small" id="term-smaller" aria-label="{{ t('monitor.term.smaller') }}">A−</button>
+          <button type="button" class="btn ghost small" id="term-bigger" aria-label="{{ t('monitor.term.bigger') }}">A+</button>
           <button type="button" class="btn ghost small" id="term-clear">{{ t('monitor.term.clear') }}</button>
           <button type="button" class="btn ghost small" id="term-reconnect">{{ t('monitor.term.reconnect') }}</button>
+          <button type="button" class="btn ghost small" id="term-full" aria-label="{{ t('monitor.term.full') }}" title="{{ t('monitor.term.full') }}">⛶</button>
         </div>
       </div>
       <p id="term-msg" class="notice-box" hidden role="status"></p>
       <div id="term-box" class="termbox"></div>
-      <div class="muted small">{{ t('monitor.term.hint_admin') if f.services else t('monitor.term.hint_mod') }}</div>
+      <div id="term-keys" class="termkeys" role="toolbar" aria-label="{{ t('monitor.term.keys') }}">
+        <button type="button" data-k="esc">Esc</button><button type="button" data-k="tab">Tab</button>
+        <button type="button" data-k="ctrl" id="term-ctrl" aria-pressed="false">Ctrl</button>
+        <button type="button" data-k="up" aria-label="↑">↑</button><button type="button" data-k="down" aria-label="↓">↓</button>
+        <button type="button" data-k="left" aria-label="←">←</button><button type="button" data-k="right" aria-label="→">→</button>
+      </div>
+      <div class="muted small termhint">{{ t('monitor.term.hint_admin') if f.services else t('monitor.term.hint_mod') }}</div>
     </div>
   </section>
   {% endif %}
@@ -151,14 +160,29 @@
 
   {% if f.services %}
   <section data-panel="services" hidden>
-    <div class="card">
-      <strong>{{ t('monitor.tab.services') }}</strong>
-      <p id="svc-msg" class="notice-box" hidden role="status"></p>
-      <div class="scroll">
-        <table class="tbl">
-          <thead><tr><th>{{ t('monitor.col.service') }}</th><th>{{ t('monitor.col.port') }}</th><th>{{ t('monitor.col.state') }}</th><th>{{ t('monitor.col.actions') }}</th></tr></thead>
-          <tbody id="svc-units"></tbody>
-        </table>
+    {% if f.rescue %}<p class="notice-box">{{ t('monitor.rescue_note') }}</p>{% endif %}
+    <p id="svc-msg" class="notice-box" hidden role="status"></p>
+    <div class="cards svc-stats">
+      {% for id, label in (('cpu', t('monitor.cpu')), ('ram', t('monitor.ram')), ('temp', t('monitor.temp')), ('disk', t('monitor.disk'))) %}
+      <div class="card stat"><div class="muted">{{ label }}</div><div class="v" id="sv-{{ id }}">—</div></div>
+      {% endfor %}
+    </div>
+    <div class="svc-grid">
+      <div class="card">
+        <strong>{{ t('monitor.tab.services') }}</strong>
+        <div class="scroll">
+          <table class="tbl">
+            <thead><tr><th>{{ t('monitor.col.service') }}</th><th>{{ t('monitor.col.port') }}</th><th>{{ t('monitor.col.state') }}</th><th>{{ t('monitor.col.actions') }}</th></tr></thead>
+            <tbody id="svc-units"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar between"><strong>{{ t('monitor.net.title') }}</strong><button type="button" class="btn ghost small" id="net-run">{{ t('monitor.net.run') }}</button></div>
+        {% for id in ('box', 'dns', 'internet', 'tunnel', 'pa') %}
+        <div class="net-row"><span>{{ t('monitor.net.' ~ id) }}</span><strong id="net-{{ id }}">—</strong></div>
+        {% endfor %}
+        <p id="net-msg" class="muted small" role="status"></p>
       </div>
     </div>
     <div class="card row">
@@ -168,28 +192,21 @@
         <button type="button" class="btn danger" id="srv-stop">{{ t('monitor.srv.stop') }}</button>
       </div>
     </div>
-    <div class="card row">
-      <div>
-        <strong>{{ t('monitor.srv.pa_title') }}</strong>
-        <div class="muted small">{{ t('monitor.srv.pa_hint') }}</div>
-        <div class="muted small" id="pa-status" role="status"></div>
-      </div>
-      <div class="toolbar">
-        <button type="button" class="btn" id="srv-pa">{{ t('monitor.srv.pa') }}</button>
-      </div>
-    </div>
-    {% if f.git %}
-    <div class="card row">
-      <div>
-        <strong>{{ t('monitor.srv.git_title') }}</strong>
-        <div class="muted small">{{ t('monitor.srv.git_hint') }}</div>
-        <div class="muted small" role="status"><span id="git-status"></span> <a id="git-link" class="mono" href="#" target="_blank" rel="noopener noreferrer" hidden></a></div>
-      </div>
-      <div class="toolbar">
-        <button type="button" class="btn" id="srv-git">{{ t('monitor.srv.git') }}</button>
+    <div class="card">
+      <strong>{{ t('monitor.srv.updates') }}</strong>
+      <div class="upd-grid">
+        <div class="upd">
+          <div class="muted small" id="pa-status" role="status"></div>
+          <button type="button" class="btn" id="srv-pa">{{ t('monitor.srv.pa') }}</button>
+        </div>
+        {% if f.git %}
+        <div class="upd">
+          <div class="muted small" role="status"><span id="git-status"></span> <a id="git-link" class="mono" href="#" target="_blank" rel="noopener noreferrer" hidden></a></div>
+          <button type="button" class="btn" id="srv-git">{{ t('monitor.srv.git') }}</button>
+        </div>
+        {% endif %}
       </div>
     </div>
-    {% endif %}
   </section>
   {% endif %}
 

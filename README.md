@@ -1,7 +1,10 @@
-# Zevyk — site personnel auto-hébergé <img src="pa/hub/static/favicon.svg" alt="" height="32">
+# Zevyk Website — site personnel auto-hébergé <img src="pa/hub/static/favicon.svg" alt="" height="32">
 
-Un site multi-services hébergé sur un Raspberry Pi, accessible depuis une adresse fixe grâce à un petit relais gratuit.
-Python partout, pas de base de comptes sur le serveur maison : les comptes vivent ailleurs (voir « Le relais »).
+**Zevyk Website** : des services gratuits, réunis au même endroit et hébergés à la maison sur un Raspberry Pi.
+
+- **Gratuit** : aucun paiement demandé.
+- **Sans inscription** : tu peux commencer en invité, puis créer un compte.
+- **Installable** : ajoute le site à ton appareil comme une application.
 
 ## Vue d'ensemble
 
@@ -75,26 +78,18 @@ Comptes, connexion (e-mail + mot de passe + code de vérification), invités aut
 
 Le serveur maison signale sa présence au relais à intervalle régulier (et lui communique l'adresse du tunnel).
 
-## Démarrage et installation
+## Accès de secours
 
-Un seul installateur (`system/install.sh`) pour toutes les machines : il détecte `pacman` ou `apt` et prépare tout (paquets, utilisateur dédié sans droits, environnement Python, services).
-
-1. **Préparer la clé du site** : partition ext4 d'étiquette `SITE`, avec `site-version`, `system/` et `site/`.
-2. **Installer** : monter la clé, lancer `sudo bash system/install.sh`, démonter, redémarrer.
-3. **Au démarrage** : un script cherche la clé USB, la vérifie, la monte, compare les versions, met à jour système et dépendances si besoin, puis lance le site.
-4. **Clé retirée** : le site s'arrête et attend la prochaine clé. Pour la retirer proprement, arrêter le service de montage d'abord.
-
-Remplacer la clé : copier toute la partition sur la nouvelle, la brancher, rien d'autre.
-Test possible sur un PC avec une clé simulée par un fichier image (`--test-loop`).
-
-## Mises à jour
-
-- **Site** : modifier `site/` sur la clé, puis incrémenter `site.version` dans `site-version`.
-- **Fichiers système** : modifier `system/`, incrémenter le numéro du fichier concerné ; appliqué au démarrage suivant.
-- **Dépendances** : versions exactes dans `site-version` (`yt-dlp` suit toujours la dernière version).
-- **Relais PythonAnywhere** : incrémenter `pa.version` ; le dossier `pa/` est envoyé tout seul (ou par un bouton du moniteur) avec sauvegarde et retour automatique en arrière si la mise à jour échoue.
-- **Dépôt GitHub** : un bouton du moniteur publie le code en respectant `.gitignore`.
+Sans PythonAnywhere, le propriétaire peut entrer avec un mot de passe (`RESCUE_PASSWORD` dans `site/.env`) : sur le réseau local (`http://<ip-du-serveur>:5080/`), ou par l'adresse du tunnel avec en plus un code envoyé par e-mail.
 
 ## Licence
 
 Tous droits réservés — code visible, non réutilisable. Voir `LICENSE`.
+
+## Zevyk Website en ligne
+
+- [Accueil du site](https://zevyk.pythonanywhere.com/)
+- [Présentation de Zevyk Website](https://zevyk.pythonanywhere.com/about)
+- [Créer un compte](https://zevyk.pythonanywhere.com/register)
+- [Se connecter](https://zevyk.pythonanywhere.com/login)
+- [Conditions d’utilisation](https://zevyk.pythonanywhere.com/terms)

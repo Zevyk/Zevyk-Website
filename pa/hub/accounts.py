@@ -317,6 +317,7 @@ def _set_password(uid, new_password):
     db.run("UPDATE users SET password_hash=?, session_version=session_version+1 WHERE id=?",
            (generate_password_hash(new_password), uid))
     db.run("DELETE FROM access_tokens WHERE user_id=?", (uid,))
+    mailer.notify("security", get_user(uid), "password_changed")
 
 
 # ── Gestion du compte ───────────────────────────────────────────────────
@@ -627,6 +628,8 @@ def set_role(actor, uid, role):
             or LEVEL[target["role"]] >= LEVEL[actor["role"]]:
         raise AccountError("err.forbidden")
     db.run("UPDATE users SET role=? WHERE id=?", (role, uid))
+    if role != target["role"]:
+        mailer.notify("noreply", get_user(uid), "role", role=role)
 
 
 def is_admin(actor):
@@ -672,6 +675,7 @@ def ban(actor, uid, reason, comment="", days=None):
                   (uid, target["pseudo"], reason, comment, until, actor["id"], actor["pseudo"], now))
         if target["email"]:
             c.execute("INSERT OR REPLACE INTO banned_emails(email,reason,banned_at) VALUES(?,?,?)", (target["email"], reason, now))
+    mailer.notify("noreply", target, "banned")
 
 
 def unban(actor, uid):
@@ -681,6 +685,7 @@ def unban(actor, uid):
     if not target["banned"]:
         raise AccountError("err.not_banned")
     _end_ban(uid, "lifted", actor["pseudo"])
+    mailer.notify("noreply", target, "unbanned")
 
 
 def list_bans(actor, q="", reason="", kind="", status="", by="", since=None, until=None, limit=200):

@@ -91,7 +91,16 @@
     "crop_hint": "Arrastra la imagen para ajustarla al círculo.",
     "bio": "Breve biografía",
     "private": "Perfil privado",
-    "private_hint": "Nadie puede verlo, excepto los administradores y el propietario."
+    "private_hint": "Nadie puede verlo, excepto los administradores y el propietario.",
+    "section_app": "Aplicación",
+    "app_text": "Instala el sitio como una aplicación: con su propio icono y su propia ventana.",
+    "app_install": "Instalar la aplicación",
+    "app_done": "La aplicación está instalada en este dispositivo.",
+    "app_ios": "En iPhone o iPad: Menú «Compartir» y, a continuación, «Añadir a la pantalla de inicio».",
+    "app_other": "Utiliza el menú de tu navegador: «Instalar aplicación» o «Añadir al Dock».",
+    "app_linux": "En Linux: abre el sitio en Chromium, Chrome, Brave o Edge y, a continuación, utiliza «Instalar aplicación».",
+    "app_linux_firefox": "Para conservar Firefox: añade la extensión «Aplicaciones web progresivas para Firefox» (en Arch, también se necesita el paquete firefox-pwa del AUR).",
+    "app_android": "En Android: abre el menú del navegador (⋮) y, a continuación, «Instalar» o «Añadir a la pantalla de inicio»."
   },
   "terms": {
     "link": "Términos de uso",
@@ -105,9 +114,9 @@
     "short": {
       "title": "En resumen:",
       "1": "Este es un proyecto personal, ofrecido tal cual, sin ninguna garantía.",
-      "2": "Sé respetuoso: nada de contenido ilegal, nada de abusos, nada de intentos de dañar el sitio web.",
+      "2": "Sé respetuoso y ten la mayoría de edad (o el consentimiento de tus padres): nada de contenidos ilegales, nada de abusos, nada de intentos de sabotear el sitio.",
       "3": "Almacenamos tu correo electrónico, tu nombre de usuario y una contraseña cifrada únicamente para gestionar tu cuenta.",
-      "4": "Los moderadores pueden limitar o bloquear una cuenta que infrinja estas normas.",
+      "4": "Eres responsable de tu contenido y de tus descargas. Una cuenta que se utilice de forma abusiva puede ser restringida o bloqueada.",
       "5": "Puedes eliminar tu cuenta en cualquier momento."
     },
     "accept_pre": "Acepto el",
@@ -245,5 +254,15 @@
   },
   "foot": {
     "contact": "¿Tienes alguna pregunta o quieres enviar un informe? Escríbenos a"
+  },
+  "about": {
+    "lead": "Servicios gratuitos reunidos en un solo lugar, alojados en casa en una Raspberry Pi.",
+    "enter": "Entre en el sitio",
+    "c1t": "Gratis",
+    "c1d": "No se ha solicitado ningún pago.",
+    "c2t": "No es necesario registrarse",
+    "c2d": "Empieza como invitado y luego crea una cuenta.",
+    "c3t": "(instalables)",
+    "c3d": "Añade el sitio a tu dispositivo como una aplicación."
   }
 }

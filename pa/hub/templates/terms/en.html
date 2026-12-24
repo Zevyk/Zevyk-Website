@@ -1,16 +1,25 @@
-<p class="muted">Template to review and adapt: this text is not legal advice.</p>
 <h2>1. The service</h2>
 <p>{{ site_name }} is a personal project run by an individual, as a hobby. It is provided "as is", without warranty of any kind. It may change, be interrupted or be shut down at any time, without notice.</p>
 <h2>2. Accounts</h2>
+<p>To use the site, you must have reached the legal age required in your country to accept these terms and the processing of your data on your own. Otherwise, you need the consent of a parent or legal guardian.</p>
 <p>You can use the site as a guest or with an account created with an email address, a username and a password. You are responsible for keeping your password secret and for what is done with your account. Guest accounts are deleted after 30 days without activity.</p>
 <h2>3. Acceptable use</h2>
 <p>You agree not to post or share illegal content, not to harass others, not to impersonate anyone, and not to attempt to disrupt, overload or break into the site or its users' accounts.</p>
-<h2>4. Roles and moderation</h2>
+<h2>4. User content</h2>
+<p>You are solely responsible for what you publish, send or store (profile, messages, cloud files), and you must have the right to do so. The site owner can delete chat messages and, in case of abuse, ban an account.</p>
+<h2>5. YouTube downloader</h2>
+<p>It is only for content whose download is explicitly allowed (by its author, its licence or the platform). You are solely responsible for how you use it and for complying with YouTube’s rules and copyright law: the site owner accepts no liability for this.</p>
+<h2>6. Cloud</h2>
+<p>Space is limited and keeping your files is not guaranteed. Always keep a copy of anything that matters to you.</p>
+<h2>7. Roles and moderation</h2>
 <p>Accounts have a role (for example user, VIP, moderator or admin) that determines which parts of the site they can use. Moderators and administrators may restrict, suspend or delete an account that does not follow these terms. A suspended account can contact support to discuss the decision.</p>
-<h2>5. Personal data</h2>
-<p>We store your email address (except for guests), your username, a hashed version of your password, your language and theme preferences, and the technical data needed to run and secure the site (for example connection logs and anti-abuse counters). Your data is used only to operate your account and the site, and is not sold or shared with third parties. Emails are sent only to deliver confirmation codes and security notices.</p>
+<h2>8. Personal data</h2>
+<p>We store your email address (except for guests), your username, a hashed version of your password, your language and theme preferences, and the technical data needed to run and secure the site (for example connection logs and anti-abuse counters). Your data is used only to operate your account and the site, and is not sold. The site relies on technical providers, PythonAnywhere (accounts) and Cloudflare (access to the server), through which your data passes or where it is hosted. Emails are sent only to deliver confirmation codes and security notices.</p>
 <p>Messaging: messages are stored on the server (at most 500 per conversation). Private groups and direct conversations can be read by their members and by the site owner.</p>
-<h2>6. Your rights</h2>
+<p><strong>Messaging.</strong> Edited or deleted messages are kept; staff can view them in public rooms. Private rooms can only be read on the site by their members, unless a message is reported: that message, the 20 before and the 10 after are then sent to the administrators or the owner. This excerpt is deleted with the request.</p>
+<h2>9. Your rights</h2>
 <p>You can change your information or delete your account at any time from the account page. If you need anything else (access to your data, correction), contact the site owner.</p>
-<h2>7. Changes</h2>
+<p>Your account data is kept as long as the account exists. The site uses a session cookie, required to sign in. Depending on applicable law (including the GDPR), you can ask for access to, correction or erasure of your data, and contact your data protection authority.</p>
+{% if support_email %}<p>Contact: <a href="mailto:{{ support_email }}">{{ support_email }}</a></p>{% endif %}
+<h2>10. Changes</h2>
 <p>These terms may change. When they do, you will be asked to accept the new version before continuing to use the site.</p>

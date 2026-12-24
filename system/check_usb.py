@@ -25,7 +25,7 @@ import sys
 import time
 from pathlib import Path
 
-__version__ = "1.2.0"  # doit correspondre à system["check_usb.py"] dans site-version
+__version__ = "1.4.0"  # doit correspondre à system["check_usb.py"] dans site-version
 
 MOUNT = Path("/srv/site")
 MARKER = "site-version"
@@ -495,6 +495,50 @@ def sync_system(root: Path, kv: dict, iv: dict) -> bool:
 
 
 # --------------------------------------------------------------------------
+# Paquets système (site-version : dependencies > apt)
+# --------------------------------------------------------------------------
+
+APT_NAME = re.compile(r"[a-z0-9][a-z0-9+.-]*[a-z0-9+]")     # ni option, ni « paquet- » (suppression)
+APT_ENV = {"PATH": PIP_ENV["PATH"], "HOME": "/root", "LANG": "C.UTF-8", "DEBIAN_FRONTEND": "noninteractive"}
+
+
+def apt_missing(names: list) -> list:
+    r = run(["dpkg-query", "-W", "-f=${Package} ${db:Status-Status}\n", *names])     # code 1 si un paquet est inconnu
+    have = {line.split()[0] for line in r.stdout.splitlines() if line.endswith(" installed")}
+    return [n for n in names if n not in have]
+
+
+def apt(args: list):
+    cmd = ["apt-get", "-o", "DPkg::Lock::Timeout=300", "-o", "Dpkg::Options::=--force-confold", *args]
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, env=APT_ENV, timeout=1800)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(cmd, 1, "", "délai dépassé")
+
+
+def sync_apt(root: Path, kv: dict) -> None:
+    """Installe les paquets manquants. Un échec (pas de réseau…) n'empêche pas le site de démarrer."""
+    wanted = (kv.get("dependencies") or {}).get("apt") or []
+    if not wanted or not shutil.which("apt-get"):
+        return
+    names = [n for n in wanted if isinstance(n, str) and APT_NAME.fullmatch(n)]
+    if len(names) != len(wanted):
+        warn(root, f"{MARKER} : nom de paquet apt invalide (ignoré)")
+    missing = apt_missing(names) if names else []
+    if not missing:
+        return
+    say("paquets système à installer : " + " ".join(missing) + " (peut durer plusieurs minutes, ne pas éteindre)")
+    apt(["update"])
+    r = apt(["install", "-y", "--no-remove", *missing])
+    if r.returncode != 0:
+        warn(root, "paquets système non installés (nouvel essai au prochain montage) : " + tail(r.stderr or r.stdout))
+        return
+    if "nginx" in missing:                       # le site lance le sien : couper celui du système
+        run(["systemctl", "disable", "--now", "nginx.service"])
+    say("paquets système installés")
+
+
+# --------------------------------------------------------------------------
 # Venv et dépendances Python (pip tourne sous l'utilisateur « site »)
 # --------------------------------------------------------------------------
 
@@ -538,9 +582,9 @@ def pip_install(args) -> None:
 
 def sync_dependencies(root: Path, kv: dict, iv: dict) -> None:
     deps = kv.get("dependencies") or {}
-    pinned = {norm(k): (k, str(v)) for k, v in (deps.get("packages") or {}).items()
+    pinned = {norm(k): (k, str(v)) for k, v in (deps.get("pip") or {}).items()
               if not k.startswith("_")}
-    latest = [p for p in (deps.get("latest") or []) if isinstance(p, str)]
+    latest = [p for p in (deps.get("pip-latest") or []) if isinstance(p, str)]
     bank = str(deps.get("bank_version", ""))
     have = iv.setdefault("dependencies", {})
 
@@ -581,6 +625,8 @@ def prepare(root: Path, real: bool) -> bool:
         raise PrepareError("site/start_server.py introuvable sur la clé")
     need_exec = sync_system(root, kv, iv)
     save_installed(iv)
+    if not (need_exec and real):      # sinon la nouvelle version du script s'en charge après sa relance
+        sync_apt(root, kv)
     sync_dependencies(root, kv, iv)
     if real:
         fix_site_owner(root, kv, iv)

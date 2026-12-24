@@ -91,7 +91,16 @@
     "crop_hint": "Glisse l'image pour la placer dans le cercle.",
     "bio": "Mini description",
     "private": "Profil privé",
-    "private_hint": "Personne ne peut le voir, sauf les admins et le propriétaire."
+    "private_hint": "Personne ne peut le voir, sauf les admins et le propriétaire.",
+    "section_app": "Application",
+    "app_text": "Installe le site comme une application, avec son icône et sa fenêtre.",
+    "app_install": "Installer l'application",
+    "app_done": "L'application est installée sur cet appareil.",
+    "app_ios": "Sur iPhone ou iPad : menu Partager, puis « Sur l'écran d'accueil ».",
+    "app_other": "Passe par le menu du navigateur : « Installer l'application » ou « Ajouter au Dock ».",
+    "app_linux": "Sur Linux : ouvre le site dans Chromium, Chrome, Brave ou Edge, puis « Installer l'application ».",
+    "app_linux_firefox": "Pour rester sur Firefox : ajoute l'extension « Progressive Web Apps for Firefox » (sur Arch, il faut aussi le paquet firefox-pwa de l'AUR).",
+    "app_android": "Sur Android : ouvre le menu du navigateur (⋮), puis « Installer » ou « Ajouter à l'écran d'accueil »."
   },
   "terms": {
     "link": "Conditions d'utilisation",
@@ -105,9 +114,9 @@
     "short": {
       "title": "En bref :",
       "1": "C'est un projet personnel, fourni tel quel, sans aucune garantie.",
-      "2": "Sois respectueux : pas de contenu illégal, pas d'abus, pas de tentative de casser le site.",
+      "2": "Sois respectueux et aie l'âge légal (ou l'accord d'un parent) : pas de contenu illégal, pas d'abus, pas de tentative de casser le site.",
       "3": "On garde ton e-mail, ton pseudo et un mot de passe haché, uniquement pour faire fonctionner ton compte.",
-      "4": "Les modérateurs peuvent limiter ou bannir un compte qui ne respecte pas ces règles.",
+      "4": "Tu es responsable de tes contenus et de tes téléchargements. Un compte qui abuse peut être limité ou banni.",
       "5": "Tu peux supprimer ton compte à tout moment."
     },
     "accept_pre": "J'accepte les",
@@ -228,22 +237,59 @@
   "mail": {
     "signup": {
       "subject": "{site} : ton code de confirmation",
-      "body": "Ton code de confirmation pour {site} est : {code}\n\nIl est valable {minutes} minutes. Si tu n'es pas à l'origine de cette demande, ignore ce message."
+      "body": "Ton code de confirmation pour {site} est : {code}\n\nIl est valable {minutes} minutes. Si tu n'es pas à l'origine de cette demande, ignore ce message.",
+      "lead": "Voici le code pour terminer ton inscription."
     },
     "reset": {
       "subject": "{site} : réinitialise ton mot de passe",
-      "body": "Ton code de réinitialisation du mot de passe pour {site} est : {code}\n\nIl est valable {minutes} minutes. Si tu n'es pas à l'origine de cette demande, ignore ce message : ton mot de passe reste inchangé."
+      "body": "Ton code de réinitialisation du mot de passe pour {site} est : {code}\n\nIl est valable {minutes} minutes. Si tu n'es pas à l'origine de cette demande, ignore ce message : ton mot de passe reste inchangé.",
+      "lead": "Voici le code pour réinitialiser ton mot de passe. Si tu n’as rien demandé, ignore ce message."
     },
     "email": {
       "subject": "{site} : confirme ta nouvelle adresse e-mail",
-      "body": "Ton code pour confirmer cette adresse e-mail sur {site} est : {code}\n\nIl est valable {minutes} minutes."
+      "body": "Ton code pour confirmer cette adresse e-mail sur {site} est : {code}\n\nIl est valable {minutes} minutes.",
+      "lead": "Voici le code pour confirmer ta nouvelle adresse."
     },
     "already": {
       "subject": "{site} : tentative d'inscription",
       "body": "Quelqu'un a essayé de créer un compte sur {site} avec cette adresse e-mail, mais un compte existe déjà. Si c'était toi, connecte-toi ou utilise « mot de passe oublié ». Sinon, ignore ce message."
+    },
+    "label": {
+      "account": "Compte",
+      "security": "Sécurité",
+      "noreply": "Notification",
+      "support": "Assistance"
+    },
+    "contact": "Contact",
+    "valid": "Valable {minutes} minutes. Ne le partage à personne.",
+    "password_changed": {
+      "subject": "{site} : ton mot de passe a été modifié",
+      "body": "Le mot de passe de ton compte vient d’être modifié.\n\nCe n’était pas toi ? Utilise « mot de passe oublié » tout de suite et contacte-nous."
+    },
+    "banned": {
+      "subject": "{site} : ton compte est suspendu",
+      "body": "Ton compte a été suspendu. Connecte-toi pour voir le motif et la durée."
+    },
+    "unbanned": {
+      "subject": "{site} : ton compte est de nouveau actif",
+      "body": "La suspension de ton compte est levée. Tu peux te reconnecter."
+    },
+    "role": {
+      "subject": "{site} : ton rôle a changé",
+      "body": "Ton rôle est maintenant : {role}."
     }
   },
   "foot": {
     "contact": "Une question, un signalement ? Écris à"
+  },
+  "about": {
+    "lead": "Des services gratuits, réunis au même endroit et hébergés à la maison sur un Raspberry Pi.",
+    "enter": "Entrer sur le site",
+    "c1t": "Gratuit",
+    "c1d": "Aucun paiement demandé.",
+    "c2t": "Sans inscription",
+    "c2d": "Tu peux commencer en invité, puis créer un compte.",
+    "c3t": "Installable",
+    "c3d": "Ajoute le site à ton appareil comme une application."
   }
 }

@@ -6,6 +6,7 @@ import hmac
 import re
 import secrets
 import time
+from dataclasses import replace
 from functools import wraps
 
 from flask import (Blueprint, Flask, abort, current_app, g, jsonify, redirect, render_template, request)
@@ -54,7 +55,7 @@ def security_headers(resp):
     connect = "'self'"
     svc = g.get("svc")
     if svc is not None and (svc.ws_port or svc.ws_routes) and _HOST_RE.match(request.host or ""):
-        connect += f" wss://{request.host}"          # certains navigateurs ne comptent pas les WebSockets dans 'self'
+        connect += f" {'ws' if request.headers.get('X-Channel') == 'lan' else 'wss'}://{request.host}"          # certains navigateurs ne comptent pas les WebSockets dans 'self'
     # xterm.js (terminal du moniteur) injecte des <style> sans nonce : ce service-là déclare style_inline.
     style = "'self' 'unsafe-inline'" if svc is not None and svc.style_inline else f"'self' 'nonce-{nonce}'"
     resp.headers["Content-Security-Policy"] = (
@@ -80,6 +81,7 @@ def base_context():
         "lang": lang,
         "languages": i18n.available(),
         "site_name": config.SITE_NAME,
+        "rescue": bool(getattr(g.get("session"), "channel", None)),
         "pa_url": config.PA_URL,
         "pa_origin": config.pa_origin(),
         "nonce": g.get("nonce", ""),
@@ -195,6 +197,10 @@ def _before():
     g.nonce = secrets.token_urlsafe(12)
     g.sid = request.headers.get("X-Sid", "")
     g.session = sessions.get(g.sid)
+    # une session de secours ne change pas de porte : un identifiant vu sur le réseau local ne vaut rien sur internet
+    channel = getattr(g.session, "channel", None)
+    if channel and request.headers.get("X-Channel", channel) != channel:
+        g.session = None
     g.user = g.session.user if g.session else None
     g.lang = i18n.pick(g.user.lang if g.user else None, request.headers.get("Accept-Language"))
     g.theme = _theme_for(g.user)
@@ -251,7 +257,9 @@ def prefs():
     if "lang" in request.form and i18n.is_valid(request.form.get("lang")):
         data["lang"] = request.form["lang"]
     ok = True
-    if data:
+    if data and getattr(g.session, "channel", None):                # accès de secours : réglages gardés pour cette session seulement
+        g.session.user = replace(g.session.user, **data)
+    elif data:
         try:
             sessions.update_user(g.sid, pa.set_prefs(g.session.token, **data))
         except pa.PAError:

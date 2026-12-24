@@ -1,6 +1,6 @@
 # Plan des ports
 
-Tout écoute sur `127.0.0.1`. Seul le tunnel Cloudflare sort, et il pointe sur nginx.
+Tout écoute sur `127.0.0.1` (le tunnel Cloudflare pointe sur nginx), sauf le port 5080 de l'accès de secours, ouvert au réseau local quand un mot de passe est réglé.
 
 | Plage | Usage |
 |---|---|
@@ -14,6 +14,7 @@ Tout écoute sur `127.0.0.1`. Seul le tunnel Cloudflare sort, et il pointe sur n
 |---|---|
 | 5000 | nginx |
 | 5010 | passerelle |
+| 5080 | accès de secours, réseau local (`RESCUE_LAN_PORT`) |
 | 5100 | accueil |
 | 5110 | monitor |
 | 5120 | support |

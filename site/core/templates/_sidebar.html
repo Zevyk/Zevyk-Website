@@ -61,14 +61,16 @@
       <a class="notice" href="{{ pa_url }}/register" target="_top">{{ t('core.guest_cta') }}</a>
     {% endif %}
     <div class="side-links">
+      {% if rescue %}<span class="badge">{{ t('core.rescue.badge') }}</span>{% else %}
       {% if not user.is_guest %}<a href="{{ service_url('profil', '/' ~ user.id) }}">{{ t('core.my_profile') }}</a>{% endif %}
       <a href="{{ pa_url }}/account" target="_top">{{ t('core.account') }}</a>
       <a class="side-terms" href="{{ pa_url }}/terms" target="_top">{{ t('core.terms') }}</a>
+      {% endif %}
     </div>
     {% if user.is_guest %}
       <a class="btn ghost block" href="{{ pa_url }}/login" target="_top">{{ t('core.login') }}</a>
     {% else %}
-      <form method="post" action="{{ url_for('core.logout') }}" class="js-logout" data-csrf="{{ csrf_token() }}">
+      <form method="post" action="{{ url_for('core.logout') }}" class="js-logout"{% if rescue %} data-home="/_pa/rescue"{% endif %} data-csrf="{{ csrf_token() }}">
         <button type="submit" class="btn ghost block">{{ t('core.logout') }}</button>
       </form>
     {% endif %}

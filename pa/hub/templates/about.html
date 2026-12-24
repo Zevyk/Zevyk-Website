@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block head %}<meta name="description" content="{{ t('about.lead') }}">
+  <link rel="canonical" href="{{ url_for('web.about', _external=True, _scheme='https') }}">{% endblock %}
+{% block body %}
+<main class="hero">
+  <h1>{{ site_name }}</h1>
+  <p class="lead">{{ t('about.lead') }}</p>
+  <a class="btn p" href="{{ url_for('web.shell') }}">{{ t('about.enter') }}</a>
+  <section class="brief">
+    <div class="grid">
+      {% for n in ('1', '2', '3') %}
+        <div class="card tile"><div><b>{{ t('about.c' ~ n ~ 't') }}</b><span class="mut small">{{ t('about.c' ~ n ~ 'd') }}</span></div></div>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}

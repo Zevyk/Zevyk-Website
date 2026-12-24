@@ -27,6 +27,28 @@ DEFAULT_SERVICE=accueil
 NGINX_PORT=5000
 GATEWAY_PORT=5010
 
+# Accès de secours (sans PythonAnywhere). Écris un mot de passe d'au moins 12 caractères : au démarrage il est remplacé
+# par son empreinte. Réseau local : http://<ip-du-serveur>:5080/  Internet : l'adresse trycloudflare (code par mail).
+RESCUE_PASSWORD=
+RESCUE_PASSWORD_HASH=
+RESCUE_LAN_PORT=5080
+# Facultatif : retenus automatiquement quand tu entres par PythonAnywhere avec le compte owner
+RESCUE_OWNER_ID=
+RESCUE_EMAIL=
+
+# Envoi des mails du serveur maison (code et alertes de l'accès de secours)
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USER=
+SMTP_PASSWORD=
+# Une adresse par fonction (vide : SMTP_USER). MAIL_CONTACT : adresse de réponse.
+SMTP_FROM=
+MAIL_ACCOUNT=
+MAIL_SECURITY=
+MAIL_NOREPLY=
+MAIL_SUPPORT=
+MAIL_CONTACT=
+
 # Secret local (jeton anti-CSRF). Généré automatiquement.
 LOCAL_SECRET={local}
 
@@ -81,6 +103,19 @@ NGINX_PORT = int(get("NGINX_PORT", "5000") or 5000)
 GATEWAY_PORT = int(get("GATEWAY_PORT", "5010") or 5010)
 LOCAL_SECRET = get("LOCAL_SECRET") or secrets.token_hex(32)
 
+RESCUE_LAN_PORT = int(get("RESCUE_LAN_PORT", "5080") or 5080)
+SMTP_HOST = get("SMTP_HOST")
+SMTP_PORT = int(get("SMTP_PORT", "587") or 587)
+SMTP_USER = get("SMTP_USER")
+SMTP_PASSWORD = get("SMTP_PASSWORD")
+SMTP_FROM = get("SMTP_FROM") or SMTP_USER
+MAIL_ACCOUNT = get("MAIL_ACCOUNT") or SMTP_FROM
+MAIL_SECURITY = get("MAIL_SECURITY") or SMTP_FROM
+MAIL_NOREPLY = get("MAIL_NOREPLY") or SMTP_FROM
+MAIL_SUPPORT = get("MAIL_SUPPORT") or SMTP_FROM
+MAIL_CONTACT = get("MAIL_CONTACT")
+
+RESCUE_MAX_AGE = 12 * 3600   # durée d'une session de secours
 SESSION_REFRESH = 120        # on redemande l'état du compte à PA toutes les 2 minutes
 SESSION_STALE_MAX = 900      # si PA est injoignable, on garde l'état connu 15 minutes
 SESSION_MAX_AGE = 7 * 86400

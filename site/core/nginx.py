@@ -4,14 +4,15 @@ vers le bon port. /s/<session>/<service>/... est réécrit en /... ; la session 
 transmis dans X-Sid et X-Script-Name (toujours écrasés : un client ne peut pas les falsifier)."""
 import os
 
-from . import config
+from . import config, rescue
 
 _SID = "[A-Za-z0-9_-]{20,64}"
 
 def _proxy(max_mb=8, read_timeout=300):
     return f"""\
         proxy_http_version 1.1;
-        proxy_set_header Host $host;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Channel $hub_channel;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto https;
@@ -22,10 +23,10 @@ def _proxy(max_mb=8, read_timeout=300):
 """
 
 
-def render(services, run_dir=None):
+def render(services, run_dir=None, lan=False):
     run = run_dir or config.RUN_DIR
     tmp = os.path.join(run, "tmp")
-    out = [f"""\
+    head = f"""\
 # Fichier généré par start_server.py : ne le modifie pas à la main.
 daemon off;
 worker_processes 1;
@@ -44,10 +45,8 @@ http {{
     types {{ text/css css; application/javascript js; image/svg+xml svg; image/png png; image/jpeg jpg jpeg;
              image/webp webp; image/x-icon ico; font/woff2 woff2; application/json json; text/plain txt; }}
     map $http_upgrade $connection_upgrade {{ default upgrade; '' close; }}
-
-    server {{
-        listen 127.0.0.1:{config.NGINX_PORT};
-
+"""
+    out = [f"""\
         # Fichiers statiques publics (jamais de session dans ces adresses)
         location /_assets/core/ {{ alias {config.PKG}/static/; expires 5m; }}
 
@@ -103,19 +102,33 @@ http {{
             proxy_set_header X-Sid $hub_sid;
             proxy_set_header X-Script-Name /s/$hub_sid/{s.id};
             proxy_set_header X-Rescue 1;
+            proxy_set_header X-Channel $hub_channel;
             proxy_set_header Connection close;
         }}""")
-    out.append("""
-        location / { return 404; }
-    }
-}
-""")
-    return "\n".join(out)
+    body = "\n".join(out)
+    servers = [_server(body, f"127.0.0.1:{config.NGINX_PORT}", "web")]
+    if lan:                                    # accès de secours activé : une porte sur le réseau local, adresses privées seulement
+        allow = "".join(f"        allow {net};\n" for net in ("127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
+        servers.append(_server(body, f"0.0.0.0:{config.RESCUE_LAN_PORT}", "lan", allow + "        deny all;\n"))
+    return head + "\n".join(servers) + "}\n"
+
+
+def _server(body, listen, channel, extra=""):
+    return f"""\
+    server {{
+        listen {listen};
+        set $hub_channel {channel};
+{extra}        location = / {{ return 302 /_pa/rescue; }}
+
+{body}
+        location / {{ return 404; }}
+    }}
+"""
 
 
 def write(services):
     os.makedirs(os.path.join(config.RUN_DIR, "tmp"), exist_ok=True)
     path = os.path.join(config.RUN_DIR, "nginx.conf")
     with open(path, "w", encoding="utf-8") as f:
-        f.write(render(services))
+        f.write(render(services, lan=rescue.enabled()))
     return path

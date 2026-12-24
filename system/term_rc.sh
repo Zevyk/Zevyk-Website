@@ -10,6 +10,11 @@ HISTIGNORE=
 __site_cmd_n=""
 
 __site_cmdlog() {
+  local rc=$? n cmd                       # $? est rendu intact pour le prompt (✘ code)
+  __site_cmdlog_run
+  return $rc
+}
+__site_cmdlog_run() {
   local n cmd
   read -r n cmd <<< "$(HISTTIMEFORMAT= builtin history 1)"
   [ -n "$cmd" ] || return 0

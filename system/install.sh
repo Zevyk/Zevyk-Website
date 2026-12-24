@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh v1.4.0 — installateur unique (Arch Linux, Pi OS Lite / Debian).
+# install.sh v1.6.0 — installateur unique (Pi OS Lite / Debian).
 # À lancer depuis la clé du site (le dossier system/ est à côté de site-version) :
 #   sudo bash /chemin/de/la/cle/system/install.sh [options]
 set -euo pipefail
@@ -101,44 +101,27 @@ fi
   || die "site-version introuvable dans $KEY_ROOT : lance install.sh depuis system/ sur la clé du site"
 [[ -f $SYSTEM_DIR/check_usb.py ]] || die "check_usb.py introuvable dans $SYSTEM_DIR"
 
-if command -v pacman >/dev/null 2>&1; then
-  PM=pacman
-elif command -v apt-get >/dev/null 2>&1; then
-  PM=apt
-else
-  die "gestionnaire de paquets non géré (pacman ou apt requis)"
-fi
+command -v apt-get >/dev/null 2>&1 || die "apt-get introuvable : Raspberry Pi OS ou Debian requis"
 
-# LibreOffice (conversion de documents du convertisseur) : installé sur le système, pas sur la clé.
-# Les polices évitent qu'un DOCX fait avec Arial, Times, Calibri ou Cambria soit mis en page de travers.
-install_office() {
-  say "LibreOffice et ses polices ($PM)…"
-  local pk has=0
-  if command -v soffice >/dev/null 2>&1 || command -v libreoffice >/dev/null 2>&1; then has=1; fi
-  if [[ $PM == pacman ]]; then
-    pk=(ttf-dejavu ttf-liberation ttf-carlito ttf-caladea)
-    (( has )) || pk+=(libreoffice-still)
-    pacman -S --needed --noconfirm "${pk[@]}" || warn "LibreOffice non installé : les documents ne seront pas convertibles"
-  else
-    pk=(fonts-dejavu fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea)
-    (( has )) || pk+=(libreoffice-writer-nogui)
-    DEBIAN_FRONTEND=noninteractive apt-get install -y "${pk[@]}" || warn "LibreOffice non installé : les documents ne seront pas convertibles"
-  fi
-}
-
+# Les paquets à installer sont listés dans site-version (dependencies > apt), pas ici.
 install_packages() {
-  say "Paquets système ($PM)…"
-  local pk
-  if [[ $PM == pacman ]]; then
-    pk=(python util-linux e2fsprogs ffmpeg curl sudo git)
-    (( NO_TOOLS )) || pk+=(nginx)
-    pacman -S --needed --noconfirm "${pk[@]}"
-  else
-    pk=(python3 python3-venv python3-pip util-linux e2fsprogs ffmpeg curl ca-certificates sudo git)
-    (( NO_TOOLS )) || pk+=(nginx)
-    apt-get update
-    DEBIAN_FRONTEND=noninteractive apt-get install -y "${pk[@]}"
-  fi
+  say "Paquets système (liste de site-version)…"
+  apt-get update
+  command -v python3 >/dev/null 2>&1 || DEBIAN_FRONTEND=noninteractive apt-get install -y python3
+  local list pk=() p
+  list="$(python3 - "$KEY_ROOT/site-version" <<'PY'
+import json, re, sys
+names = json.load(open(sys.argv[1], encoding="utf-8"))["dependencies"]["apt"]
+if not names or not all(isinstance(n, str) and re.fullmatch(r"[a-z0-9][a-z0-9+.-]+", n) for n in names):
+    sys.exit("liste « apt » vide ou nom de paquet invalide")
+print("\n".join(names))
+PY
+)" || die "site-version : impossible de lire dependencies > apt"
+  for p in $list; do
+    if (( NO_TOOLS )) && [[ $p == nginx ]]; then continue; fi
+    pk+=("$p")
+  done
+  DEBIAN_FRONTEND=noninteractive apt-get install -y "${pk[@]}"
 }
 
 # Réglages système de git (le bouton GitHub du moniteur passe ses propres réglages : ceci sert surtout aux terminaux admin/moderateur).
@@ -153,9 +136,6 @@ configure_git() {
 install_cloudflared() {
   if command -v cloudflared >/dev/null 2>&1; then
     say "cloudflared déjà présent"
-    return 0
-  fi
-  if [[ $PM == pacman ]] && pacman -S --needed --noconfirm cloudflared; then
     return 0
   fi
   local a
@@ -202,6 +182,14 @@ install_sudoers() {
   rm -f "$tmp"
 }
 
+# Copie system/bashrc en ~/.bashrc d'un compte qui vient d'être créé (jamais sur un compte existant).
+install_bashrc() {
+  local user="$1" home
+  [[ -f $SYSTEM_DIR/bashrc ]] || return 0
+  home="$(getent passwd "$user" | cut -d: -f6)"
+  install -m 0644 -o "$user" -g "$user" "$SYSTEM_DIR/bashrc" "$home/.bashrc"
+}
+
 ensure_accounts() {
   local nologin st
   nologin="$(command -v nologin || echo /usr/sbin/nologin)"
@@ -214,6 +202,7 @@ ensure_accounts() {
   if ! id "$MOD_USER" >/dev/null 2>&1; then
     say "Création du compte « $MOD_USER » (terminal modérateur, sans mot de passe ni sudo)…"
     useradd --create-home --user-group --shell /bin/bash "$MOD_USER"
+    install_bashrc "$MOD_USER"
     passwd -l "$MOD_USER" >/dev/null
   fi
   if [[ ! -f /etc/sudoers.d/20-site-moderateur ]]; then
@@ -229,6 +218,7 @@ EOF
   if ! id "$ADMIN_USER" >/dev/null 2>&1; then
     say "Création du compte « $ADMIN_USER » (terminal admin, avec sudo)…"
     useradd --create-home --user-group --shell /bin/bash "$ADMIN_USER"
+    install_bashrc "$ADMIN_USER"
   fi
   install_sudoers 10-site-admin <<EOF
 # Le compte « $ADMIN_USER » (terminal admin du moniteur) a tous les droits ; son mot de passe est demandé.
@@ -308,7 +298,6 @@ setup_ram() {
 
 # ---------------------------------------------------------------------------
 install_packages
-install_office
 configure_git
 if (( ! NO_TOOLS )); then
   install_cloudflared

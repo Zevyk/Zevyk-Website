@@ -25,7 +25,7 @@ from urllib.parse import urlencode
 
 from flask import g, jsonify, render_template, request
 
-from core import config, i18n, pa
+from core import config, i18n, mailer, pa
 
 _here = os.path.dirname(os.path.abspath(__file__))
 if _here not in sys.path:
@@ -88,6 +88,13 @@ def member(view):
     return wrapped
 
 
+def visible(user, t):
+    """Un signalement de messagerie : son auteur, le propriétaire, et les admins qui ne sont pas concernés."""
+    if not t["scope"] or t["owner"] == user.id or user.at_least("owner"):
+        return True
+    return t["scope"] == "admin" and user.at_least("admin") and ",%d," % user.id not in t["people"]
+
+
 def abilities(user, t):
     """Ce que `user` peut faire sur la demande `t`. Sert à la fois à l'écran et au contrôle côté serveur."""
     owner = t["owner"] == user.id
@@ -109,7 +116,7 @@ def abilities(user, t):
         "note": user.at_least("moderator") and not owner,
         "take": bool(staff and active and ((free and (admin or not restricted)) or (admin and t["assignee"] is not None and not mine))),
         "release": bool(staff and t["status"] == "progress" and (mine or admin)),
-        "transfer": bool(staff and t["status"] == "progress" and (mine or admin)),
+        "transfer": bool(staff and not t["scope"] and t["status"] == "progress" and (mine or admin)),
         "resolve": bool(staff and active and (mine or admin)),
         "refuse": bool(staff and admin and active),
         "unban": bool(staff and admin and active and t["category"] == "unban"),
@@ -149,6 +156,8 @@ def register(app, svc):
     def load(c, tid):
         """La demande, si l'utilisateur a le droit de la voir (sinon 404 : on ne révèle pas son existence)."""
         t = st.get(c, tid)
+        if not visible(g.user, t):
+            raise ss.SupportError("not_found", 404)
         if t["archived"] and not g.user.at_least("admin"):
             raise ss.SupportError("not_found", 404)                    # supprimée pour l'auteur et les modérateurs : seuls les admins la retrouvent
         if t["owner"] != g.user.id and not g.user.at_least("moderator"):
@@ -203,7 +212,7 @@ def register(app, svc):
             seen_staff(c)
             rows = st.listing(c, g.user.id, see_all, filt, request.args.get("q", "").strip()[:60],
                            hide=g.user.pseudo if see_all and not g.user.at_least("admin") else None)
-        return jsonify(tickets=[ticket_json(t) for t in rows])
+        return jsonify(tickets=[ticket_json(t) for t in rows if visible(g.user, t)])
 
     @app.get("/api/tickets/<int:tid>")
     @member
@@ -248,6 +257,9 @@ def register(app, svc):
             if st.open_count(c, g.user.id, unban=banned) >= (1 if banned else ss.MAX_OPEN):
                 raise ss.SupportError("too_many", 409)
             tid = st.create(c, g.user.id, g.user.pseudo, g.user.role, cat, subject, body, target)
+            # adresse de l'auteur, pour les avis par mail : jamais renvoyée par l'API
+            c.execute("UPDATE tickets SET mail=?, mail_lang=? WHERE id=?", (g.user.email or "", g.lang, tid))
+        mailer.support(g.user.email, g.lang, "received", subject)
         log.info("%s a ouvert la demande n°%d (%s)", g.user.pseudo, tid, cat)
         return jsonify(id=tid)
 
@@ -270,6 +282,12 @@ def register(app, svc):
                 must(st.claim(c, tid, g.user.id, g.user.pseudo))
                 say(c, t, "event", "take")
             say(c, t, "msg", body)
+            # réponse du staff : un avis à l'auteur, au plus un toutes les 10 minutes par demande
+            notify = t["owner"] != g.user.id and time.time() - t["mail_at"] > 600
+            if notify:
+                c.execute("UPDATE tickets SET mail_at=? WHERE id=?", (time.time(), tid))
+        if notify:
+            mailer.support(t["mail"], t["mail_lang"], "reply", t["subject"])
         return jsonify(ok=True)
 
     @app.post("/api/tickets/<int:tid>/notes")
@@ -343,6 +361,8 @@ def register(app, svc):
                 must(st.claim(c, tid, g.user.id, g.user.pseudo))
             must(st.resolve(c, tid, outcome, g.user.id, g.user.at_least("admin")))
             say(c, t, "event", "refuse" if outcome == "refused" else "resolve")
+        if t["owner"] != g.user.id:
+            mailer.support(t["mail"], t["mail_lang"], "closed", t["subject"])
         return t
 
     @app.post("/api/tickets/<int:tid>/resolve")
@@ -425,6 +445,9 @@ def register(app, svc):
         if not g.user.at_least("owner" if action == "destroy" else "admin"):
             raise ss.SupportError("forbidden", 403)
         with st.tx() as c:
+            marks = ",".join("?" * len(ids))
+            hidden = {r["id"] for r in c.execute("SELECT * FROM tickets WHERE id IN (%s)" % marks, ids) if not visible(g.user, r)}
+            ids = [i for i in ids if i not in hidden]
             n = {"delete": st.archive, "restore": st.restore, "destroy": st.destroy}[action](c, ids)
         log.warning("%s : %s sur %d demande(s)", g.user.pseudo, action, n)
         return jsonify(ok=True, n=n)

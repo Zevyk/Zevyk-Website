@@ -1,15 +1,15 @@
 {
   "_note": "Marqueur de la clé du site. Remplace les dépendances d'exemple par les tiennes (pip freeze).",
   "site": {
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "pa": {
     "_note": "Dossier pa/ envoyé à PythonAnywhere. Incrémente « version » quand pa/ change : l'envoi part tout seul au prochain démarrage du site (ou bouton du moniteur, onglet Services).",
-    "version": "1.5.0",
+    "version": "1.6.0",
     "url": "https://zevyk.pythonanywhere.com"
   },
   "system": {
-    "check_usb.py": "1.2.0",
+    "check_usb.py": "1.4.0",
     "site-mount.service": "1.0.0",
     "site-server.service": "1.0.0",
     "term_bridge.py": "1.0.0",
@@ -24,14 +24,32 @@
   },
   "dependencies": {
     "bank_version": "2",
-    "packages": {
+    "apt": [
+      "python3",
+      "python3-venv",
+      "python3-pip",
+      "util-linux",
+      "e2fsprogs",
+      "ffmpeg",
+      "curl",
+      "ca-certificates",
+      "sudo",
+      "git",
+      "nginx",
+      "libreoffice-writer-nogui",
+      "fonts-dejavu",
+      "fonts-liberation",
+      "fonts-crosextra-carlito",
+      "fonts-crosextra-caladea"
+    ],
+    "pip": {
       "flask": "3.0.3",
       "requests": "2.32.3",
       "waitress": "3.0",
       "psutil": "5.9",
       "pillow": "11.3.0"
     },
-    "latest": [
+    "pip-latest": [
       "yt-dlp"
     ]
   }

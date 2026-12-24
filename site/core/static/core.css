@@ -78,3 +78,7 @@ body.app { display: block; }
   .backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .5); z-index: 25; }
   body.sidebar-open .backdrop { display: block; }
 }
+
+/* Accès de secours */
+.rescue-form { display: flex; flex-direction: column; gap: .6rem; }
+.rescue-form input { padding: .6rem .7rem; font: inherit; color: var(--text); background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; }

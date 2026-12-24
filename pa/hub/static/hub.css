@@ -184,3 +184,6 @@ body.shell { overflow: hidden; }
 .opt .inner form + .check, .opt .inner .check { margin: .75rem 0; }
 
 .pf-sep { border: 0; border-top: 1px solid var(--line); margin: 1.1rem 0; }
+
+/* « hidden » doit masquer même les éléments qui ont un display (boutons…) */
+[hidden] { display: none !important; }

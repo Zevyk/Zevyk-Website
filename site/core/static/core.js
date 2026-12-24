@@ -76,7 +76,8 @@
       fetch(logout.action, { method: "POST", credentials: "same-origin",
                              headers: { "X-CSRF-Token": logout.dataset.csrf, "X-Requested-With": "fetch" } })
         .catch(function () {})
-        .then(function () { if (!notify("pa:logout")) { location.href = paUrl; } });
+        .then(function () { if (logout.dataset.home) { location.href = logout.dataset.home; }
+          else if (!notify("pa:logout")) { location.href = paUrl; } });
     });
   }
 

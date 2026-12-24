@@ -91,9 +91,9 @@
       "terms.accept_submit": "23309c328f46",
       "terms.short.title": "fa32d137f104",
       "terms.short.1": "969ee673403f",
-      "terms.short.2": "09c7eef973eb",
+      "terms.short.2": "3d6d6f8e03de",
       "terms.short.3": "70c225cbc9f1",
-      "terms.short.4": "c86bcff0cb71",
+      "terms.short.4": "b32e0e07877d",
       "terms.short.5": "8e25451d1d00",
       "terms.accept_pre": "74b561d20d89",
       "terms.accept_link": "f137c5ff1a0c",
@@ -193,7 +193,24 @@
       "mail.email.body": "c6fd112551f5",
       "mail.already.subject": "4cd7a500f5d0",
       "mail.already.body": "5279d63550c6",
-      "foot.contact": "75e70f07fa13"
+      "foot.contact": "75e70f07fa13",
+      "account.section_app": "b291beb8793f",
+      "account.app_text": "da67941d3713",
+      "account.app_install": "4fc19f8ce7ff",
+      "account.app_done": "43f7be9d6f38",
+      "account.app_ios": "a2301710647e",
+      "account.app_other": "92552841c4ae",
+      "account.app_linux": "5dfb81153058",
+      "account.app_linux_firefox": "7cc4a6a6e584",
+      "account.app_android": "bd22c100d3d7",
+      "about.lead": "bed90a4a36a6",
+      "about.enter": "1311fbee1730",
+      "about.c1t": "75f527181b57",
+      "about.c1d": "5865319b975d",
+      "about.c2t": "6b286cf95ddd",
+      "about.c2d": "d571a5a75f4a",
+      "about.c3t": "1f9b5a0facda",
+      "about.c3d": "40d228d1aa4c"
     }
   }
 }

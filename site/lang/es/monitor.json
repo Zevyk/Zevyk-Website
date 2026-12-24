@@ -55,7 +55,8 @@
     "pa": "Actualizar PythonAnywhere",
     "git_title": "Repositorio en GitHub",
     "git_hint": "Envía la raíz de la clave (system/, site/…) a GitHub tal como está ahora: los archivos eliminados aquí también desaparecen del repositorio. Se respetan los archivos .gitignore. Configuración en site/.env (GIT_REPO_URL, GIT_TOKEN).",
-    "git": "Actualizar el repositorio de GitHub"
+    "git": "Actualizar el repositorio de GitHub",
+    "updates": "Actualizaciones"
   },
   "files": {
     "title": "Archivos del sitio web",
@@ -194,14 +195,26 @@
     "unban_done": "Se ha levantado el bloqueo de {name}.",
     "ban_hist_empty": "No hay coincidencias de prohibiciones.",
     "ban_until": "hasta {date}",
-    "ban_permanent": "Permanentes"
+    "ban_permanent": "Permanentes",
+    "net_testing": "Pruebas",
+    "net_ok": "OK",
+    "net_fail": "Abajo",
+    "net_all_ok": "Todo responde.",
+    "net_no_box": "El rúter no responde: compruebe el cable o la conexión wifi.",
+    "net_no_internet": "El rúter responde, pero internet no: compruebe la conexión del rúter.",
+    "net_no_dns": "Internet funciona, pero no se resuelven los nombres (DNS).",
+    "net_other": "Internet funciona: el problema es el túnel o PythonAnywhere."
   },
   "term": {
     "title": "Terminal",
     "clear": "Borrar",
     "reconnect": "Reconectar",
     "hint_admin": "Un shell real con la cuenta Unix «admin» (sudo con contraseña). Cada línea que escriba se registra en el registro con su nombre de usuario.",
-    "hint_mod": "Un shell real con la cuenta Unix «moderateur» (sin sudo, salvo las excepciones previstas). Cada línea que escriba se registra en el registro con su nombre de usuario."
+    "hint_mod": "Un shell real con la cuenta Unix «moderateur» (sin sudo, salvo las excepciones previstas). Cada línea que escriba se registra en el registro con su nombre de usuario.",
+    "smaller": "(smaller text )",
+    "bigger": "Bigger Text",
+    "full": "Pantalla completa",
+    "keys": "Teclas especiales"
   },
   "ban": {
     "actions": "Acciones",
@@ -256,5 +269,16 @@
   "meta": {
     "name": "Monitor",
     "description": "Estado del servidor en directo, registros del diario, terminal, cuentas y archivos."
+  },
+  "disk": "Disco del sitio web",
+  "rescue_note": "Modo de copia de seguridad: las cuentas y los perfiles no están disponibles.",
+  "net": {
+    "title": "Estado de internet",
+    "run": "Nuevo Test",
+    "box": "Router (red local)",
+    "dns": "DNS",
+    "internet": "Internet",
+    "tunnel": "Túnel de Cloudflare",
+    "pa": "PythonAnywhere"
   }
 }

@@ -22,7 +22,7 @@ from urllib.parse import urlencode
 
 from flask import abort, g, jsonify, render_template, request, send_file
 
-from core import control, git_push, i18n, pa, registry, termtickets
+from core import netcheck, control, git_push, i18n, pa, registry, termtickets
 from core.web import can, require
 
 _here = os.path.dirname(os.path.abspath(__file__))
@@ -39,7 +39,7 @@ _JS = ("start", "stop", "restart", "protected", "cores", "load", "gb", "uptime",
        "uploading", "uploaded", "confirm_zip", "new_prompt", "term_connecting", "term_connected", "term_disconnected",
        "term_elsewhere", "term_denied", "term_busy", "term_unreachable", "term_exited", "term_assets", "term_reattached",
        "logs_unreachable", "readonly", "view", "uploaded_skipped", "guests_count", "guests_unavailable", "confirm_purge_guests",
-       "guests_purged", "ban_title", "ban_sub", "ban_btn", "unban_btn", "ban_confirm_unban", "ban_done", "unban_done", "ban_hist_empty", "ban_until", "ban_permanent", "ev_open", "ev_close", "ev_detach", "ev_reattach", "pa_confirm", "pa_requested", "git_confirm", "git_requested")
+       "guests_purged", "ban_title", "ban_sub", "ban_btn", "unban_btn", "ban_confirm_unban", "ban_done", "unban_done", "ban_hist_empty", "ban_until", "ban_permanent", "ev_open", "ev_close", "ev_detach", "ev_reattach", "pa_confirm", "pa_requested", "git_confirm", "git_requested", "net_testing", "net_ok", "net_fail", "net_all_ok", "net_no_box", "net_no_internet", "net_no_dns", "net_other")
 BAN_REASONS = ("spam", "abuse", "cheating", "content", "fraud", "other")
 BAN_DAYS = (0, 1, 7, 30)                   # 0 : définitif
 BAN_STATUS = ("active", "lifted", "expired", "deleted")
@@ -102,6 +102,9 @@ def register(app, svc):
         f = {"logs": can("logs.server"), "cmdlogs": can("commands.logs"), "terminal": can("terminal.open"),
              "accounts": can("accounts.view"), "accounts_edit": can("accounts.edit"), "accounts_ban": can("accounts.ban"), "guests_purge": can("guests.purge"),
              "services": can("services.manage"), "files": can("files.manage"), "git": can("git.push")}
+        f["rescue"] = bool(getattr(g.session, "channel", None))
+        if f["rescue"]:                      # comptes et invités vivent sur PythonAnywhere
+            f.update(accounts=False, accounts_edit=False, accounts_ban=False, guests_purge=False)
         return render_template("index.html", f=f, flags=json.dumps(f), strings=json.dumps(_strings(g.lang), ensure_ascii=False),
                                xterm=os.path.isfile(os.path.join(_here, "static", "vendor", "xterm.js")))
 
@@ -109,6 +112,11 @@ def register(app, svc):
     @app.get("/api/ping")
     def api_ping():
         return jsonify(ok=True, t=time.time())
+
+    @app.get("/api/network")
+    @require("services.manage")
+    def api_network():
+        return jsonify(netcheck.run())
 
     @app.get("/api/stats")
     def api_stats():

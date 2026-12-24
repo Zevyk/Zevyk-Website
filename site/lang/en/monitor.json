@@ -55,7 +55,8 @@
     "pa": "Update PythonAnywhere",
     "git_title": "GitHub repository",
     "git_hint": "Sends the key's root (system/, site/…) to GitHub as it is now: files deleted here also disappear from the repository. .gitignore files are respected. Settings in site/.env (GIT_REPO_URL, GIT_TOKEN).",
-    "git": "Update the GitHub repository"
+    "git": "Update the GitHub repository",
+    "updates": "Updates"
   },
   "files": {
     "title": "Site files",
@@ -194,14 +195,26 @@
     "unban_done": "{name} is unbanned.",
     "ban_hist_empty": "No ban matches.",
     "ban_until": "until {date}",
-    "ban_permanent": "Permanent"
+    "ban_permanent": "Permanent",
+    "net_testing": "Testing…",
+    "net_ok": "OK",
+    "net_fail": "Down",
+    "net_all_ok": "Everything answers.",
+    "net_no_box": "The router does not answer: check the cable or Wi-Fi.",
+    "net_no_internet": "The router answers but the internet does not: check the router connection.",
+    "net_no_dns": "Internet works but names are not resolved (DNS).",
+    "net_other": "Internet works: the problem is the tunnel or PythonAnywhere."
   },
   "term": {
     "title": "Terminal",
     "clear": "Clear",
     "reconnect": "Reconnect",
     "hint_admin": "A real shell under the Unix account “admin” (sudo with password). Every line you type is recorded in the journal with your username.",
-    "hint_mod": "A real shell under the Unix account “moderateur” (no sudo, except the planned exceptions). Every line you type is recorded in the journal with your username."
+    "hint_mod": "A real shell under the Unix account “moderateur” (no sudo, except the planned exceptions). Every line you type is recorded in the journal with your username.",
+    "smaller": "Smaller text",
+    "bigger": "Bigger text",
+    "full": "Full screen",
+    "keys": "Special keys"
   },
   "ban": {
     "actions": "Actions",
@@ -256,5 +269,16 @@
   "meta": {
     "name": "Monitor",
     "description": "Live server status, journal logs, terminal, accounts and files."
+  },
+  "disk": "Site disk",
+  "rescue_note": "Backup mode: accounts and profiles are not available.",
+  "net": {
+    "title": "Internet status",
+    "run": "Test again",
+    "box": "Router (local network)",
+    "dns": "DNS",
+    "internet": "Internet",
+    "tunnel": "Cloudflare tunnel",
+    "pa": "PythonAnywhere"
   }
 }

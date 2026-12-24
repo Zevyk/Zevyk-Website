@@ -7,6 +7,9 @@ import urllib.request
 from . import config
 
 
+RESCUE_TOKEN = "rescue"          # jeton des sessions de secours : il n'est jamais envoyé à PythonAnywhere
+
+
 class PAError(Exception):
     def __init__(self, status, error=""):
         super().__init__(f"PA {status} {error}")
@@ -55,6 +58,8 @@ raw_transport = _urllib_raw
 
 
 def call(method, path, body=None, token=None, timeout=8):
+    if token == RESCUE_TOKEN:
+        raise PAUnavailable("accès de secours")
     headers = {"X-Server-Secret": config.PA_SERVER_SECRET, "Accept": "application/json",
                "User-Agent": "home-server/2"}
     raw = None
@@ -70,6 +75,8 @@ def call(method, path, body=None, token=None, timeout=8):
 
 
 def call_raw(method, path, token=None, timeout=8):
+    if token == RESCUE_TOKEN:
+        raise PAUnavailable("accès de secours")
     headers = {"X-Server-Secret": config.PA_SERVER_SECRET, "User-Agent": "home-server/2"}
     if token:
         headers["Authorization"] = "Bearer " + token
